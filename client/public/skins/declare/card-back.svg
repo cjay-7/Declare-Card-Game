@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 260" width="180" height="260" role="img" aria-label="Declare card back">
+<defs><clipPath id="f"><rect x="8" y="8" width="164" height="244" rx="9.5"/></clipPath></defs>
+<rect width="180" height="260" rx="15" fill="#FFC21A"/>
+<rect x="8" y="8" width="164" height="244" rx="9.5" fill="#17112B"/>
+<g clip-path="url(#f)"><circle cx="90" cy="130" r="162" fill="#241947"/><circle cx="90" cy="130" r="153" fill="#17112B"/><circle cx="90" cy="130" r="144" fill="#241947"/><circle cx="90" cy="130" r="135" fill="#17112B"/><circle cx="90" cy="130" r="126" fill="#241947"/><circle cx="90" cy="130" r="117" fill="#17112B"/><circle cx="90" cy="130" r="108" fill="#241947"/><circle cx="90" cy="130" r="99" fill="#17112B"/><circle cx="90" cy="130" r="90" fill="#241947"/><circle cx="90" cy="130" r="81" fill="#17112B"/><circle cx="90" cy="130" r="72" fill="#241947"/><circle cx="90" cy="130" r="63" fill="#17112B"/><circle cx="90" cy="130" r="54" fill="#241947"/><circle cx="90" cy="130" r="45" fill="#17112B"/><circle cx="90" cy="130" r="36" fill="#241947"/><circle cx="90" cy="130" r="27" fill="#17112B"/><circle cx="90" cy="130" r="18" fill="#241947"/><circle cx="90" cy="130" r="9" fill="#17112B"/></g>
+<rect x="15" y="15" width="150" height="230" rx="6" fill="none" stroke="#FFC21A" stroke-width="1.8"/>
+<g transform="translate(35 72) scale(0.6875)"><path d="M14 80 Q80 24 146 80 Q80 136 14 80 Z" fill="#FFC21A"/><circle cx="80" cy="80" r="26" fill="#17112B"/><circle cx="71" cy="71" r="8" fill="#FFC21A"/></g>
+<text x="90" y="226" text-anchor="middle" font-family="'Bowlby One', 'Arial Black', sans-serif" font-size="13" letter-spacing="1.6" fill="#FFC21A">DECLARE</text>
+</svg>

@@ -9,7 +9,24 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ["Bowlby One", "Arial Black", "system-ui", "sans-serif"],
+        sans: ["Space Grotesk", "system-ui", "sans-serif"],
+      },
       colors: {
+        "ink": "var(--ink)",
+        "cream": "var(--cream)",
+        "zone": "var(--zone)",
+        "declare": "var(--declare)",
+        "power-plain": "var(--power-plain)",
+        "power-peek": "var(--power-peek)",
+        "power-spy": "var(--power-spy)",
+        "power-skip": "var(--power-skip)",
+        "power-blind": "var(--power-blind)",
+        "power-seen": "var(--power-seen)",
+        "power-zero": "var(--power-zero)",
+        "suit-red": "var(--suit-red)",
+        "on-surface-muted": "var(--on-surface-muted)",
         "surface": "var(--surface)",
         "surface-container": "var(--surface-container)",
         "surface-container-high": "var(--surface-container-high)",
@@ -41,13 +58,13 @@ export default {
   plugins: [
     mtConfig({
       colors: {
-        primary: { default: "#f59e0b", dark: "#d97706", light: "#fbbf24", foreground: "#1a1a1a" },
+        primary: { default: "#FFC21A", dark: "#E6AC0C", light: "#FFD65C", foreground: "#17112B" },
         secondary: { default: "#6b7280", dark: "#4b5563", light: "#9ca3af", foreground: "#ffffff" },
         success: { default: "#15803d", dark: "#166534", light: "#4ade80", foreground: "#ffffff" },
         error: { default: "#dc2626", dark: "#b91c1c", light: "#fca5a5", foreground: "#ffffff" },
       },
       darkColors: {
-        primary: { default: "#f59e0b", dark: "#d97706", light: "#fbbf24", foreground: "#1a1a1a" },
+        primary: { default: "#FFC21A", dark: "#E6AC0C", light: "#FFD65C", foreground: "#17112B" },
         secondary: { default: "#6b7280", dark: "#4b5563", light: "#9ca3af", foreground: "#ffffff" },
         success: { default: "#15803d", dark: "#166534", light: "#4ade80", foreground: "#ffffff" },
         error: { default: "#f87171", dark: "#ef4444", light: "#fca5a5", foreground: "#ffffff" },

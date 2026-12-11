@@ -29,13 +29,15 @@ describe("Card Component", () => {
         />
       );
 
-      const img = screen.getByRole("img", { name: "A of hearts" });
-      expect(img).toHaveAttribute("src", "/cards/AH.svg");
+      const card = screen.getByRole("button", { name: "A of hearts" });
+      expect(card).toHaveTextContent("A");
+      expect(card).toHaveTextContent("1 PTS");
+      expect(card.querySelector("[data-power]")).toHaveAttribute("data-power", "plain");
     });
 
     it("should render different suits correctly", () => {
       const suits: CardSuit[] = ["hearts", "diamonds", "clubs", "spades"];
-      const expectedFiles = ["AH", "AD", "AC", "AS"];
+      const expectedGlyphs = ["♥", "♦", "♣", "♠"];
 
       suits.forEach((suit, index) => {
         const { unmount } = render(
@@ -46,10 +48,9 @@ describe("Card Component", () => {
           />
         );
 
-        expect(screen.getByRole("img", { name: `A of ${suit}` })).toHaveAttribute(
-          "src",
-          `/cards/${expectedFiles[index]}.svg`
-        );
+        expect(
+          screen.getByRole("button", { name: `A of ${suit}` })
+        ).toHaveTextContent(expectedGlyphs[index]);
         unmount();
       });
     });
@@ -80,11 +81,9 @@ describe("Card Component", () => {
           />
         );
 
-        // The deck images use "T" for ten.
-        const file = `${rank === "10" ? "T" : rank}H`;
         expect(
-          screen.getByRole("img", { name: `${rank} of hearts` })
-        ).toHaveAttribute("src", `/cards/${file}.svg`);
+          screen.getByRole("button", { name: `${rank} of hearts` })
+        ).toHaveTextContent(rank);
         unmount();
       });
     });
@@ -103,15 +102,15 @@ describe("Card Component", () => {
       expect(cardElement).toHaveClass("revealed-card-border");
     });
 
-    it("should use the same one-image markup for red and black suits", () => {
+    it("should colour the suit glyph by suit colour", () => {
       const { unmount } = render(
         <Card suit="hearts" rank="A" isRevealed={true} />
       );
-      expect(screen.getAllByRole("img")).toHaveLength(1);
+      expect(screen.getByText(/♥/).getAttribute("style")).toContain("--suit-red");
       unmount();
 
       render(<Card suit="clubs" rank="A" isRevealed={true} />);
-      expect(screen.getAllByRole("img")).toHaveLength(1);
+      expect(screen.getByText(/♣/).getAttribute("style")).toContain("--suit-black");
     });
   });
 
@@ -127,7 +126,7 @@ describe("Card Component", () => {
       ).toBeInTheDocument();
       expect(
         screen.getByRole("img", { name: "Face-down playing card" })
-      ).toHaveAttribute("src", "/cards/BLUE_BACK.svg");
+      ).toHaveAttribute("src", "/skins/declare/card-back.svg");
       expect(screen.getByRole("button")).toHaveClass("uniform-card");
     });
 
@@ -409,22 +408,16 @@ describe("Card Component", () => {
   });
 
   /**
-   * Cards are drawn from one SVG image each, not from repeated suit symbols
+   * Face-up cards are drawn by CardFace, which is decorative: the wrapper
+   * carries the accessible name, so the face adds no second label or image role.
    */
-  describe("Card Image", () => {
-    it("should render exactly one image for every rank", () => {
-      const ranks: CardRank[] = [
-        "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K",
-      ];
+  describe("Card Face", () => {
+    it("should expose one button and no extra image or label per card", () => {
+      render(<Card suit="hearts" rank="7" isRevealed={true} />);
 
-      ranks.forEach((rank) => {
-        const { unmount } = render(
-          <Card suit="hearts" rank={rank} isRevealed={true} />
-        );
-
-        expect(screen.getAllByRole("img")).toHaveLength(1);
-        unmount();
-      });
+      expect(screen.getAllByRole("button")).toHaveLength(1);
+      expect(screen.queryAllByRole("img")).toHaveLength(0);
+      expect(screen.getAllByLabelText("7 of hearts")).toHaveLength(1);
     });
   });
 });

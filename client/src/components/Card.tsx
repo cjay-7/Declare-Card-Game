@@ -1,6 +1,6 @@
 // client/src/components/Card.tsx - Updated with swipe gestures and enhanced design
 import React, { useState, useEffect, useMemo } from "react";
-import { getCardImagePath } from "../utils/cardImageUtils";
+import { useSkin } from "../skins/SkinContext";
 
 /**
  * Represents the possible suits for a playing card
@@ -55,6 +55,8 @@ interface CardProps {
   isRevealed?: boolean;
   isSelected?: boolean;
   isHighlighted?: boolean | null;
+  /** CSS colour for the highlight ring, e.g. "var(--power-spy)". Defaults to marigold. */
+  highlightColor?: string;
   onClick?: () => void;
   animate?: CardAnimation;
   onSwipeDown?: () => void;
@@ -89,6 +91,7 @@ const Card: React.FC<CardProps> = ({
   isRevealed = false,
   isSelected = false,
   isHighlighted = false,
+  highlightColor,
   onClick,
   animate = "none",
   onSwipeDown,
@@ -194,32 +197,15 @@ const Card: React.FC<CardProps> = ({
   /**
    * Glow style for selected/highlighted states (replaces harsh borders/rings)
    */
+  // Selected = marigold; a power target uses the active power's colour. The ring's look is the skin's.
+  const { skin } = useSkin();
+  const swipeHintClass =
+    skin.id === "classic" ? "text-red-600 bg-white/90" : "text-ink bg-cream";
   const glowStyle = useMemo((): React.CSSProperties | undefined => {
-    if (isSelected) {
-      return {
-        boxShadow: "0 0 6px rgba(234, 179, 8, 0.6), 0 0 12px rgba(234, 179, 8, 0.3), inset 0 0 8px rgba(234, 179, 8, 0.12)",
-      };
-    }
-    if (isRevealed && isHighlighted) {
-      return {
-        boxShadow: "0 0 6px rgba(234, 179, 8, 0.6), 0 0 12px rgba(234, 179, 8, 0.25), inset 0 0 8px rgba(234, 179, 8, 0.08)",
-      };
-    }
-    if (isHighlighted) {
-      return {
-        boxShadow: "0 0 6px rgba(192, 132, 252, 0.6), 0 0 12px rgba(192, 132, 252, 0.3), inset 0 0 8px rgba(192, 132, 252, 0.12)",
-      };
-    }
+    if (isSelected) return skin.ring("var(--primary)");
+    if (isHighlighted) return skin.ring(highlightColor ?? "var(--primary)");
     return undefined;
-  }, [isSelected, isHighlighted, isRevealed]);
-
-  /**
-   * Get the card image path using cardsJS SVG images
-   * Must be called before any early returns to satisfy React hooks rules
-   */
-  const cardImagePath = useMemo(() => {
-    return getCardImagePath(suit, rank, isRevealed);
-  }, [suit, rank, isRevealed]);
+  }, [isSelected, isHighlighted, highlightColor, skin]);
 
   /**
    * Handles animation state changes
@@ -345,17 +331,18 @@ const Card: React.FC<CardProps> = ({
         onTouchEnd={handleTouchEnd}
         tabIndex={onClick ? 0 : -1}
         role="button"
+        data-skin={skin.id}
         aria-label={getAccessibleLabel()}
         aria-pressed={isSelected}
         style={{ ...swipeTransform, ...glowStyle }}
       >
         <img
-          src={cardImagePath}
+          src={skin.backSrc}
           alt="Face-down playing card"
           className="card w-full h-full object-contain"
         />
         {swipeable && swipeState && swipeState.currentX - swipeState.startX > 20 && (
-          <div className="absolute bottom-2 left-0 right-0 text-center text-xs text-red-600 font-bold animate-soft-pulse bg-white/90 rounded px-1">
+          <div className={`absolute bottom-2 left-0 right-0 text-center text-xs font-bold animate-soft-pulse rounded px-1 ${swipeHintClass}`}>
             → Swipe right to discard
           </div>
         )}
@@ -374,17 +361,18 @@ const Card: React.FC<CardProps> = ({
       onTouchEnd={handleTouchEnd}
       tabIndex={onClick ? 0 : -1}
       role="button"
+      data-skin={skin.id}
       aria-label={getAccessibleLabel()}
       aria-pressed={isSelected}
       style={{ ...swipeTransform, ...glowStyle }}
     >
-      <img
-        src={cardImagePath}
-        alt={getAccessibleLabel()}
-        className="card w-full h-full object-contain"
+      <skin.Face
+        suit={suit as CardSuit}
+        rank={rank as CardRank}
+        label={getAccessibleLabel()}
       />
       {swipeable && swipeState && swipeState.currentX - swipeState.startX > 20 && (
-        <div className="absolute bottom-2 left-0 right-0 text-center text-xs text-red-600 font-bold animate-soft-pulse bg-white/90 rounded px-1">
+        <div className={`absolute bottom-2 left-0 right-0 text-center text-xs font-bold animate-soft-pulse rounded px-1 ${swipeHintClass}`}>
           → Swipe right to discard
         </div>
       )}

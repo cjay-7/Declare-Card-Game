@@ -8,26 +8,58 @@
   /* card width scales with viewport height so both hands always fit without scrolling */
   --card-w: clamp(3.25rem, 10vh, 6rem);
   color-scheme: dark; /* native controls (select, scrollbars) render dark */
-  /* Color palette */
-  --surface: #1a1a1a;
-  --surface-container: #232323;
-  --surface-container-high: #2d2d2d;
-  --surface-container-highest: #383838;
-  --on-surface: #e6e1e5;
-  --on-surface-variant: #a8a3ad;
-  --primary: #f59e0b;
-  --primary-hover: #d97706;
+  /* Color palette: ink ramp (violet-black), cream text, marigold = "act here" */
+  --ink: #17112B;
+  --surface: #17112B;
+  --surface-container: #1C1434;
+  --surface-container-high: #261A49;
+  --surface-container-highest: #2F2257;
+  --zone: rgba(10, 6, 22, 0.55);   /* player hand zones over the table */
+  --on-surface: #FFF4E0;
+  --on-surface-variant: #D9D0EE;
+  --on-surface-muted: #B9AED6;
+  --primary: #FFC21A;
+  --primary-hover: #E6AC0C;
+  --primary-shadow: #B7860A;        /* hard 5px drop under marigold buttons */
   --primary-container: #4a3000;
-  --on-primary: #1a1a1a;
+  --on-primary: #17112B;
+  --declare: #FF5A5F;               /* coral: Declare only */
+  --declare-shadow: #B0353A;
+  --cream: #FFF4E0;                 /* card frames */
   --error: #f87171;
   --success: #34d399;
   --warning: #fbbf24;
 
+  /* One colour per power, also used for its caption and notifications */
+  --power-plain: #F2E2C4;  /* A-6, no power */
+  --power-peek:  #2FD3A6;  /* 7 & 8 */
+  --power-spy:   #4CC3FF;  /* 9 & 10 */
+  --power-skip:  #FF7A59;  /* J */
+  --power-blind: #B08CFF;  /* Q */
+  --power-seen:  #FFC21A;  /* K black */
+  --power-zero:  #FF6FB5;  /* K red, 0 pts */
+  --suit-red:    #D7263D;
+  --suit-black:  #17112B;
+
+  /* Type */
+  --font-display: "Bowlby One", "Arial Black", system-ui, sans-serif;
+  --font-ui: "Space Grotesk", system-ui, sans-serif;
+
+  /* Flat, chunky elevation: hard offset shadows instead of blur */
+  --shadow-card: 0 0.45em 0 rgba(10, 6, 22, 0.55);
+  --shadow-button-primary: 0 5px 0 var(--primary-shadow);
+  --shadow-button-declare: 0 5px 0 var(--declare-shadow);
+  --glow-draw: 0 0 0 3px #FFC21A, 0 0 22px 4px rgba(255, 194, 26, 0.55);
+  --radius-zone: 20px;
+
+  /* Table: iris rings */
+  --table-pattern: repeating-radial-gradient(circle at 50% 47%, #1C1434 0 28px, #261A49 28px 56px);
+
   /* Semantic status + game tokens (used via Tailwind: bg-success-strong etc.) */
-  --outline: #4b5563;
-  --page-background: #262626;
-  --table: #14271f;       /* card-table felt */
-  --table-edge: #0b1511;
+  --outline: #4A3D7A;
+  --page-background: #1C1434;
+  --table: #261A49;       /* iris ring B (kept for older references) */
+  --table-edge: #1C1434;
   --secondary: #6b7280;
   --success-strong: #15803d;
   --success-strong-hover: #166534;
@@ -36,7 +68,7 @@
   --error-strong-hover: #b91c1c;
   --error-container: #7f1d1d;
   --warning-strong: #a16207;
-  --info: #60a5fa;
+  --info: #4CC3FF;
   --info-strong: #2563eb;
   --info-strong-hover: #1d4ed8;
   --info-container: #1e3a8a;
@@ -97,7 +129,11 @@ body {
   margin: 0;
   color: var(--on-surface);
   background-color: var(--page-background);
+  font-family: var(--font-ui);
 }
+
+/* Display type: wordmark, big headings, card ranks, Declare */
+.font-display { font-family: var(--font-display); }
 
 /* Focus-visible rings for accessibility (non-game screens) */
 input:focus-visible,
@@ -191,7 +227,7 @@ textarea {
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
-/* Enhanced borders for revealed cards */
+/* Enhanced borders for revealed cards (Classic skin; the Declare skin overrides below) */
 .revealed-card-border {
   border: 2px solid #d1d5db !important; /* border-gray-300 */
   border-radius: 0.5rem !important; /* rounded-lg */
@@ -403,3 +439,84 @@ button[disabled] {
   opacity: 1 !important;
   cursor: not-allowed;
 }
+
+
+/* ---- CardFace: built in em; root font-size = card width / 18 ---- */
+.card-face {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  font-size: calc(var(--card-w, 5rem) / 18);
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 1.5em;
+  padding: 0.8em;
+  box-sizing: border-box;
+  display: flex;
+}
+.card-face__field {
+  flex: 1;
+  border-radius: 0.95em;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9em 0.8em;
+  box-sizing: border-box;
+  min-height: 0;
+}
+.card-face__top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.card-face__rank { font-size: 2.7em; line-height: 1; }
+.card-face__suit {
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 0.12em solid var(--ink);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25em;
+  line-height: 1;
+}
+.card-face__label { font-weight: 700; font-size: 1em; letter-spacing: 0.1em; }
+.card-face__numeral { font-size: 8em; line-height: 1; color: var(--ink); }
+.card-face__art { width: 12em; height: 12em; min-height: 0; object-fit: contain; }
+.card-face__pts {
+  background: var(--ink);
+  color: var(--cream);
+  font-weight: 700;
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+}
+/* Compact: under 120px wide the label and points pill go, the rank and art grow */
+@container (max-width: 7.5rem) {
+  .card-face__label,
+  .card-face__pts { display: none; }
+  .card-face__rank { font-size: 4.6em; }
+  .card-face__art { width: 13em; height: 13em; }
+  .card-face__numeral { font-size: 8em; }
+}
+
+/* ---- Declare skin: the card draws its own frame, so the wrapper is bare ----
+   Skins are chosen per Card via data-skin (see src/skins). Classic keeps the rules above. */
+[data-skin="declare"].uniform-card,
+[data-skin="declare"].revealed-card-size {
+  border-radius: calc(var(--card-w) / 12) !important; /* 1.5em at font-size = width / 18 */
+  box-shadow: var(--shadow-card);
+  font-size: calc(var(--card-w) / 18);
+}
+[data-skin="declare"].revealed-card-border { border: 0 !important; }
+[data-skin="declare"].revealed-card-size { background-color: transparent !important; }
+/* the art is 18:26 in a 5:7 box: a 3% stretch beats letterboxing */
+[data-skin="declare"].uniform-card img.card { object-fit: fill !important; border-radius: inherit; }

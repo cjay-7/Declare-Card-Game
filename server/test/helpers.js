@@ -74,7 +74,7 @@ export { sleep };
  * Boots a fresh database and a server child process.
  * Returns { url, port, dbUrl, api, sql, stop, ... } (see below).
  */
-export async function startServer() {
+export async function startServer({ env: extraEnv = {} } = {}) {
   const base = localDbUrl();
   const dbName = `declare_test_${process.pid}_${randomBytes(4).toString("hex")}`;
   const admin = await adminClient(base);
@@ -92,6 +92,7 @@ export async function startServer() {
     JWT_SECRET,
     NODE_ENV: "test",
     DATABASE_URL: dbUrl,
+    ...extraEnv,
   };
   const child = spawn(process.execPath, [SERVER_ENTRY], { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
   let logs = "";

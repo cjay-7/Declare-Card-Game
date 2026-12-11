@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGameContext } from "../contexts/GameContext";
 import { useAuth } from "../contexts/AuthContext";
+import VerifyEmailBanner from "./VerifyEmailBanner";
 import GameInstructionsModal from "./GameInstructionsModal";
 import FriendsPanel from "./FriendsPanel";
 import InviteNotification from "./InviteNotification";
@@ -320,6 +321,8 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
               </div>
             </div>
           </Navbar>
+
+          <VerifyEmailBanner />
 
           <div className="space-y-4">
             {/* Room ID input */}

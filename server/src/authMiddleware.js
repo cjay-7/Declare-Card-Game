@@ -44,15 +44,26 @@ export function verifyPurposeToken(token, purpose) {
 }
 
 /**
- * A guest token stops being valid once its row has been claimed. Without this, a guest
- * token that leaked before the claim would keep working as the permanent account.
- * Only guest tokens cost a DB lookup.
+ * A token stops being valid when
+ *  - it is a guest token and its row has been claimed (a leaked guest token must not keep
+ *    working as the permanent account), or
+ *  - it was issued before the account's `sessions_valid_after` (set when an account is taken
+ *    back from someone who registered an email they do not own).
+ * Costs one primary-key lookup per authenticated request.
  */
-export async function isStaleGuestToken(decoded) {
-  if (!decoded?.isGuest) return false;
+export async function isStaleToken(decoded) {
+  if (!decoded?.userId) return true;
   const user = await getUserById(decoded.userId);
-  return !user || !user.is_guest;
+  if (decoded.isGuest && (!user || !user.is_guest)) return true;
+  if (user?.sessions_valid_after) {
+    // JWT iat is in whole seconds; compare at that precision so a token minted in the same
+    // second as the cutoff (the new login) is still accepted.
+    const cutoff = Math.floor(new Date(user.sessions_valid_after).getTime() / 1000);
+    if (typeof decoded.iat !== "number" || decoded.iat < cutoff) return true;
+  }
+  return false;
 }
+export const isStaleGuestToken = isStaleToken;
 
 /**
  * Express middleware: require Authorization Bearer token and set req.user.
@@ -68,7 +79,7 @@ export async function requireAuth(req, res, next) {
     return res.status(401).json({ error: "Invalid or expired token" });
   }
   try {
-    if (await isStaleGuestToken(decoded)) {
+    if (await isStaleToken(decoded)) {
       return res.status(401).json({ error: "Invalid or expired token" });
     }
   } catch (err) {
@@ -87,7 +98,7 @@ export async function optionalAuth(req, res, next) {
   const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!token) return next();
   const decoded = verifyToken(token);
-  if (decoded?.userId && !(await isStaleGuestToken(decoded).catch(() => true))) {
+  if (decoded?.userId && !(await isStaleToken(decoded).catch(() => true))) {
     req.userId = decoded.userId;
     req.user = { id: decoded.userId, displayName: decoded.displayName };
   }

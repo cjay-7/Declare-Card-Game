@@ -12,7 +12,7 @@ after(async () => {
   await srv?.stop();
 });
 
-const USER_KEYS = ["avatarUrl", "displayName", "email", "friendCode", "id", "isGuest"];
+const USER_KEYS = ["avatarUrl", "displayName", "email", "emailVerified", "friendCode", "id", "isGuest"];
 
 describe("guest creation", () => {
   test("POST /guest creates a credential-less guest with a 30-day isGuest token", async () => {

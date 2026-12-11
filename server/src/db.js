@@ -54,6 +54,27 @@ export async function initDb() {
   await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_guest BOOLEAN NOT NULL DEFAULT false");
   await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()");
   await query("CREATE INDEX IF NOT EXISTS idx_users_guest_seen ON users(last_seen_at) WHERE is_guest");
+  // Email verification. Backfill only when the column is first added: Google only returns a
+  // verified email, so those accounts are verified; existing password accounts stay unverified.
+  const hasVerified = await query(
+    "SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'email_verified'"
+  );
+  if (hasVerified.rowCount === 0) {
+    await query("ALTER TABLE users ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT false");
+    await query("UPDATE users SET email_verified = true WHERE google_id IS NOT NULL AND email IS NOT NULL");
+  }
+  // Tokens issued before this moment are rejected (set when an account is taken back from a squatter)
+  await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS sessions_valid_after TIMESTAMPTZ");
+  await query(`
+    CREATE TABLE IF NOT EXISTS email_verifications (
+      token_hash CHAR(64) PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      email VARCHAR(255) NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_email_verifications_user ON email_verifications(user_id);
+  `);
   await query(`
     CREATE TABLE IF NOT EXISTS friendships (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -105,7 +126,7 @@ export async function backfillFriendCodes() {
 
 export async function getUserById(id) {
   const res = await query(
-    "SELECT id, email, display_name, friend_code, avatar_url, google_id, is_guest, created_at FROM users WHERE id = $1",
+    "SELECT id, email, display_name, friend_code, avatar_url, google_id, is_guest, email_verified, sessions_valid_after, created_at FROM users WHERE id = $1",
     [id]
   );
   return res.rows[0] || null;
@@ -121,13 +142,13 @@ export async function getUserByGoogleId(googleId) {
   return res.rows[0] || null;
 }
 
-export async function createUser({ email, passwordHash, displayName, googleId, avatarUrl }) {
+export async function createUser({ email, passwordHash, displayName, googleId, avatarUrl, emailVerified = false }) {
   const friendCode = await generateFriendCode();
   const res = await query(
-    `INSERT INTO users (email, password_hash, display_name, friend_code, google_id, avatar_url)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING id, email, display_name, friend_code, avatar_url, google_id, created_at`,
-    [email || null, passwordHash || null, displayName, friendCode, googleId || null, avatarUrl || null]
+    `INSERT INTO users (email, password_hash, display_name, friend_code, google_id, avatar_url, email_verified)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING id, email, display_name, friend_code, avatar_url, google_id, email_verified, created_at`,
+    [email || null, passwordHash || null, displayName, friendCode, googleId || null, avatarUrl || null, !!(email && emailVerified)]
   );
   return res.rows[0];
 }
@@ -138,7 +159,7 @@ export async function createGuest(displayName) {
   const res = await query(
     `INSERT INTO users (display_name, is_guest)
      VALUES ($1, true)
-     RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, created_at`,
+     RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, email_verified, created_at`,
     [displayName]
   );
   return res.rows[0];
@@ -147,7 +168,7 @@ export async function createGuest(displayName) {
 // Upgrade a guest in place so id, and anything attached to it, is preserved.
 // Returns the updated user, or null if the row is missing or is not a guest.
 // Throws a pg unique violation (code 23505) if the email/google id is already taken.
-export async function claimGuest(id, { email, passwordHash, googleId, displayName, avatarUrl }) {
+export async function claimGuest(id, { email, passwordHash, googleId, displayName, avatarUrl, emailVerified = false }) {
   const friendCode = await generateFriendCode();
   const res = await query(
     `UPDATE users
@@ -157,11 +178,12 @@ export async function claimGuest(id, { email, passwordHash, googleId, displayNam
             display_name = COALESCE($5, display_name),
             friend_code = COALESCE(friend_code, $6),
             avatar_url = COALESCE($7, avatar_url),
+            email_verified = $8,
             is_guest = false,
             updated_at = NOW()
       WHERE id = $1 AND is_guest = true
-      RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, created_at`,
-    [id, email || null, passwordHash || null, googleId || null, displayName || null, friendCode, avatarUrl || null]
+      RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, email_verified, created_at`,
+    [id, email || null, passwordHash || null, googleId || null, displayName || null, friendCode, avatarUrl || null, !!(email && emailVerified)]
   );
   return res.rows[0] || null;
 }
@@ -180,6 +202,61 @@ export async function deleteStaleGuests(days = 60) {
     [String(days)]
   );
   return res.rowCount;
+}
+
+// ---- Email verification ----
+// Replaces any earlier pending token for the user, so only the newest link works.
+export async function createEmailVerification(userId, email, tokenHash, ttlHours = 24) {
+  await query("DELETE FROM email_verifications WHERE user_id = $1", [userId]);
+  await query(
+    `INSERT INTO email_verifications (token_hash, user_id, email, expires_at)
+     VALUES ($1, $2, $3, NOW() + ($4 || ' hours')::interval)`,
+    [tokenHash, userId, email, String(ttlHours)]
+  );
+}
+
+// Single use: the token is deleted whether or not it still matches the user's email.
+// Returns the verified user row, or null if the token is unknown, expired or stale.
+export async function consumeEmailVerification(tokenHash) {
+  const del = await query(
+    "DELETE FROM email_verifications WHERE token_hash = $1 AND expires_at > NOW() RETURNING user_id, email",
+    [tokenHash]
+  );
+  const row = del.rows[0];
+  if (!row) return null;
+  const res = await query(
+    `UPDATE users SET email_verified = true, updated_at = NOW()
+      WHERE id = $1 AND email = $2 AND NOT is_guest
+      RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, email_verified, created_at`,
+    [row.user_id, row.email]
+  );
+  return res.rows[0] || null;
+}
+
+export async function deleteExpiredEmailVerifications() {
+  const res = await query("DELETE FROM email_verifications WHERE expires_at < NOW()");
+  return res.rowCount;
+}
+
+// Google proved ownership of the address, so link it to the existing account for that email.
+// With dropPassword (the account's email was never verified) the password is removed and every
+// token issued before now is rejected: whoever registered the address first may be a squatter.
+// Returns the updated user, or null if the account no longer qualifies.
+export async function linkGoogleToEmailAccount(id, { googleId, avatarUrl, dropPassword }) {
+  const res = await query(
+    `UPDATE users
+        SET google_id = $2,
+            avatar_url = COALESCE($3, avatar_url),
+            email_verified = true,
+            password_hash = CASE WHEN $4 THEN NULL ELSE password_hash END,
+            sessions_valid_after = CASE WHEN $4 THEN NOW() ELSE sessions_valid_after END,
+            updated_at = NOW()
+      WHERE id = $1 AND google_id IS NULL AND NOT is_guest AND ($4 = false OR NOT email_verified)
+      RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, email_verified, created_at`,
+    [id, googleId, avatarUrl || null, !!dropPassword]
+  );
+  if (res.rows[0]) await query("DELETE FROM email_verifications WHERE user_id = $1", [id]);
+  return res.rows[0] || null;
 }
 
 export async function updateUser(id, fields) {

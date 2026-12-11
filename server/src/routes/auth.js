@@ -7,6 +7,8 @@ import * as db from "../db.js";
 import { requireAuth, signToken, signPurposeToken, verifyPurposeToken } from "../authMiddleware.js";
 import { generateGuestName } from "../guestNames.js";
 import { rateLimit } from "../rateLimit.js";
+import { sendMail, verificationEmail } from "../mailer.js";
+import { createHash, randomBytes } from "node:crypto";
 import { validateDisplayName, sanitizeDisplayName } from "../displayName.js";
 
 const router = express.Router();
@@ -48,6 +50,7 @@ function publicUser(u) {
     friendCode: u.friend_code,
     avatarUrl: u.avatar_url,
     isGuest: !!u.is_guest,
+    emailVerified: !!u.email_verified,
   };
 }
 
@@ -58,6 +61,28 @@ function tokenFor(u) {
   );
 }
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+
+// ---- Email verification ----
+const sha256 = (v) => createHash("sha256").update(v).digest("hex");
+
+// Stores a fresh single-use token (replacing any earlier one) and emails the link. The link
+// carries the token in the URL fragment, which browsers never send to servers or in Referer.
+// Resolves {sent}; throws if the mail provider fails.
+async function sendVerificationEmail(user) {
+  if (!user?.email || user.is_guest || user.email_verified) return { sent: false };
+  const token = randomBytes(32).toString("base64url");
+  await db.createEmailVerification(user.id, user.email, sha256(token));
+  const mail = verificationEmail({
+    displayName: user.display_name,
+    link: `${CLIENT_ORIGIN}/verify-email#token=${token}`,
+  });
+  return sendMail({ to: user.email, ...mail });
+}
+
+// Registration and claim must not wait on (or fail because of) the mail provider
+function sendVerificationInBackground(user) {
+  sendVerificationEmail(user).catch((err) => console.error("Verification email failed:", err.message));
+}
 
 // After a claim, let the CALLER's live sockets pick up the new identity without reconnecting
 // mid-game. Sockets are matched by the caller's secret per-browser clientId, so a socket that
@@ -95,6 +120,7 @@ router.post("/register", credentialLimiter, async (req, res) => {
       displayName: nameCheck.name,
     });
     const token = tokenFor(user);
+    sendVerificationInBackground(user);
     res.status(201).json({
       user: publicUser(user),
       token,
@@ -145,6 +171,49 @@ router.get("/me", requireAuth, async (req, res) => {
   } catch (err) {
     console.error("Me error:", err);
     res.status(500).json({ error: "Failed to load user" });
+  }
+});
+
+// Confirms an email address from the link in the message. No login needed: the link may be
+// opened on another device. The token is single use and expires after 24 hours.
+router.post("/verify-email", credentialLimiter, async (req, res) => {
+  try {
+    const token = req.body?.token;
+    if (typeof token !== "string" || token.length < 20 || token.length > 200) {
+      return res.status(400).json({ error: "This confirmation link is not valid", code: "INVALID_TOKEN" });
+    }
+    const user = await db.consumeEmailVerification(sha256(token));
+    if (!user) {
+      return res.status(400).json({ error: "This confirmation link is invalid or has expired", code: "INVALID_TOKEN" });
+    }
+    res.json({ ok: true, emailVerified: true });
+  } catch (err) {
+    console.error("Verify email error:", err);
+    res.status(500).json({ error: "Could not confirm your email" });
+  }
+});
+
+// 5 resends per hour per account, on top of the per-client credential limit
+const resendLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, key: (req) => `resend:${req.userId}` });
+
+router.post("/resend-verification", credentialLimiter, requireAuth, resendLimiter, async (req, res) => {
+  try {
+    const user = await db.getUserById(req.userId);
+    if (!user) return res.status(404).json({ error: "User not found" });
+    if (user.is_guest || !user.email) {
+      return res.status(400).json({ error: "Save your account with an email first", code: "NO_EMAIL" });
+    }
+    if (user.email_verified) return res.json({ ok: true, alreadyVerified: true });
+    try {
+      const { sent } = await sendVerificationEmail(user);
+      res.json({ ok: true, sent });
+    } catch (err) {
+      console.error("Resend verification failed:", err.message);
+      res.status(502).json({ error: "We could not send the email. Please try again later.", code: "MAIL_FAILED" });
+    }
+  } catch (err) {
+    console.error("Resend verification error:", err);
+    res.status(500).json({ error: "Could not send the email" });
   }
 });
 
@@ -202,6 +271,7 @@ router.post("/claim", credentialLimiter, requireAuth, async (req, res) => {
     if (!user) return res.status(400).json({ error: "This account is already saved", code: "NOT_GUEST" });
 
     refreshLiveSockets(req, user);
+    sendVerificationInBackground(user);
     res.json({ user: publicUser(user), token: tokenFor(user) });
   } catch (err) {
     console.error("Claim error:", err);
@@ -283,6 +353,7 @@ router.post("/google/claim-complete", credentialLimiter, requireAuth, async (req
         googleId: ticket.googleId,
         email: ticket.email || null,
         avatarUrl: ticket.avatarUrl || null,
+        emailVerified: true, // the ticket only carries an email Google reported as verified
       });
     } catch (err) {
       if (err.code === "23505" && /email/.test(err.constraint || "")) {
@@ -315,24 +386,28 @@ async function finishGoogleLogin(res, profile, state) {
     return callbackRedirect(res, { token: tokenFor(user), state });
   }
 
+  // profile.email is only set when Google reports the address as verified, so reaching a
+  // matching account here means the person signing in controls that mailbox.
   const existingByEmail = profile.email ? await db.getUserByEmail(profile.email) : null;
   if (existingByEmail) {
-    // SECURITY: never link a Google identity to an existing account just because the email
-    // matches. Emails are not verified at registration here, so anyone could have registered
-    // a password account with someone else's address (or vice versa); auto-linking would let
-    // the Google holder take over a password account. We only link when the existing row has
-    // no password and no Google id yet (a credential-less, Google-style account). A password
-    // account must sign in with its password instead; a row already tied to a different
-    // Google id is never re-pointed.
-    if (existingByEmail.password_hash) {
-      return callbackRedirect(res, { error: "email_has_password", state });
-    }
     if (existingByEmail.google_id || existingByEmail.is_guest) {
       return callbackRedirect(res, { error: "email_in_use", state });
     }
-    await db.updateUser(existingByEmail.id, { google_id: profile.googleId, avatar_url: profile.avatarUrl });
-    user = await db.getUserById(existingByEmail.id);
-    return callbackRedirect(res, { token: tokenFor(user), state });
+    if (existingByEmail.password_hash && existingByEmail.email_verified) {
+      // The password holder proved they own this mailbox too. Never merge two proven identities
+      // automatically: they sign in with the password.
+      return callbackRedirect(res, { error: "email_has_password", state });
+    }
+    // Either a credential-less row, or a password account whose email was never confirmed.
+    // The latter may have been registered by someone who does not own the address, so its
+    // password is dropped and its older sessions are revoked; the real owner (Google) keeps it.
+    const linked = await db.linkGoogleToEmailAccount(existingByEmail.id, {
+      googleId: profile.googleId,
+      avatarUrl: profile.avatarUrl,
+      dropPassword: !!existingByEmail.password_hash,
+    });
+    if (!linked) return callbackRedirect(res, { error: "email_in_use", state });
+    return callbackRedirect(res, { token: tokenFor(linked), state });
   }
 
   user = await db.createUser({
@@ -340,6 +415,7 @@ async function finishGoogleLogin(res, profile, state) {
     displayName: profile.displayName,
     googleId: profile.googleId,
     avatarUrl: profile.avatarUrl,
+    emailVerified: true,
   });
   return callbackRedirect(res, { token: tokenFor(user), state });
 }

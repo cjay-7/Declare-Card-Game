@@ -11,6 +11,8 @@ export interface AuthUser {
   friendCode: string | null;
   avatarUrl?: string | null;
   isGuest: boolean;
+  // Whether the account's email address has been confirmed from the link we send
+  emailVerified?: boolean;
 }
 
 // Thrown by claim() so the UI can offer "Sign in instead" when the email is taken
@@ -34,6 +36,10 @@ interface AuthContextValue {
   claim: (email: string, password: string, displayName?: string) => Promise<void>;
   // Save the current guest by linking a Google account (leaves the page on success)
   claimWithGoogle: () => Promise<void>;
+  // Email the confirmation link again (throws AuthError with the server's message)
+  resendVerification: () => Promise<void>;
+  // Re-read the signed-in user from the server, e.g. after confirming the email
+  refreshUser: () => Promise<void>;
   logout: () => void;
 }
 
@@ -230,6 +236,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     startGoogleSignIn(data.claimState);
   }
 
+  async function resendVerification() {
+    const res = await fetch(`${API_URL}/api/auth/resend-verification`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new AuthError(data.error || "Could not send the email", data.code);
+    if (data.alreadyVerified) await refreshUser();
+  }
+
+  async function refreshUser() {
+    if (!token) return;
+    const res = await fetch(`${API_URL}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => null);
+    if (!data?.id) return;
+    delete data.token; // a renewed guest token is handled by the restore path, not here
+    setUser(data);
+  }
+
   function logout() {
     setUser(null);
     setToken(null);
@@ -239,7 +265,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, startError, login, register, playAsGuest, claim, claimWithGoogle, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, startError, login, register, playAsGuest, claim, claimWithGoogle, resendVerification, refreshUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

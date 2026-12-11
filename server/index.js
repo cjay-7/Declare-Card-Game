@@ -14,7 +14,7 @@ import {
 import authRouter from "./src/routes/auth.js";
 import friendsRouter from "./src/routes/friends.js";
 import profileRouter from "./src/routes/profile.js";
-import { verifyToken, isStaleGuestToken } from "./src/authMiddleware.js";
+import { verifyToken, isStaleToken } from "./src/authMiddleware.js";
 import { sanitizeDisplayName } from "./src/displayName.js";
 import { initDb, backfillFriendCodes, deleteStaleGuests } from "./src/db.js";
 
@@ -54,8 +54,8 @@ io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
   if (token) {
     const decoded = verifyToken(token);
-    // A guest token from before the account was saved no longer identifies anyone
-    const stale = decoded?.userId ? await isStaleGuestToken(decoded).catch(() => true) : false;
+    // A guest token from before the account was saved (or a token from before an account was taken back from a squatter) no longer identifies anyone
+    const stale = decoded?.userId ? await isStaleToken(decoded).catch(() => true) : false;
     if (decoded?.userId && !stale) {
       socket.userId = decoded.userId;
       socket.displayName = decoded.displayName;
@@ -142,7 +142,10 @@ app.set("renamePlayer", (userId, displayName) => {
   roomsToUpdate.forEach(broadcastRoom);
 });
 
-const resetRoomToLobby = (room) => {
+// Server-side state that belongs to one game only: a pending elimination give, the
+// elimination lock and King previews. Cleared whenever a game ends, starts or is abandoned,
+// so nothing from one game can be acted on in the next.
+const clearTransientGameState = (room) => {
   for (const [rid, r] of Object.entries(rooms)) {
     if (r === room) {
       clearTimeout(pendingEliminations[rid]?.timer);
@@ -151,6 +154,10 @@ const resetRoomToLobby = (room) => {
     }
   }
   room.players.forEach((pl) => kingPreviews.delete(pl));
+};
+
+const resetRoomToLobby = (room) => {
+  clearTransientGameState(room);
   room.eliminationUsedThisRound = false;
   room.firstCardDrawn = false;
   room.gameStatus = "waiting";
@@ -474,6 +481,8 @@ io.on("connection", (socket) => {
       socket.emit("error", { message: "Need at least 2 players to start" });
       return;
     }
+
+    clearTransientGameState(room);
 
     // Create and shuffle the deck
     const deck = shuffleDeck(createDeck());
@@ -1008,6 +1017,7 @@ io.on("connection", (socket) => {
     });
 
     // Set game to ended
+    clearTransientGameState(room);
     room.gameStatus = "ended";
     room.declarer = playerId;
 

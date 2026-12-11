@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 import AuthCallback from "./pages/AuthCallback";
+import VerifyEmail from "./pages/VerifyEmail";
 import Lobby from "./components/Lobby";
 import { GameBoard } from "./components/GameBoard";
 import { GameProvider } from "./contexts/GameContext";
@@ -213,6 +214,7 @@ function GameApp() {
                 element={user && !user.isGuest ? <Navigate to="/lobby" replace /> : <Register />}
               />
               <Route path="/auth/callback" element={<AuthCallback />} />
+              <Route path="/verify-email" element={<VerifyEmail />} />
 
               {/* Protected routes */}
               <Route

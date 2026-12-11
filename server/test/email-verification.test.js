@@ -364,3 +364,20 @@ describe("Google sign-in and unverified accounts", () => {
     assert.ok(row.password_hash);
   });
 });
+
+describe("revoking live sockets after a takeover", () => {
+  test("disconnects every open socket of the account and no one else's", async () => {
+    const { _googleInternals } = await import("../src/routes/auth.js");
+    const disconnected = [];
+    const fake = (id) => ({ disconnect: (close) => disconnected.push([id, close]) });
+    const sockets = new Map([["s1", fake("s1")], ["s2", fake("s2")], ["other", fake("other")]]);
+    const app = {
+      get: (k) => ({ io: { sockets: { sockets } }, onlineUsers: new Map([["u-squat", new Set(["s1", "s2"])], ["u-else", new Set(["other"])]]) })[k],
+    };
+    _googleInternals.revokeLiveSockets(app, "u-squat");
+    assert.deepEqual(disconnected, [["s1", true], ["s2", true]]);
+    _googleInternals.revokeLiveSockets(app, "nobody"); // no sockets: no-op
+    _googleInternals.revokeLiveSockets(undefined, "u-squat"); // no app (unit callers): no-op
+    assert.equal(disconnected.length, 2);
+  });
+});

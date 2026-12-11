@@ -101,6 +101,17 @@ function refreshLiveSockets(req, user) {
   }
 }
 
+// Sockets are authenticated once, at connect time, so revoking a token does not end a session
+// that is already open. Disconnect every live socket of the account (their next connect
+// presents the revoked token and is treated as anonymous).
+function revokeLiveSockets(app, userId) {
+  const io = app?.get("io");
+  const onlineUsers = app?.get("onlineUsers");
+  for (const socketId of [...(onlineUsers?.get(userId) ?? [])]) {
+    io?.sockets.sockets.get(socketId)?.disconnect(true);
+  }
+}
+
 // ---- Email/password ----
 router.post("/register", credentialLimiter, async (req, res) => {
   try {
@@ -376,7 +387,7 @@ router.post("/google/claim-complete", credentialLimiter, requireAuth, async (req
 
 // Normal Google sign-in (also used by a guest choosing Google on the login page, which
 // abandons the guest exactly like an email login does).
-async function finishGoogleLogin(res, profile, state) {
+async function finishGoogleLogin(res, profile, state, app) {
   let user = await db.getUserByGoogleId(profile.googleId);
   if (user) {
     // Only refresh the avatar; the display name may have been chosen in-app (e.g. as a guest)
@@ -407,6 +418,7 @@ async function finishGoogleLogin(res, profile, state) {
       dropPassword: !!existingByEmail.password_hash,
     });
     if (!linked) return callbackRedirect(res, { error: "email_in_use", state });
+    if (existingByEmail.password_hash) revokeLiveSockets(app, linked.id);
     return callbackRedirect(res, { token: tokenFor(linked), state });
   }
 
@@ -509,7 +521,7 @@ if (googleEnabled) {
         }
         if (!profile) return callbackRedirect(res, { error: "access_denied", state });
         if (claimToken !== null) return await finishGoogleClaim(res, profile, claimToken, state);
-        return await finishGoogleLogin(res, profile, state);
+        return await finishGoogleLogin(res, profile, state, req.app);
       } catch (e) {
         console.error("Google callback error:", e);
         return callbackRedirect(res, { error: "oauth_failed", state });
@@ -524,6 +536,6 @@ if (googleEnabled) {
 }
 
 // Exposed for unit checks of the token and state handling
-export const _googleInternals = { finishGoogleLogin, finishGoogleClaim, parseOAuthState, GOOGLE_CLAIM_PURPOSE, GOOGLE_LINK_PURPOSE };
+export const _googleInternals = { revokeLiveSockets, finishGoogleLogin, finishGoogleClaim, parseOAuthState, GOOGLE_CLAIM_PURPOSE, GOOGLE_LINK_PURPOSE };
 
 export default router;

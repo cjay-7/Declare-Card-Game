@@ -61,17 +61,17 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
 
   return (
     <div
-      className="w-full max-w-xl mx-auto rounded-2xl border border-outline bg-surface-container p-3 md:p-4 text-center text-on-surface"
+      className="w-full max-w-xl mx-auto rounded-2xl border border-outline bg-surface-container p-2 md:p-3 text-center text-on-surface"
       style={{ boxShadow: "var(--elevation-2)" }}
       aria-live="polite"
     >
-      <h2 className={`text-3xl md:text-4xl font-bold leading-tight ${titleColor}`}>{title}</h2>
-      <p className="text-sm text-on-surface-variant mt-1 break-words">{subline}</p>
+      <h2 className={`text-2xl md:text-4xl font-bold leading-tight ${titleColor}`}>{title}</h2>
+      <p className="text-sm text-on-surface-variant mt-0.5 break-words [@media(max-height:700px)]:hidden">{subline}</p>
 
       {me && (
-        <div className="mt-3">
+        <div className="mt-1">
           <div className="text-xs uppercase tracking-wide text-on-surface-variant">Your total points</div>
-          <div className="text-3xl font-bold">{me.cumulativeScore}</div>
+          <div className="text-2xl md:text-3xl font-bold leading-tight">{me.cumulativeScore}</div>
           <div
             className={`text-sm font-semibold ${
               me.roundPoints > 0 ? "text-success-fg" : me.roundPoints < 0 ? "text-error-fg" : "text-on-surface-variant"
@@ -82,7 +82,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
         </div>
       )}
 
-      <ul className="mt-3 space-y-1 text-sm text-left">
+      <ul className="mt-2 space-y-1 text-sm text-left [@media(max-height:760px)]:hidden">
         {results.players.map((p) => (
           <li
             key={p.id}
@@ -104,7 +104,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
       <button
         type="button"
         onClick={() => setShowBreakdown(true)}
-        className="mt-3 min-h-[44px] px-4 rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-on-surface text-sm font-medium"
+        className="mt-1 min-h-[44px] px-4 rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-on-surface text-sm font-medium"
       >
         How were points calculated?
       </button>
@@ -112,7 +112,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
       {user?.isGuest && guestGames !== undefined && shouldShowPrompt(guestGames) && !savePromptDismissed && (
         <div
           role="status"
-          className="mt-3 flex flex-wrap items-center justify-center gap-2 rounded-lg border border-outline bg-surface-container-high px-3 py-2 text-sm"
+          className="mt-1 flex flex-wrap items-center justify-center gap-x-2 rounded-lg border border-outline bg-surface-container-high px-2 text-sm"
         >
           <span>Save your account to keep your profile and add friends.</span>
           <span className="flex gap-2">
@@ -135,7 +135,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={onPlayAgain}

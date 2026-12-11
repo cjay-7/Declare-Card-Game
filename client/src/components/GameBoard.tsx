@@ -1,5 +1,5 @@
 // client/src/components/GameBoard.tsx - Updated with player switching
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import socket from "../socket";
 import { useGameContext } from "../contexts/GameContext";
 import Deck from "./Deck";
@@ -13,6 +13,21 @@ interface GameBoardProps {
   initialRoomId: string;
   initialPlayerName: string;
   onLeave?: () => void;
+}
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : true
+  );
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
 }
 
 export const GameBoard: React.FC<GameBoardProps> = ({
@@ -210,13 +225,50 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const opponents =
     gameState?.players.filter((p) => p.id !== myPlayer?.id) || [];
 
-  // Table seating: 2nd player across the top, 3rd on the left, 4th on the right.
-  // Any further players share the top row.
-  const leftOpponent = opponents[1] || null;
-  const rightOpponent = opponents[2] || null;
-  const topOpponents = [opponents[0], ...opponents.slice(3)].filter(
-    (o): o is (typeof opponents)[number] => Boolean(o)
-  );
+  // Table seating on wide screens: 2nd player across the top, 3rd on the left, 4th on the
+  // right, any further players share the top row. Below 1024px there is no room for side
+  // columns, so every opponent sits in the top row.
+  const wideTable = useMediaQuery("(min-width: 1024px)");
+  const leftOpponent = wideTable ? opponents[1] || null : null;
+  const rightOpponent = wideTable ? opponents[2] || null : null;
+  const topOpponents = (
+    wideTable ? [opponents[0], ...opponents.slice(3)] : opponents
+  ).filter((o): o is (typeof opponents)[number] => Boolean(o));
+
+  // Card size: the smaller of what the height allows and what the width allows, so every
+  // hand fits on screen with no scrolling. Rem math mirrors the paddings/gaps below.
+  const topCols = Math.max(topOpponents.length, 1);
+  const stackedTop = topCols > 1; // name plate sits above the hand instead of beside it
+  const sideCount = (leftOpponent ? 1 : 0) + (rightOpponent ? 1 : 0);
+  // Side seats are exactly as wide as a hand needs: 2 cards + gap + rotated name plate + padding.
+  const sideColumn = "calc(2 * var(--card-w) + 6.5rem)";
+  const columnGaps = sideCount * 0.5;
+  // Solve each row's width constraint for the card width (all lengths in rem, V = viewport width):
+  //   top row hand  : 2w + 1.5rem  <= column width - zone padding - (name plate if beside the hand)
+  //   own hand      : 2w + 1.5rem  <= center width - zone padding - name plate (11rem)
+  const topNamePad = stackedTop ? 1.5 : 12.5;
+  const fixedTop =
+    6.5 * sideCount + columnGaps + 1.5 + 0.5 * (topCols - 1) + topCols * topNamePad + 1.5 * topCols;
+  const fixedOwn = 6.5 * sideCount + columnGaps + 1.5 + 1.5 + 11 + 1.5;
+  const widthLimit = `min(calc((100vw - ${fixedTop}rem) / ${2 * sideCount + 2 * topCols}), calc((100vw - ${fixedOwn}rem) / ${2 * sideCount + 2}))`;
+  // Once the game is over, the result panel is measured so the hands get exactly what is left.
+  const centerRef = useRef<HTMLDivElement>(null);
+  const [centerHeight, setCenterHeight] = useState(320);
+  useEffect(() => {
+    const el = centerRef.current;
+    if (!gameEnded || !el || typeof ResizeObserver === "undefined") return;
+    const update = () => setCenterHeight(Math.ceil(el.getBoundingClientRect().height));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [gameEnded]);
+  const nameRowRem = stackedTop ? 2.25 : 0;
+  const heightLimit = gameEnded
+    ? // two hands (2.8w + paddings each) + measured result panel + board padding/gaps
+      `calc((100dvh - ${centerHeight}px - ${2 * (2 + nameRowRem) + 2.5}rem) / 5.6)`
+    : `calc((100dvh - ${10 + (stackedTop ? 4.5 : 0)}rem) / 7)`;
+  const cardWidth = `clamp(1.75rem, min(${heightLimit}, ${widthLimit}), 6rem)`;
 
   // Side seat: narrow vertical panel, upright 2x2 hand, name plate rotated and
   // placed on the edge facing the table.
@@ -230,7 +282,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     return (
       <div
         key={opp.id}
-        className={`transition-all duration-300 min-w-0 min-h-0 rounded-2xl p-2 overflow-y-auto flex items-center justify-center gap-2 ${
+        className={`transition-all duration-300 min-w-0 min-h-0 rounded-2xl p-2 overflow-hidden flex items-center justify-center gap-2 ${
           side === "right" ? "flex-row-reverse" : ""
         } ${isTheirTurn ? "border border-primary" : "border border-white/10"}`}
         style={{
@@ -282,7 +334,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         key={opp.id}
         className={`transition-all duration-300 min-w-0 ${
           isTheirTurn ? "border border-primary" : "border border-white/10"
-        } rounded-2xl p-2 md:p-3 overflow-y-auto`}
+        } rounded-2xl p-2 md:p-3 overflow-hidden`}
         style={
           isTheirTurn
             ? {
@@ -474,6 +526,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         gridTemplateRows: "minmax(0, 1fr)",
         gridTemplateColumns: "1fr",
         height: "100dvh",
+        ["--card-w" as string]: cardWidth,
       }}
     >
       {/* Leave room: clears the saved session so a reload won't rejoin */}
@@ -514,7 +567,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       <div className="grid gap-2 p-2 md:p-3 overflow-hidden min-h-0 h-full"
            style={{
              gridTemplateRows: "minmax(0, 1fr) auto minmax(0, 1fr)",
-             gridTemplateColumns: `${leftOpponent ? "minmax(16.25rem, 21.25rem) " : ""}minmax(0, 1fr)${rightOpponent ? " minmax(16.25rem, 21.25rem)" : ""}`,
+             gridTemplateColumns: `${leftOpponent ? sideColumn + " " : ""}minmax(0, 1fr)${rightOpponent ? " " + sideColumn : ""}`,
            }}>
         {/* SIDE SEATS (3rd player left, 4th player right) */}
         {leftOpponent && renderSideZone(leftOpponent, "left")}
@@ -523,12 +576,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         {/* TOP SEAT(S) */}
         {topOpponents.length > 0 ? (
           <div
-            className="grid gap-2 min-h-0 overflow-x-auto"
+            className="grid gap-2 min-h-0 overflow-hidden"
             style={{
               gridRow: 1,
               gridColumn: leftOpponent ? 2 : 1,
               gridTemplateColumns: `repeat(${topOpponents.length}, minmax(${
-                topOpponents.length > 2 ? "11rem" : "0"
+                "0"
               }, 1fr))`,
             }}
           >
@@ -545,7 +598,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         )}
 
         {/* CENTER ZONE */}
-        <div className="px-3 py-1" style={{ gridRow: 2, gridColumn: leftOpponent ? 2 : 1 }}>
+        <div ref={centerRef} className="px-3 py-1" style={{ gridRow: 2, gridColumn: leftOpponent ? 2 : 1 }}>
           <div className="max-w-4xl mx-auto">
             {gameEnded ? (
               <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
@@ -675,7 +728,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             isPlayerTurn
               ? "border border-primary"
               : "border border-white/10"
-          } rounded-2xl p-2 md:p-3 overflow-y-auto`}
+          } rounded-2xl p-2 md:p-3 overflow-hidden`}
           style={{
             gridRow: 3,
             gridColumn: leftOpponent ? 2 : 1,

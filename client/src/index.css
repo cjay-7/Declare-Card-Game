@@ -3,6 +3,42 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @config "../tailwind.config.mjs";
 
+/* Self-hosted fonts (latin subset, SIL OFL; see public/fonts/). No third-party requests. */
+@font-face {
+  font-family: "Bowlby One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/BowlbyOne-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Space Grotesk latin is a variable-weight font: one file covers 400 to 700 */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/SpaceGrotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Size-matched fallbacks so the swap does not shift layout */
+@font-face {
+  font-family: "Bowlby One Fallback";
+  src: local("Arial");
+  size-adjust: 69.7%;
+  ascent-override: 159.4%;
+  descent-override: 65.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Arial");
+  size-adjust: 88.5%;
+  ascent-override: 111.2%;
+  descent-override: 33%;
+  line-gap-override: 0%;
+}
+
 /* M3-inspired design tokens — dark theme */
 :root {
   /* card width scales with viewport height so both hands always fit without scrolling */
@@ -42,8 +78,9 @@
   --suit-black:  #17112B;
 
   /* Type */
-  --font-display: "Bowlby One", "Arial Black", system-ui, sans-serif;
-  --font-ui: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Bowlby One", "Bowlby One Fallback", "Arial Black", system-ui, sans-serif;
+  --font-ui: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
+  --font-body: var(--font-ui);
 
   /* Flat, chunky elevation: hard offset shadows instead of blur */
   --shadow-card: 0 0.45em 0 rgba(10, 6, 22, 0.55);
@@ -137,6 +174,12 @@ textarea:focus-visible,
 button:focus-visible,
 a:focus-visible,
 [role="tab"]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Global keyboard focus ring (dark-surface default; cards add their own ink-inner ring) */
+:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }

@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ["Bowlby One", "Arial Black", "system-ui", "sans-serif"],
-        sans: ["Space Grotesk", "system-ui", "sans-serif"],
+        display: ["Bowlby One", "Bowlby One Fallback", "Arial Black", "system-ui", "sans-serif"],
+        sans: ["Space Grotesk", "Space Grotesk Fallback", "system-ui", "sans-serif"],
       },
       colors: {
         "ink": "var(--ink)",

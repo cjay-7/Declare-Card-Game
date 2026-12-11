@@ -1,0 +1,2 @@
+12274488e8c7260d093be64fc5115381724cc7735decbf16c5c6e43a302aa189 BowlbyOne-latin.woff2
+a0d054c4af557de20afd6ca59f47ab353bcaec49c63ff04b6c9d39d0f8910557 SpaceGrotesk-latin.woff2

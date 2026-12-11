@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { INVALID_DECLARE_PENALTY, type RoundResults } from "../utils/roundResults";
+import { Icon } from "./Icon";
 
 interface ScoreBreakdownDialogProps {
   results: RoundResults;
@@ -76,7 +77,7 @@ const ScoreBreakdownDialog: React.FC<ScoreBreakdownDialogProps> = ({ results, my
             aria-label="Close"
             className="shrink-0 min-w-[44px] min-h-[44px] rounded-full bg-surface-container-highest hover:bg-surface-container-high text-on-surface"
           >
-            ✕
+            <Icon name="cross" size={18} />
           </button>
         </div>
 

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "./Icon";
 
 type Player = {
   id: string;
@@ -23,7 +24,7 @@ const PlayersList: React.FC<Props> = ({ players }) => {
             <span>{player.name}</span>
             {player.isHost && (
               <span className="text-sm text-warning-strong font-medium ml-2">
-                👑 Host
+                <Icon name="crown" size={14} /> Host
               </span>
             )}
           </li>

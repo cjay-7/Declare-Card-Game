@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useGameContext } from "../contexts/GameContext";
 import { useAuth } from "../contexts/AuthContext";
 import VerifyEmailBanner from "./VerifyEmailBanner";
+import { Icon } from "./Icon";
 import ActiveGameBanner from "./ActiveGameBanner";
 import GameInstructionsModal from "./GameInstructionsModal";
 import FriendsPanel from "./FriendsPanel";
@@ -357,7 +358,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                 />
                 <Tooltip>
                   <Tooltip.Trigger as={IconButton} variant="outline" onClick={generateRandomRoomId} aria-label="Generate random room ID" className="flex-shrink-0">
-                    🎲
+                    <Icon name="refresh" size={18} />
                   </Tooltip.Trigger>
                   <Tooltip.Content
                     className="px-2 py-1"

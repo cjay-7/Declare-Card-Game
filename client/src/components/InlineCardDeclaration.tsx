@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Card } from '../utils/cardUtils';
+import { Icon } from './Icon';
 
 interface InlineCardDeclarationProps {
   playerHand: (Card | null)[];
@@ -77,7 +78,7 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
         {eliminatedCount > 0 && (
           <div className="mb-4 p-3 bg-error-container/50 border border-error-fg rounded text-error-fg">
             <div className="text-sm font-medium mb-1">
-              🗑️ Eliminated Cards: {eliminatedCount}
+              <Icon name="cross" size={14} /> Eliminated Cards: {eliminatedCount}
             </div>
             <div className="text-xs">These count as 0 points each</div>
           </div>
@@ -116,7 +117,7 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
                 {/* Selected indicator */}
                 {selectedRanks[index] && (
                   <div className="absolute -top-2 -right-2 w-6 h-6 bg-success-strong rounded-full flex items-center justify-center text-white text-xs font-bold">
-                    ✓
+                    <Icon name="check" size={14} />
                   </div>
                 )}
               </div>

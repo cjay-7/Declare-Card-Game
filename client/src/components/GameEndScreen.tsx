@@ -5,6 +5,7 @@ import { useGameContext } from "../contexts/GameContext";
 import { bumpGames, shouldShowPrompt } from "../utils/guestPrompt";
 import { useRoundResults } from "../utils/useRoundResults";
 import ScoreBreakdownDialog from "./ScoreBreakdownDialog";
+import { Icon } from "./Icon";
 
 interface GameEndScreenProps {
   onPlayAgain: () => void;
@@ -44,16 +45,24 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
   const nobodyWon = results.winnerIds.length === 0;
   const winnerNames = results.players.filter((p) => p.isWinner).map((p) => p.name);
 
-  let title: string;
+  let title: React.ReactNode;
   let subline: string;
   if (nobodyWon) {
     title = "No winner this round";
     subline = "The declarer only tied for the lowest score.";
   } else if (iWon) {
-    title = "👑 You won! 👑";
+    title = (
+      <>
+        <Icon name="crown" size={32} /> You won! <Icon name="crown" size={32} />
+      </>
+    );
     subline = "Lowest score at the table.";
   } else {
-    title = "💔 You lost";
+    title = (
+      <>
+        <Icon name="cross" size={32} /> You lost
+      </>
+    );
     subline = `Better luck next round. ${winnerNames.join(", ")} won.`;
   }
 
@@ -89,7 +98,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
             className="flex items-baseline justify-between gap-3 rounded-lg bg-surface-container-high px-3 py-1.5"
           >
             <span className="min-w-0 break-words">
-              {p.isWinner ? "👑 " : ""}
+              {p.isWinner ? <><Icon name="crown" size={14} /> </> : ""}
               {p.name}
               {p.id === myPlayer?.id ? " (you)" : ""}
             </span>
@@ -129,7 +138,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
               aria-label="Dismiss"
               className="min-h-[44px] min-w-[44px] rounded-lg text-on-surface-variant hover:text-on-surface"
             >
-              ✕
+              <Icon name="cross" size={16} />
             </button>
           </span>
         </div>

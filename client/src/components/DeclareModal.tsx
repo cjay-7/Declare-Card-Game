@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { Card } from "../utils/cardUtils";
+import { Icon } from "./Icon";
 
 interface DeclareModalProps {
   isOpen: boolean;
@@ -133,7 +134,7 @@ const DeclareModal: React.FC<DeclareModalProps> = ({
           {eliminatedCount > 0 && (
             <div className="p-3 bg-error-container/50 border border-error-fg rounded text-error-fg">
               <div className="text-sm font-medium mb-1">
-                🗑️ Eliminated Cards: {eliminatedCount}
+                <Icon name="cross" size={14} /> Eliminated Cards: {eliminatedCount}
               </div>
               <div className="text-xs mt-1">(These count as 0 points each)</div>
             </div>

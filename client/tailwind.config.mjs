@@ -33,6 +33,7 @@ export default {
         "surface-container-highest": "var(--surface-container-highest)",
         "on-surface": "var(--on-surface)",
         "on-surface-variant": "var(--on-surface-variant)",
+        "on-primary": "var(--on-primary)",
         "primary-container": "var(--primary-container)",
         "outline": "var(--outline)",
         "success-fg": "var(--success)",

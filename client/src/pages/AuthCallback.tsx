@@ -1,3 +1,4 @@
+import "./screens.css";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button, Card, Spinner, Typography } from "@material-tailwind/react";
@@ -84,19 +85,15 @@ export default function AuthCallback() {
 
   if (error || notice) {
     return (
-      <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6" style={{ backgroundColor: "var(--surface)" }}>
+      <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
         <Card
-          className="w-full border text-center"
+          className="w-full dc-card text-center"
           style={{
             maxWidth: "var(--container-md)",
-            backgroundColor: "var(--surface-container)",
-            boxShadow: "var(--elevation-2)",
-            borderColor: "var(--outline)",
-            borderRadius: "var(--radius-2xl)",
           }}
         >
           <Card.Body className="px-6 sm:px-8 py-8 space-y-5">
-            <Typography as="h1" className="font-bold text-white" style={{ fontSize: "var(--text-xl)" }}>
+            <Typography as="h1" className="dc-heading" style={{ fontSize: "var(--text-xl)" }}>
               {error ? "Couldn't sign you in" : "Signed in"}
             </Typography>
             <Typography role={error ? "alert" : "status"} style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
@@ -109,7 +106,7 @@ export default function AuthCallback() {
                 color="primary"
                 isFullWidth
                 onClick={() => finishSignIn(notice.token)}
-                className="py-3 font-bold"
+                className="dc-btn-primary py-3 font-bold"
                 style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
               >
                 Continue
@@ -117,12 +114,12 @@ export default function AuthCallback() {
             ) : (
               <div className="flex flex-col gap-2">
                 <Typography style={{ fontSize: "var(--text-sm)" }}>
-                  <Link to="/login" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+                  <Link to="/login" className="dc-link">
                     Back to sign in
                   </Link>
                 </Typography>
                 <Typography style={{ fontSize: "var(--text-sm)" }}>
-                  <Link to="/lobby" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+                  <Link to="/lobby" className="dc-link">
                     Go to the lobby
                   </Link>
                 </Typography>
@@ -135,7 +132,7 @@ export default function AuthCallback() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-3" style={{ backgroundColor: "var(--surface)" }}>
+    <div className="flex flex-col items-center justify-center min-h-screen gap-3">
       <Spinner className="w-8 h-8" color="primary" />
       <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>Signing you in&hellip;</Typography>
     </div>

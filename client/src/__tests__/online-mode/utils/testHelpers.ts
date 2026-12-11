@@ -9,6 +9,25 @@ import type { GameState } from "../../../utils/gameLogic";
 export const TEST_SERVER_URL = "http://localhost:4000";
 
 /**
+ * True when a game server answers on TEST_SERVER_URL.
+ *
+ * The online-mode suites are integration tests against a running server. They
+ * skip (rather than fail) when none is up, so `vitest run` is green on a
+ * machine that has not started one.
+ */
+export async function isServerUp(): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `${TEST_SERVER_URL}/socket.io/?EIO=4&transport=polling`,
+      { signal: AbortSignal.timeout(1500) }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Create a socket.io client for testing
  */
 export function createTestSocket(
@@ -92,6 +111,34 @@ export function waitForEvent<T = any>(
 }
 
 /**
+ * Wait for the first event whose payload satisfies `accept`. Broadcasts from
+ * earlier actions (another player joining, say) can still be in flight, so a
+ * bare "next event" can be a stale one.
+ */
+export function waitForEventWhere<T = any>(
+  socket: Socket,
+  eventName: string,
+  accept: (data: T) => boolean,
+  timeout: number = 5000
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
+      socket.off(eventName, handler);
+      reject(new Error(`Timeout waiting for event: ${eventName}`));
+    }, timeout);
+
+    const handler = (data: T) => {
+      if (!accept(data)) return;
+      clearTimeout(timeoutId);
+      socket.off(eventName, handler);
+      resolve(data);
+    };
+
+    socket.on(eventName, handler);
+  });
+}
+
+/**
  * Wait for multiple events from socket
  */
 export function waitForEvents(
@@ -151,7 +198,11 @@ export async function startGame(
 ): Promise<GameState> {
   // Set up listeners BEFORE emitting to avoid race condition
   const startPromise = waitForEvent(socket, "start-game");
-  const statePromise = waitForEvent<GameState>(socket, "game-state-update");
+  const statePromise = waitForEventWhere<GameState>(
+    socket,
+    "game-state-update",
+    (state) => state.gameStatus === "playing"
+  );
 
   socket.emit("start-game", { roomId });
 
@@ -179,7 +230,7 @@ export async function drawCard(
 }
 
 /**
- * Discard a card (server uses 'discard-card' event)
+ * Discard the drawn card (server event: discard-drawn-card)
  */
 export async function discardDrawnCard(
   socket: Socket,
@@ -190,7 +241,7 @@ export async function discardDrawnCard(
   // Set up listener BEFORE emitting to avoid race condition
   const statePromise = waitForEvent<GameState>(socket, "game-state-update");
 
-  socket.emit("discard-card", { roomId, playerId, cardId });
+  socket.emit("discard-drawn-card", { roomId, playerId, cardId });
 
   return await statePromise;
 }

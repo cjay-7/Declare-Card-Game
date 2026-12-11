@@ -29,13 +29,13 @@ describe("Card Component", () => {
         />
       );
 
-      expect(screen.getByText("A")).toBeInTheDocument();
-      expect(screen.getByText("♥")).toBeInTheDocument();
+      const img = screen.getByRole("img", { name: "A of hearts" });
+      expect(img).toHaveAttribute("src", "/cards/AH.svg");
     });
 
     it("should render different suits correctly", () => {
       const suits: CardSuit[] = ["hearts", "diamonds", "clubs", "spades"];
-      const expectedSymbols = ["♥", "♦", "♣", "♠"];
+      const expectedFiles = ["AH", "AD", "AC", "AS"];
 
       suits.forEach((suit, index) => {
         const { unmount } = render(
@@ -46,7 +46,10 @@ describe("Card Component", () => {
           />
         );
 
-        expect(screen.getByText(expectedSymbols[index])).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: `A of ${suit}` })).toHaveAttribute(
+          "src",
+          `/cards/${expectedFiles[index]}.svg`
+        );
         unmount();
       });
     });
@@ -77,12 +80,16 @@ describe("Card Component", () => {
           />
         );
 
-        expect(screen.getByText(rank)).toBeInTheDocument();
+        // The deck images use "T" for ten.
+        const file = `${rank === "10" ? "T" : rank}H`;
+        expect(
+          screen.getByRole("img", { name: `${rank} of hearts` })
+        ).toHaveAttribute("src", `/cards/${file}.svg`);
         unmount();
       });
     });
 
-    it("should apply correct color classes for red suits", () => {
+    it("should use the revealed card sizing and border", () => {
       render(
         <Card
           suit="hearts"
@@ -92,20 +99,19 @@ describe("Card Component", () => {
       );
 
       const cardElement = screen.getByRole("button");
-      expect(cardElement).toHaveClass("text-red-600");
+      expect(cardElement).toHaveClass("revealed-card-size");
+      expect(cardElement).toHaveClass("revealed-card-border");
     });
 
-    it("should apply correct color classes for black suits", () => {
-      render(
-        <Card
-          suit="clubs"
-          rank="A"
-          isRevealed={true}
-        />
+    it("should use the same one-image markup for red and black suits", () => {
+      const { unmount } = render(
+        <Card suit="hearts" rank="A" isRevealed={true} />
       );
+      expect(screen.getAllByRole("img")).toHaveLength(1);
+      unmount();
 
-      const cardElement = screen.getByRole("button");
-      expect(cardElement).toHaveClass("text-black");
+      render(<Card suit="clubs" rank="A" isRevealed={true} />);
+      expect(screen.getAllByRole("img")).toHaveLength(1);
     });
   });
 
@@ -120,8 +126,9 @@ describe("Card Component", () => {
         screen.getByLabelText("Face-down playing card")
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("img", { name: "card back" })
-      ).toBeInTheDocument();
+        screen.getByRole("img", { name: "Face-down playing card" })
+      ).toHaveAttribute("src", "/cards/BLUE_BACK.svg");
+      expect(screen.getByRole("button")).toHaveClass("uniform-card");
     });
 
     it("should not show suit or rank when not revealed", () => {
@@ -142,7 +149,7 @@ describe("Card Component", () => {
    * Test card selection functionality
    */
   describe("Card Selection", () => {
-    it("should show selection styling when selected", () => {
+    it("should mark the card as pressed when selected", () => {
       render(
         <Card
           suit="hearts"
@@ -153,7 +160,7 @@ describe("Card Component", () => {
       );
 
       const cardElement = screen.getByRole("button");
-      expect(cardElement).toHaveClass("border-yellow-400");
+      expect(cardElement).toHaveAttribute("aria-pressed", "true");
     });
 
     it("should not show selection styling when not selected", () => {
@@ -167,7 +174,7 @@ describe("Card Component", () => {
       );
 
       const cardElement = screen.getByRole("button");
-      expect(cardElement).not.toHaveClass("border-yellow-400");
+      expect(cardElement).toHaveAttribute("aria-pressed", "false");
     });
 
     it("should call onClick when clicked", () => {
@@ -202,21 +209,21 @@ describe("Card Component", () => {
       );
 
       const cardElement = screen.getByRole("button");
-      expect(cardElement).toHaveClass("ring-purple-400");
+      expect(cardElement).toHaveClass("animate-soft-pulse");
     });
 
-    it("should show special glow when revealed and highlighted", () => {
+    it("should not pulse when it is not highlighted", () => {
       render(
         <Card
           suit="hearts"
           rank="A"
           isRevealed={true}
-          isHighlighted={true}
+          isHighlighted={false}
         />
       );
 
       const cardElement = screen.getByRole("button");
-      expect(cardElement).toHaveClass("shadow-yellow-400");
+      expect(cardElement).not.toHaveClass("animate-soft-pulse");
     });
   });
 
@@ -307,10 +314,12 @@ describe("Card Component", () => {
       ).toBeInTheDocument();
     });
 
-    it("should have proper ARIA labels for empty cards", () => {
+    it("should not expose a button for a revealed card with no suit or rank", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       render(<Card isRevealed={true} />);
 
-      expect(screen.getByLabelText("Empty card slot")).toBeInTheDocument();
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+      warn.mockRestore();
     });
 
     it("should be keyboard accessible when onClick is provided", () => {
@@ -368,9 +377,12 @@ describe("Card Component", () => {
    */
   describe("Edge Cases", () => {
     it("should handle missing suit and rank gracefully", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       render(<Card isRevealed={true} />);
 
-      expect(screen.getByText("Empty")).toBeInTheDocument();
+      expect(screen.getByText("Invalid")).toBeInTheDocument();
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
     });
 
     it("should render with minimal props", () => {
@@ -392,57 +404,25 @@ describe("Card Component", () => {
       );
 
       const cardElement = screen.getByRole("button");
-      expect(cardElement).not.toHaveClass("ring-purple-400");
+      expect(cardElement).not.toHaveClass("animate-soft-pulse");
     });
   });
 
   /**
-   * Test symbol arrangement for different ranks
+   * Cards are drawn from one SVG image each, not from repeated suit symbols
    */
-  describe("Symbol Arrangement", () => {
-    it("should show single symbol for face cards", () => {
-      const faceCards: CardRank[] = ["A", "J", "Q", "K"];
-
-      faceCards.forEach((rank) => {
-        const { unmount } = render(
-          <Card
-            suit="hearts"
-            rank={rank}
-            isRevealed={true}
-          />
-        );
-
-        const symbols = screen.getAllByText("♥");
-        expect(symbols).toHaveLength(1);
-        unmount();
-      });
-    });
-
-    it("should show correct number of symbols for number cards", () => {
-      const numberCards: CardRank[] = [
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
+  describe("Card Image", () => {
+    it("should render exactly one image for every rank", () => {
+      const ranks: CardRank[] = [
+        "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K",
       ];
 
-      numberCards.forEach((rank) => {
+      ranks.forEach((rank) => {
         const { unmount } = render(
-          <Card
-            suit="hearts"
-            rank={rank}
-            isRevealed={true}
-          />
+          <Card suit="hearts" rank={rank} isRevealed={true} />
         );
 
-        const expectedCount = parseInt(rank);
-        const symbols = screen.getAllByText("♥");
-        expect(symbols).toHaveLength(expectedCount);
+        expect(screen.getAllByRole("img")).toHaveLength(1);
         unmount();
       });
     });

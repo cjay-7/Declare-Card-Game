@@ -9,6 +9,7 @@ import {
   generateRoomId,
   joinRoom,
   cleanupSockets,
+  isServerUp,
 } from "./utils/testHelpers";
 
 /**
@@ -21,7 +22,10 @@ import {
  * - Server must be running on http://localhost:4000
  * - Run with: npm run server (in server directory)
  */
-describe("Socket Integration Tests", () => {
+// Needs a running server (npm run server). Skipped when none answers.
+const serverUp = await isServerUp();
+
+describe.skipIf(!serverUp)("Socket Integration Tests", () => {
   let socket: Socket;
   const sockets: Socket[] = [];
 
@@ -296,6 +300,7 @@ describe("Socket Integration Tests", () => {
     });
 
     it("should handle rapid join/leave operations", async () => {
+      await connectSocket(socket);
       const roomId = generateRoomId();
 
       // Join

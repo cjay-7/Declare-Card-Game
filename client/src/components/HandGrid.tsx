@@ -158,7 +158,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-2 md:gap-x-6 max-w-xs mx-auto relative items-start w-full">
+    <div className="grid grid-cols-2 gap-y-2 max-w-xs mx-auto relative items-start w-full gap-x-[calc(var(--card-w,5rem)*0.25)]">
       {/* DEBUG: Show drawn card state */}
       {/* {process.env.NODE_ENV === "development" &&
         drawnCard &&

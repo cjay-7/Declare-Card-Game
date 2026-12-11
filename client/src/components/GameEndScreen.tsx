@@ -112,7 +112,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
       {user?.isGuest && guestGames !== undefined && shouldShowPrompt(guestGames) && !savePromptDismissed && (
         <div
           role="status"
-          className="mt-1 flex flex-wrap items-center justify-center gap-x-2 rounded-lg border border-outline bg-surface-container-high px-2 text-sm"
+          className="mt-1 flex flex-wrap items-center justify-center gap-x-2 rounded-lg border border-outline bg-surface-container-high px-2 text-sm [@media(max-height:560px)]:hidden"
         >
           <span>Save your account to keep your profile and add friends.</span>
           <span className="flex gap-2">

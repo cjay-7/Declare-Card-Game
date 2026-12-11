@@ -240,35 +240,38 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const topCols = Math.max(topOpponents.length, 1);
   const stackedTop = topCols > 1; // name plate sits above the hand instead of beside it
   const sideCount = (leftOpponent ? 1 : 0) + (rightOpponent ? 1 : 0);
-  // Side seats are exactly as wide as a hand needs: 2 cards + gap + rotated name plate + padding.
-  const sideColumn = "calc(2 * var(--card-w) + 6.5rem)";
-  const columnGaps = sideCount * 0.5;
-  // Solve each row's width constraint for the card width (all lengths in rem, V = viewport width):
-  //   top row hand  : 2w + 1.5rem  <= column width - zone padding - (name plate if beside the hand)
-  //   own hand      : 2w + 1.5rem  <= center width - zone padding - name plate (11rem)
-  const topNamePad = stackedTop ? 1.5 : 12.5;
-  const fixedTop =
-    6.5 * sideCount + columnGaps + 1.5 + 0.5 * (topCols - 1) + topCols * topNamePad + 1.5 * topCols;
-  const fixedOwn = 6.5 * sideCount + columnGaps + 1.5 + 1.5 + 11 + 1.5;
-  const widthLimit = `min(calc((100vw - ${fixedTop}rem) / ${2 * sideCount + 2 * topCols}), calc((100vw - ${fixedOwn}rem) / ${2 * sideCount + 2}))`;
+  // A hand is two cards plus a gap of a quarter card: 2.25 card widths. Side seats are exactly
+  // as wide as a hand needs plus the rotated name plate and padding.
+  const sideColumn = "calc(2.25 * var(--card-w) + 6rem)";
+  // Solve each row's width constraint for the card width (rem; V = viewport width):
+  //   top row hand : 2.25w <= column width - zone padding (1.5) - name plate beside the hand (11)
+  //   own hand     : 2.25w <= center width - zone padding (1.5) - name plate (11) - padding (1.5)
+  const topPad = stackedTop ? 1.5 : 12.5;
+  const fixedTop = 6.5 * sideCount + 1.5 + 0.5 * (topCols - 1) + topCols * topPad;
+  const fixedOwn = 6.5 * sideCount + 1.5 + 14;
+  const widthLimit = `min(calc((100vw - ${fixedTop}rem) / ${2.25 * (sideCount + topCols)}), calc((100vw - ${fixedOwn}rem) / ${2.25 * (sideCount + 1)}))`;
   // Once the game is over, the result panel is measured so the hands get exactly what is left.
   const centerRef = useRef<HTMLDivElement>(null);
   const [centerHeight, setCenterHeight] = useState(320);
   useEffect(() => {
     const el = centerRef.current;
     if (!gameEnded || !el || typeof ResizeObserver === "undefined") return;
-    const update = () => setCenterHeight(Math.ceil(el.getBoundingClientRect().height));
+    const update = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > 0) setCenterHeight(h);
+    };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
   }, [gameEnded]);
-  const nameRowRem = stackedTop ? 2.25 : 0;
+  const headerRem = wideTable ? 0 : 1.75; // narrow screens have the slim Leave-room strip
+  const nameRowRem = stackedTop ? 3.25 : 0; // name plate above each top-row hand
   const heightLimit = gameEnded
     ? // two hands (2.8w + paddings each) + measured result panel + board padding/gaps
-      `calc((100dvh - ${centerHeight}px - ${2 * (2 + nameRowRem) + 2.5}rem) / 5.6)`
-    : `calc((100dvh - ${10 + (stackedTop ? 4.5 : 0)}rem) / 7)`;
-  const cardWidth = `clamp(1.75rem, min(${heightLimit}, ${widthLimit}), 6rem)`;
+      `calc((100dvh - ${centerHeight}px - ${2 * (2 + nameRowRem) + 2.5 + headerRem}rem) / 5.6)`
+    : `calc((100dvh - ${10 + 2 * nameRowRem + headerRem}rem) / 7)`;
+  const cardWidth = `clamp(1rem, min(${heightLimit}, ${widthLimit}), 6rem)`;
 
   // Side seat: narrow vertical panel, upright 2x2 hand, name plate rotated and
   // placed on the edge facing the table.
@@ -523,12 +526,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       style={{
         background: "radial-gradient(ellipse at center, var(--table) 0%, var(--table-edge) 100%)",
         display: "grid",
-        gridTemplateRows: "minmax(0, 1fr)",
+        gridTemplateRows: wideTable ? "minmax(0, 1fr)" : "1.75rem minmax(0, 1fr)",
         gridTemplateColumns: "1fr",
         height: "100dvh",
         ["--card-w" as string]: cardWidth,
       }}
     >
+      {/* Narrow screens: a slim strip of its own so the button never covers a card */}
+      {!wideTable && <div aria-hidden="true" />}
       {/* Leave room: clears the saved session so a reload won't rejoin */}
       {onLeave && (
         <button
@@ -536,7 +541,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           onClick={() => {
             if (window.confirm("Leave this room? You can rejoin with the same room ID.")) onLeave();
           }}
-          className="fixed top-2 right-2 z-40 rounded-full border border-outline px-3 py-1 text-xs bg-surface-container-high text-on-surface hover:bg-surface-container-highest"
+          className="fixed top-1 right-2 z-40 rounded-full border border-outline px-3 py-0.5 text-xs bg-surface-container-high text-on-surface hover:bg-surface-container-highest"
         >
           Leave room
         </button>

@@ -22,15 +22,15 @@ const EMOJI =/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/gu;
 // components/CardFace.tsx counts the suit glyphs; they must keep U+FE0E
 // (see the second test).
 export const MAX_EMOJI: Record<string, number> = {
-  "client/src/components/ActionPanel.tsx": 19,
+  "client/src/components/ActionPanel.tsx": 0,
   "client/src/components/CardFace.tsx": 4,
   "client/src/components/DebugStateDisplay.tsx": 1,
   "client/src/components/DeclareModal.tsx": 0,
   "client/src/components/GameBoard.tsx": 6,
   "client/src/components/GameEndScreen.tsx": 0,
-  "client/src/components/HandGrid/DeclarationMode.tsx": 8,
+  "client/src/components/HandGrid/DeclarationMode.tsx": 0,
   "client/src/components/HandGrid.tsx": 3,
-  "client/src/components/InlineCardDeclaration.tsx": 12,
+  "client/src/components/InlineCardDeclaration.tsx": 0,
   "client/src/components/KingPowerNotification.tsx": 0,
   "client/src/components/Lobby.tsx": 0,
   "client/src/components/PlayerInfo.tsx": 1,

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useGameContext } from "../contexts/GameContext";
 import Card from "./Card";
+import { Icon } from "./Icon";
 
 const KingPowerNotification: React.FC = () => {
   const {
@@ -81,7 +82,9 @@ const KingPowerNotification: React.FC = () => {
                 marginBottom: "16px",
               }}
             >
-              <span style={{ fontSize: "3rem", marginRight: "12px" }}>👑</span>
+              <span style={{ marginRight: "12px", display: "inline-flex" }}>
+                <Icon name="crown" size={40} />
+              </span>
               <h2
                 style={{
                   fontSize: "2rem",
@@ -92,7 +95,9 @@ const KingPowerNotification: React.FC = () => {
               >
                 King Power Active!
               </h2>
-              <span style={{ fontSize: "3rem", marginLeft: "12px" }}>👑</span>
+              <span style={{ marginLeft: "12px", display: "inline-flex" }}>
+                <Icon name="crown" size={40} />
+              </span>
             </div>
             <p style={{ color: "white", fontSize: "1.25rem", margin: "8px 0" }}>
               <span style={{ fontWeight: "bold" }}>
@@ -169,7 +174,7 @@ const KingPowerNotification: React.FC = () => {
                 color: "white",
               }}
             >
-              ↔️
+              <Icon name="swap" size={48} />
             </div>
 
             {/* Card 2 */}
@@ -269,7 +274,7 @@ const KingPowerNotification: React.FC = () => {
                         fontSize: "1rem",
                       }}
                     >
-                      ✅ Confirm Swap
+                      <Icon name="check" size={16} /> Confirm Swap
                     </button>
                     <button
                       onClick={handleCancelKingPowerSwap}
@@ -284,7 +289,7 @@ const KingPowerNotification: React.FC = () => {
                         fontSize: "1rem",
                       }}
                     >
-                      ❌ Cancel
+                      <Icon name="cross" size={16} /> Cancel
                     </button>
                   </div>
                 </>
@@ -298,7 +303,7 @@ const KingPowerNotification: React.FC = () => {
                       marginBottom: "8px",
                     }}
                   >
-                    🔄 Swapping in progress...
+                    <Icon name="refresh" size={16} /> Swapping in progress...
                   </p>
                   <p style={{ color: "var(--on-primary)", fontSize: "0.875rem" }}>
                     Both cards are revealed as required by the King power. The

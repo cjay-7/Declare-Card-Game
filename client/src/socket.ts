@@ -188,6 +188,15 @@ const socket = {
 
   getCurrentPlayer: () => currentPlayerId,
 
+  // Swap the auth token used by future (re)connects WITHOUT dropping the live connection.
+  // Used when the identity changes under an active game (claiming a guest, token refresh),
+  // so a later network-blip reconnect doesn't present a stale token.
+  setAuthToken: (token: string) => {
+    if (realSocket) {
+      realSocket.auth = { clientId: getClientId(), token };
+    }
+  },
+
   // Reconnect with fresh auth token (call after login/register)
   reconnectWithAuth: () => {
     if (socketMode !== "real") return;

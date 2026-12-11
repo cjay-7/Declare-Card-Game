@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 import { useGameContext } from "../contexts/GameContext";
 import Card from "./Card";
 import type { Card as CardType } from "../utils/cardUtils";
+import { bumpGames, shouldShowPrompt } from "../utils/guestPrompt";
 
 interface GameEndScreenProps {
   onPlayAgain: () => void;
@@ -25,6 +28,12 @@ interface PlayerScoreDetails {
 
 const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLobby }) => {
   const { gameState, myPlayer } = useGameContext();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [savePromptDismissed, setSavePromptDismissed] = useState(false);
+  // undefined = not counted yet; null = storage unavailable (show prompt); number = finished-game count
+  const [guestGames, setGuestGames] = useState<number | null | undefined>(undefined);
+  const guestCountedRef = useRef(false);
   const [scoreDetails, setScoreDetails] = useState<PlayerScoreDetails[]>([]);
   const [declareInfo, setDeclareInfo] = useState<{
     declarer: string | null;
@@ -33,6 +42,13 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
     actualRanks?: string[];
   }>({ declarer: null, isValid: false });
   const [winnersFromServer, setWinnersFromServer] = useState<string[]>([]);
+
+  // Count this finished game once per mount for guests (ref guards StrictMode double effects and re-renders)
+  useEffect(() => {
+    if (!user?.isGuest || gameState?.gameStatus !== "ended" || guestCountedRef.current) return;
+    guestCountedRef.current = true;
+    setGuestGames(bumpGames());
+  }, [user?.isGuest, gameState?.gameStatus]);
 
   // Listen for winners from game-ended event
   useEffect(() => {
@@ -710,6 +726,45 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
               </table>
             </div>
           </div>
+
+          {/* Nudge guests to keep their profile */}
+          {user?.isGuest && guestGames !== undefined && shouldShowPrompt(guestGames) && !savePromptDismissed && (
+            <div
+              role="status"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+                marginTop: "16px",
+                padding: "10px 14px",
+                backgroundColor: "var(--surface-container-high)",
+                border: "1px solid var(--outline)",
+                borderRadius: "var(--radius-lg)",
+                color: "var(--on-surface)",
+                fontSize: "var(--text-sm)",
+              }}
+            >
+              <span>Save your account to keep your profile and add friends.</span>
+              <span style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => navigate("/register")}
+                  style={{ color: "var(--primary)", fontWeight: 600 }}
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSavePromptDismissed(true)}
+                  aria-label="Dismiss"
+                  style={{ color: "var(--on-surface-variant)" }}
+                >
+                  &times;
+                </button>
+              </span>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div

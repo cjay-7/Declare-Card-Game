@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGameContext } from "../contexts/GameContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -6,6 +6,7 @@ import GameInstructionsModal from "./GameInstructionsModal";
 import FriendsPanel from "./FriendsPanel";
 import InviteNotification from "./InviteNotification";
 import socket from "../socket";
+import { renameDisplayName, type ProfileUser } from "../utils/profileApi";
 import { Button, Input, IconButton, Typography, Card, Navbar, Avatar, Chip, Alert, Tooltip, Collapse } from "@material-tailwind/react";
 
 interface LobbyProps {
@@ -21,13 +22,92 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
   const [copied, setCopied] = useState(false);
   const [invitedNames, setInvitedNames] = useState<string[]>([]);
   const { setPlayerName } = useGameContext();
-  const { user } = useAuth();
+  const { user, token: authToken } = useAuth();
   const navigate = useNavigate();
 
+  // Inline rename of the display name
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  // Overrides user.displayName right after a rename, until AuthContext picks up the change
+  const [nameOverride, setNameOverride] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+
+  // `auth-user-updated` (window CustomEvent, detail = the updated user object) is dispatched
+  // after the profile changes. Lobby uses it to refresh the shown name immediately; the
+  // AuthContext owner should add a listener that replaces its `user` state with event.detail.
+  useEffect(() => {
+    const onUserUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<ProfileUser>).detail;
+      if (detail?.displayName) setNameOverride(detail.displayName);
+    };
+    window.addEventListener("auth-user-updated", onUserUpdated);
+    return () => window.removeEventListener("auth-user-updated", onUserUpdated);
+  }, []);
+
+  useEffect(() => {
+    if (isEditingName) nameInputRef.current?.focus();
+  }, [isEditingName]);
+
+  const isGuest = !!user?.isGuest;
   const isMockMode = socket.getMode() === "mock";
   const currentPlayerId = socket.getCurrentPlayer();
   const mockPlayerName = currentPlayerId === "player1" ? "Player 1" : "Player 2";
-  const playerName = isMockMode ? mockPlayerName : (user?.displayName ?? "");
+  const playerName = isMockMode ? mockPlayerName : (nameOverride ?? user?.displayName ?? "");
+
+  // Guests can't use friends; the friends button leads them to save their account
+  const handleSignOut = () => {
+    if (isGuest && !window.confirm("Leaving now discards this guest profile. Save your account first to keep it.")) return;
+    onLogout();
+  };
+
+  const startEditName = () => {
+    setNameDraft(playerName);
+    setNameError("");
+    setIsEditingName(true);
+  };
+
+  const cancelEditName = () => {
+    setIsEditingName(false);
+    setNameError("");
+    setTimeout(() => editButtonRef.current?.focus(), 0);
+  };
+
+  const saveName = async () => {
+    const trimmed = nameDraft.trim();
+    if (!trimmed) { setNameError("Name can't be empty"); return; }
+    if (trimmed.length > 30) { setNameError("Name must be 30 characters or fewer"); return; }
+    if (trimmed === playerName) { cancelEditName(); return; }
+    const currentToken = authToken || localStorage.getItem("token");
+    if (!currentToken) { setNameError("You are not signed in"); return; }
+    setSavingName(true);
+    setNameError("");
+    try {
+      const { user: updated, token } = await renameDisplayName(trimmed, currentToken);
+      localStorage.setItem("token", token);
+      socket.setAuthToken(token);
+      setNameOverride(updated.displayName);
+      window.dispatchEvent(new CustomEvent("auth-user-updated", { detail: updated }));
+      // Reload-rejoin should use the new name
+      try {
+        const raw = localStorage.getItem("declareSession");
+        if (raw) {
+          const session = JSON.parse(raw);
+          localStorage.setItem("declareSession", JSON.stringify({ ...session, playerName: updated.displayName }));
+        }
+      } catch {
+        // ignore unreadable session
+      }
+      setIsEditingName(false);
+      setTimeout(() => editButtonRef.current?.focus(), 0);
+    } catch (err) {
+      setNameError(err instanceof Error ? err.message : "Could not update name");
+    } finally {
+      setSavingName(false);
+    }
+  };
 
   const handleJoin = () => {
     if (!roomId) {
@@ -114,9 +194,68 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                   <Typography className="uppercase tracking-wider font-semibold" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
                     Playing as
                   </Typography>
-                  <Typography className="font-semibold text-white mt-0.5" style={{ fontSize: "var(--text-base)" }}>
-                    {playerName}
-                  </Typography>
+                  {isEditingName ? (
+                    <div className="mt-0.5">
+                      <label htmlFor="lobby-display-name" className="sr-only">Display name</label>
+                      <div className="flex items-center gap-1">
+                        <Input
+                          id="lobby-display-name"
+                          ref={nameInputRef}
+                          type="text"
+                          size="sm"
+                          maxLength={30}
+                          value={nameDraft}
+                          disabled={savingName}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setNameDraft(e.target.value); setNameError(""); }}
+                          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                            if (e.key === "Enter") { e.preventDefault(); saveName(); }
+                            else if (e.key === "Escape") { e.preventDefault(); cancelEditName(); }
+                          }}
+                          aria-invalid={!!nameError}
+                          aria-describedby={nameError ? "display-name-error" : undefined}
+                          isError={!!nameError}
+                          color="primary"
+                          className="dark"
+                        />
+                        <Button size="sm" color="primary" onClick={saveName} disabled={savingName} aria-label="Save display name" style={{ fontSize: "var(--text-xs)" }}>
+                          {savingName ? "Saving" : "Save"}
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={cancelEditName} disabled={savingName} aria-label="Cancel renaming" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 mt-0.5">
+                      <Typography className="font-semibold text-white" style={{ fontSize: "var(--text-base)" }}>
+                        {playerName}
+                      </Typography>
+                      {!isMockMode && user && (
+                        <IconButton
+                          ref={editButtonRef}
+                          variant="ghost"
+                          size="sm"
+                          onClick={startEditName}
+                          aria-label="Edit display name"
+                          style={{ color: "var(--on-surface-variant)" }}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.768-6.768a2.5 2.5 0 113.536 3.536L12.536 16.536 8 18l1-5z" />
+                          </svg>
+                        </IconButton>
+                      )}
+                    </div>
+                  )}
+                  <div aria-live="polite" role="status">
+                    {nameError && (
+                      <Typography id="display-name-error" style={{ color: "var(--error)", fontSize: "var(--text-xs)" }}>{nameError}</Typography>
+                    )}
+                  </div>
+                  {isGuest && (
+                    <Chip isPill size="sm" variant="ghost" className="mt-0.5 inline-flex">
+                      <Chip.Label style={{ fontSize: "var(--text-xs)" }}>Guest</Chip.Label>
+                    </Chip>
+                  )}
                   {user?.friendCode && (
                     <Chip isPill size="sm" variant="ghost" color="primary" className="mt-0.5 inline-flex">
                       <Chip.Label className="font-mono" style={{ fontSize: "var(--text-xs)" }}>#{user.friendCode}</Chip.Label>
@@ -132,8 +271,8 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                         as={IconButton}
                         variant="ghost"
                         size="sm"
-                        onClick={() => setIsFriendsOpen(true)}
-                        aria-label="Open friends panel"
+                        onClick={() => (isGuest ? navigate("/register") : setIsFriendsOpen(true))}
+                        aria-label={isGuest ? "Save your account to add friends" : "Open friends panel"}
                         style={{ color: "var(--on-surface-variant)" }}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -149,13 +288,24 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                           borderRadius: "var(--radius-sm)",
                         }}
                       >
-                        Friends
+                        {isGuest ? "Save your account to add friends" : "Friends"}
                       </Tooltip.Content>
                     </Tooltip>
+                    {isGuest && (
+                      <Button
+                        variant="outline"
+                        color="primary"
+                        size="sm"
+                        onClick={() => navigate("/register")}
+                        style={{ fontSize: "var(--text-xs)" }}
+                      >
+                        Save account
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={onLogout}
+                      onClick={handleSignOut}
                       style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}
                     >
                       Sign out
@@ -245,7 +395,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
               )}
 
               {/* Invite friends section — collapses when no room ID */}
-              <Collapse open={!!roomId && !isMockMode}>
+              <Collapse open={!!roomId && !isMockMode && !isGuest}>
                 <Button
                   variant="outline"
                   color="primary"

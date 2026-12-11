@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
+import AuthCallback from "./pages/AuthCallback";
 import Lobby from "./components/Lobby";
 import { GameBoard } from "./components/GameBoard";
 import { GameProvider } from "./contexts/GameContext";
@@ -35,7 +36,7 @@ const loadSavedSession = (): { roomId: string; playerName: string } | null => {
 };
 
 function GameApp() {
-  const { user, loading, logout } = useAuth();
+  const { user, token, loading, logout } = useAuth();
   const [saved] = useState(loadSavedSession);
   const [joinedRoom, setJoinedRoom] = useState(!!saved);
   const [roomInfo, setRoomInfo] = useState(saved ?? { roomId: "", playerName: "" });
@@ -153,11 +154,16 @@ function GameApp() {
     logout();
   };
 
-  if (loading) {
+  // A stored token with no user yet means the server is still waking (or restoring):
+  // wait here rather than bouncing a returning player to /login.
+  const restoring = !!token && !user;
+  if (loading || restoring) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-3" style={{ backgroundColor: "var(--surface)" }}>
         <Spinner className="w-8 h-8" color="primary" />
-        <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>Loading&hellip;</Typography>
+        <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
+          {restoring && !loading ? "Waking the server, this can take a minute\u2026" : "Loading\u2026"}
+        </Typography>
       </div>
     );
   }
@@ -194,21 +200,19 @@ function GameApp() {
             <KingPowerNotification />
 
             <Routes>
-              {/* Home: send to lobby or login */}
-              <Route
-                path="/"
-                element={<Navigate to={user ? "/lobby" : "/login"} replace />}
-              />
+              {/* Home: everyone (guests included) goes straight to the lobby */}
+              <Route path="/" element={<Navigate to="/lobby" replace />} />
 
-              {/* Public routes */}
+              {/* Public routes. Guests stay on these so they can sign in or save their account. */}
               <Route
                 path="/login"
-                element={user ? <Navigate to="/lobby" replace /> : <Login />}
+                element={user && !user.isGuest ? <Navigate to="/lobby" replace /> : <Login />}
               />
               <Route
                 path="/register"
-                element={user ? <Navigate to="/lobby" replace /> : <Register />}
+                element={user && !user.isGuest ? <Navigate to="/lobby" replace /> : <Register />}
               />
+              <Route path="/auth/callback" element={<AuthCallback />} />
 
               {/* Protected routes */}
               <Route

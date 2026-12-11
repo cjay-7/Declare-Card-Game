@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { startGoogleSignIn, useGoogleEnabled } from "../utils/googleSignIn";
 import { Button, Input, IconButton, Typography, Spinner, Card, Alert, Checkbox } from "@material-tailwind/react";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { user, login, playAsGuest, startError } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,6 +13,7 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const googleEnabled = useGoogleEnabled();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -22,6 +24,19 @@ export default function Login() {
       navigate("/lobby");
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handlePlayAsGuest() {
+    setError("");
+    setLoading(true);
+    try {
+      await playAsGuest();
+      navigate("/lobby");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -52,7 +67,7 @@ export default function Login() {
             Declare
           </Typography>
           <Typography className="mt-1" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-            Sign in to play
+            {user?.isGuest ? "Sign in to switch to your saved account" : "Sign in, or jump straight in"}
           </Typography>
         </Card.Header>
 
@@ -142,11 +157,11 @@ export default function Login() {
               </label>
             </div>
 
-            {error && (
+            {(error || startError) && (
               <Alert color="error" variant="ghost" className="py-2 px-3" style={{ borderRadius: "var(--radius-lg)" }}>
                 <Alert.Content>
                   <Typography role="alert" aria-live="assertive" className="text-center" style={{ fontSize: "var(--text-sm)" }}>
-                    {error}
+                    {error || startError}
                   </Typography>
                 </Alert.Content>
               </Alert>
@@ -171,6 +186,42 @@ export default function Login() {
               )}
             </Button>
           </form>
+          {googleEnabled && (
+            <Button
+              type="button"
+              variant="outline"
+              isFullWidth
+              disabled={loading}
+              onClick={() => startGoogleSignIn()}
+              className="mt-4 py-3 flex items-center justify-center gap-2"
+              style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
+            >
+              <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.35 11.1H12v2.98h5.35c-.23 1.4-1.66 4.1-5.35 4.1-3.22 0-5.85-2.67-5.85-5.96S8.78 6.26 12 6.26c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 3.7 14.55 2.75 12 2.75 6.9 2.75 2.75 6.9 2.75 12S6.9 21.25 12 21.25c5.34 0 8.88-3.75 8.88-9.04 0-.6-.07-1.06-.15-1.51z" />
+              </svg>
+              Continue with Google
+            </Button>
+          )}
+          {user?.isGuest ? (
+            <Typography className="mt-4 text-center" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
+              Signing in replaces this guest profile.{" "}
+              <Link to="/lobby" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+                Keep playing as guest
+              </Link>
+            </Typography>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              isFullWidth
+              disabled={loading}
+              onClick={handlePlayAsGuest}
+              className="mt-4 py-3"
+              style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
+            >
+              Play as guest
+            </Button>
+          )}
         </Card.Body>
 
         <Card.Footer className="text-center px-6 sm:px-8 pb-8 pt-2">

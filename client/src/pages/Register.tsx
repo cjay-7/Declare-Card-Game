@@ -1,28 +1,56 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth, AuthError } from "../contexts/AuthContext";
+import { startGoogleSignIn, useGoogleEnabled } from "../utils/googleSignIn";
 import { Button, Input, IconButton, Typography, Spinner, Card, Alert, Progress } from "@material-tailwind/react";
 
 export default function Register() {
-  const { register } = useAuth();
+  const { user, register, claim, claimWithGoogle } = useAuth();
   const navigate = useNavigate();
-  const [displayName, setDisplayName] = useState("");
+  // A guest is upgrading their current profile (same id, so nothing is lost)
+  const isClaim = !!user?.isGuest;
+  const [displayName, setDisplayName] = useState(isClaim ? user?.displayName ?? "" : "");
+  const [emailTaken, setEmailTaken] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const googleEnabled = useGoogleEnabled();
+
+  // A guest keeps the same profile (claim); anyone else signs in or signs up with Google
+  async function handleGoogle() {
+    setError("");
+    setEmailTaken(false);
+    if (!isClaim) {
+      startGoogleSignIn();
+      return;
+    }
+    setLoading(true);
+    try {
+      await claimWithGoogle(); // navigates away to Google on success
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start Google sign-in");
+      setLoading(false);
+    }
+  }
 
   const passwordStrength = Math.min(100, Math.round((password.length / 6) * 100));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setEmailTaken(false);
     setLoading(true);
     try {
-      await register(email, password, displayName);
+      if (isClaim) {
+        await claim(email, password, displayName.trim() || undefined);
+      } else {
+        await register(email, password, displayName);
+      }
       navigate("/lobby");
     } catch (err: any) {
+      setEmailTaken(err instanceof AuthError && err.code === "EMAIL_TAKEN");
       setError(err.message);
     } finally {
       setLoading(false);
@@ -54,7 +82,7 @@ export default function Register() {
             Declare
           </Typography>
           <Typography className="mt-1" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-            Create your account
+            {isClaim ? "Save your account to keep your profile and add friends" : "Create your account"}
           </Typography>
         </Card.Header>
 
@@ -191,20 +219,45 @@ export default function Register() {
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
                   <Spinner className="w-4 h-4" />
-                  Creating account&hellip;
+                  {isClaim ? "Saving" : "Creating account"}&hellip;
                 </span>
+              ) : isClaim ? (
+                "Save Account"
               ) : (
                 "Create Account"
               )}
             </Button>
           </form>
+          {googleEnabled && (
+            <Button
+              type="button"
+              variant="outline"
+              isFullWidth
+              disabled={loading}
+              onClick={handleGoogle}
+              className="mt-4 py-3 flex items-center justify-center gap-2"
+              style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
+            >
+              <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.35 11.1H12v2.98h5.35c-.23 1.4-1.66 4.1-5.35 4.1-3.22 0-5.85-2.67-5.85-5.96S8.78 6.26 12 6.26c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 3.7 14.55 2.75 12 2.75 6.9 2.75 2.75 6.9 2.75 12S6.9 21.25 12 21.25c5.34 0 8.88-3.75 8.88-9.04 0-.6-.07-1.06-.15-1.51z" />
+              </svg>
+              {isClaim ? "Save with Google" : "Continue with Google"}
+            </Button>
+          )}
         </Card.Body>
 
         <Card.Footer className="text-center px-6 sm:px-8 pb-8 pt-2">
+          {isClaim && (
+            <Typography className="mb-2" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
+              <Link to="/lobby" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+                Not now, keep playing as a guest
+              </Link>
+            </Typography>
+          )}
           <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-            Already have an account?{" "}
+            {emailTaken ? "That email already has an account. " : "Already have an account? "}
             <Link to="/login" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
-              Sign in
+              {emailTaken ? "Sign in instead" : "Sign in"}
             </Link>
           </Typography>
         </Card.Footer>

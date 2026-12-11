@@ -254,6 +254,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               playerId={opp.id}
               isCurrentPlayer={false}
               isPlayerTurn={false}
+              revealAll={gameEnded}
             />
           )}
         </div>
@@ -314,6 +315,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 playerId={opp.id}
                 isCurrentPlayer={false}
                 isPlayerTurn={false}
+                revealAll={gameEnded}
               />
             )}
           </div>
@@ -335,6 +337,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         isDeclarationMode={showDeclareModal}
         onConfirmDeclaration={handleConfirmDeclare}
         onCancelDeclaration={() => setShowDeclareModal(false)}
+        revealAll={gameEnded}
       />
     );
   };
@@ -462,9 +465,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   console.log(`[${currentPlayerId}] GameBoard render - gameStatus:`, gameState?.gameStatus);
   console.log(`[${currentPlayerId}] GameBoard render - gameEnded:`, gameEnded);
   
-  // Force render the GameEndScreen if game status is ended, regardless of gameEnded calculation
-  const forceShowEndScreen = gameState?.gameStatus === "ended";
-
   return (
     <div
       className="min-h-screen text-white"
@@ -487,13 +487,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         >
           Leave room
         </button>
-      )}
-
-      {/* Game End Screen */}
-      {forceShowEndScreen && (
-        <div className="fixed inset-0 z-50">
-          <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
-        </div>
       )}
 
       {/* Top Header Bar */}
@@ -554,6 +547,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         {/* CENTER ZONE */}
         <div className="px-3 py-1" style={{ gridRow: 2, gridColumn: leftOpponent ? 2 : 1 }}>
           <div className="max-w-4xl mx-auto">
+            {gameEnded ? (
+              <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
+            ) : (
             <div className="grid grid-cols-3 gap-4 items-center">
               {/* Deck */}
               <div className="flex flex-col items-center relative">
@@ -668,6 +664,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 </div>
               </div>
             </div>
+            )}
 
           </div>
         </div>

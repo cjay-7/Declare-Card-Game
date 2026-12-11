@@ -15,6 +15,8 @@ interface HandGridProps {
   isDeclarationMode?: boolean;
   onConfirmDeclaration?: (declaredRanks: string[]) => void;
   onCancelDeclaration?: () => void;
+  /** Game over: show every card face up and disable all interaction. */
+  revealAll?: boolean;
 }
 
 const HandGrid: React.FC<HandGridProps> = memo(({
@@ -25,6 +27,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
   isDeclarationMode = false,
   onConfirmDeclaration,
   onCancelDeclaration,
+  revealAll = false,
 }) => {
   // Use GameContext for all state to ensure proper synchronization
   const {
@@ -89,6 +92,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
 
   // FIXED: Better card click handling with proper debugging
   const handleCardClickWithValidation = (cardIndex: number) => {
+    if (revealAll) return;
     const card = paddedCards[cardIndex];
 
     console.log(
@@ -223,14 +227,14 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         // Determine if this card should be revealed
         // Logic for CURRENT PLAYER: Start with cards 3&4 visible, hide ALL cards after first draw, only show via powers/temporary reveals
         // Logic for OPPONENTS: ONLY show cards revealed by powers, NEVER show isRevealed cards
-        const shouldReveal = isCurrentPlayer
+        const shouldReveal = revealAll || (isCurrentPlayer
           ? // Current player logic
             (card.isRevealed && !(index >= 2 && hasDrawnFirstCard)) || // Show revealed cards, but hide initial cards 3&4 after first draw
             (index >= 2 && !hasDrawnFirstCard) || // Cards 3 & 4 visible only before first draw
             temporaryRevealedCards.includes(index) // Temporary power reveals
           : // Opponent logic - ONLY show power-revealed cards
             (opponentRevealedCard?.playerId === playerId &&
-              opponentRevealedCard?.cardIndex === index); // Opponent card revealed by power
+              opponentRevealedCard?.cardIndex === index)); // Opponent card revealed by power
 
         // Debug power reveal logic
         if (isCurrentPlayer && temporaryRevealedCards.includes(index)) {
@@ -260,6 +264,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         // 5. Elimination card selection is active (elimination in progress)
         const eliminationAlreadyUsed = gameState?.eliminationUsedThisRound === true;
         const showEliminateButton =
+          !revealAll &&
           !drawnCard &&
           hasDiscardCard &&
           !eliminationAlreadyUsed &&

@@ -60,6 +60,7 @@ io.use(async (socket, next) => {
       socket.userId = decoded.userId;
       socket.displayName = decoded.displayName;
       socket.isGuest = !!decoded.isGuest;
+      socket.tokenClaims = decoded;
     }
   }
   next(); // allow unauthenticated sockets for now (guest fallback)
@@ -354,6 +355,14 @@ io.on("connection", (socket) => {
   if (socket.userId) {
     if (!onlineUsers.has(socket.userId)) onlineUsers.set(socket.userId, new Set());
     onlineUsers.get(socket.userId).add(socket.id);
+    // The handshake check and this registration are not atomic. If the account was taken back
+    // in between, the revocation sweep missed this socket, so check once more now that it is
+    // registered (anything revoked after this point is caught by the sweep itself).
+    if (socket.tokenClaims) {
+      isStaleToken(socket.tokenClaims)
+        .then((stale) => stale && socket.disconnect(true))
+        .catch(() => {});
+    }
   }
 
   // Handle game invite

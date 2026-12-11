@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useGameContext } from "../contexts/GameContext";
 import { useAuth } from "../contexts/AuthContext";
 import VerifyEmailBanner from "./VerifyEmailBanner";
+import ActiveGameBanner from "./ActiveGameBanner";
 import GameInstructionsModal from "./GameInstructionsModal";
 import FriendsPanel from "./FriendsPanel";
 import InviteNotification from "./InviteNotification";
@@ -118,6 +119,12 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
     setRoomError("");
     setPlayerName(playerName);
     onJoinRoom(roomId, playerName);
+    navigate("/game");
+  };
+
+  const handleRejoin = (activeRoomId: string, seatName: string) => {
+    setPlayerName(seatName);
+    onJoinRoom(activeRoomId, seatName);
     navigate("/game");
   };
 
@@ -322,6 +329,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
             </div>
           </Navbar>
 
+          <ActiveGameBanner onRejoin={handleRejoin} />
           <VerifyEmailBanner />
 
           <div className="space-y-4">

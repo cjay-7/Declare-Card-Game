@@ -365,6 +365,22 @@ io.on("connection", (socket) => {
     }
   }
 
+  // Which running game (if any) does this browser hold a seat in? Lets the lobby offer
+  // "Rejoin". Matched on the browser's secret clientId, so a player only ever sees their own seat.
+  socket.on("get-active-game", () => {
+    if (socket.clientId) {
+      for (const [rid, room] of Object.entries(rooms)) {
+        if (room.gameStatus !== "playing") continue;
+        const seat = room.players.find((p) => p.clientId === socket.clientId);
+        if (seat) {
+          socket.emit("active-game", { roomId: rid, playerName: seat.name, playerCount: room.players.length });
+          return;
+        }
+      }
+    }
+    socket.emit("active-game", null);
+  });
+
   // Handle game invite
   socket.on("send-game-invite", ({ roomId, toUserId }) => {
     if (!socket.userId || socket.isGuest || !roomId || !toUserId) return;

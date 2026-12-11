@@ -621,12 +621,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 <div className="text-center mt-1 text-xs text-on-surface w-full">
                   {drawnCard ? (
                     selectedPower ? (
-                      <span className="text-power">Power: {selectedPower} (activates when discarded)</span>
+                      <span className="text-primary">Power: {selectedPower} (activates when discarded)</span>
                     ) : null
                   ) : isPlayerTurn && !myPlayer?.activePower ? (
                     <span className="text-success-fg font-semibold">Click to draw</span>
                   ) : myPlayer?.activePower ? (
-                    <span className="text-power">Resolve {myPlayer.activePower} power first</span>
+                    <span className="text-primary">Resolve {myPlayer.activePower} power first</span>
                   ) : (
                     `${deckSize} cards`
                   )}
@@ -742,11 +742,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
             {/* Special Power Instructions */}
             {powerInstructions && (
-              <div className="mt-4 p-3 rounded-lg border border-power-strong" style={{ backgroundColor: "var(--page-background)" }}>
-                <h3 className="text-sm font-bold text-center mb-1 text-power">
+              <div className="mt-4 p-3 rounded-lg border border-primary" style={{ backgroundColor: "var(--page-background)" }}>
+                <h3 className="text-sm font-bold text-center mb-1 text-primary">
                   Special Power Active
                 </h3>
-                <p className="text-center text-xs text-power">{powerInstructions}</p>
+                <p className="text-center text-xs text-primary">{powerInstructions}</p>
               </div>
             )}
 

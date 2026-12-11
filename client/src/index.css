@@ -58,8 +58,6 @@
   /* Semantic status + game tokens (used via Tailwind: bg-success-strong etc.) */
   --outline: #4A3D7A;
   --page-background: #1C1434;
-  --table: #261A49;       /* iris ring B (kept for older references) */
-  --table-edge: #1C1434;
   --secondary: #6b7280;
   --success-strong: #15803d;
   --success-strong-hover: #166534;
@@ -72,9 +70,6 @@
   --info-strong: #2563eb;
   --info-strong-hover: #1d4ed8;
   --info-container: #1e3a8a;
-  --power: #c084fc;
-  --power-strong: #9333ea;
-  --power-strong-hover: #7e22ce;
 
   /* Elevation / shadows */
   --elevation-1: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);

@@ -53,7 +53,7 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
           title: "Queen Power Available",
           description: "Swap any two cards without seeing them first (unseen swap).",
           icon: "♠️",
-          color: "bg-power-strong",
+          color: "bg-power-blind",
         };
       case "K":
         return {
@@ -92,7 +92,7 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
           title: "Queen Power: Unseen Swap",
           description: `Select 2 cards to swap without seeing them first. (${swapSelections.length}/2 selected)`,
           icon: "🔄",
-          color: "bg-power-strong",
+          color: "bg-power-blind",
         };
       case "K":
         return {

@@ -21,14 +21,14 @@ const LEGACY: RegExp[] = [
 
 // Ratchet: legacy token names per file. Counts may only go DOWN.
 export const MAX_LEGACY: Record<string, number> = {
-  "client/src/index.css": 4,
-  "client/src/components/DebugStateDisplay.tsx": 1,
-  "client/src/components/GameBoard.tsx": 5,
-  "client/src/components/ActionPanel.tsx": 2,
-  "client/src/components/HandGrid.tsx": 3,
-  "client/src/components/PlayerInfo.tsx": 1,
-  "client/src/components/RevealButton.tsx": 3,
-  "client/tailwind.config.mjs": 3,
+  "client/src/index.css": 0,
+  "client/src/components/DebugStateDisplay.tsx": 0,
+  "client/src/components/GameBoard.tsx": 0,
+  "client/src/components/ActionPanel.tsx": 0,
+  "client/src/components/HandGrid.tsx": 0,
+  "client/src/components/PlayerInfo.tsx": 0,
+  "client/src/components/RevealButton.tsx": 0,
+  "client/tailwind.config.mjs": 0,
 };
 
 describe("no legacy tokens (ratchet)", () => {

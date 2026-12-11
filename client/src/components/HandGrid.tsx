@@ -180,8 +180,8 @@ const HandGrid: React.FC<HandGridProps> = memo(({
 
       {/* Power interaction overlay */}
       {canUsePowerOnThisHand && paddedCards.some((card) => card !== null) && (
-        <div className="absolute inset-0 bg-power-strong/20 rounded-lg border-2 border-power border-dashed flex items-center justify-center z-10 pointer-events-none">
-          <div className="bg-power-strong text-white px-3 py-1 rounded-lg text-sm font-bold shadow-lg">
+        <div className="absolute inset-0 bg-primary/20 rounded-lg border-2 border-primary border-dashed flex items-center justify-center z-10 pointer-events-none">
+          <div className="bg-primary text-on-primary px-3 py-1 rounded-lg text-sm font-bold shadow-lg">
             {["7", "8"].includes(activePower)
               ? "Peek at your card"
               : ["9", "10"].includes(activePower)
@@ -389,7 +389,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
 
             {/* Power indicator for active powers */}
             {showPowerGlow && !isSelectedForSwap && !showReplaceGlow && (
-              <div className="absolute -top-2 -right-2 w-6 h-6 bg-power-strong rounded-full flex items-center justify-center text-white text-xs font-bold animate-soft-pulse">
+              <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center text-on-primary text-xs font-bold animate-soft-pulse">
                 {activePower}
               </div>
             )}

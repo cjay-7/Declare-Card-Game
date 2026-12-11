@@ -14,7 +14,7 @@ const getPlayerColor = (name: string): string => {
   const colors = [
     "bg-info-strong",
     "bg-success-strong",
-    "bg-power-strong",
+    "bg-power-blind",
     "bg-pink-500",
     "bg-warning-strong",
     "bg-indigo-500",

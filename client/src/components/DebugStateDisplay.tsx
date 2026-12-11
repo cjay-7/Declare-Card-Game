@@ -32,7 +32,7 @@ const DebugStateDisplay: React.FC = () => {
           <strong>Is My Turn:</strong> {isPlayerTurn ? "YES" : "NO"}
         </div>
 
-        <div className="text-power">
+        <div className="text-primary">
           <strong>Drawn Card:</strong>{" "}
           {drawnCard
             ? `${drawnCard.rank} of ${drawnCard.suit} (ID: ${drawnCard.id})`

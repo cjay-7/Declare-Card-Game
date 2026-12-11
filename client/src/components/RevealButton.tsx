@@ -17,7 +17,7 @@ const RevealButton: React.FC<RevealButtonProps> = ({
                 ${
                   disabled
                     ? "bg-surface-container-highest cursor-not-allowed"
-                    : "bg-power-strong hover:bg-power-strong-hover"
+                    : "bg-primary hover:bg-[var(--primary-hover)] text-on-primary"
                 }`}
     >
       <svg

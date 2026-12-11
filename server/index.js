@@ -13,8 +13,10 @@ import {
 } from "./src/utils/cardUtils.js";
 import authRouter from "./src/routes/auth.js";
 import friendsRouter from "./src/routes/friends.js";
-import { verifyToken } from "./src/authMiddleware.js";
-import { initDb, backfillFriendCodes } from "./src/db.js";
+import profileRouter from "./src/routes/profile.js";
+import { verifyToken, isStaleGuestToken } from "./src/authMiddleware.js";
+import { sanitizeDisplayName } from "./src/displayName.js";
+import { initDb, backfillFriendCodes, deleteStaleGuests } from "./src/db.js";
 
 // Initialize Express app and HTTP server
 const app = express();
@@ -23,12 +25,15 @@ const server = createServer(app);
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
 // Middleware
+// Behind a reverse proxy (Render) req.ip is the proxy unless we trust its forwarded header
+app.set("trust proxy", 1);
 app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
 app.use(express.json());
 
 // Auth REST routes
 app.use("/api/auth", authRouter);
 app.use("/api/friends", friendsRouter);
+app.use("/api/profile", profileRouter);
 
 // Initialize Socket.IO with CORS
 // Allow connections from localhost and network IPs
@@ -41,7 +46,7 @@ const io = new Server(server, {
 });
 
 // Socket.IO auth middleware — attach userId if valid token provided
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   const clientId = socket.handshake.auth?.clientId;
   if (typeof clientId === "string" && clientId.length > 0 && clientId.length <= 100) {
     socket.clientId = clientId;
@@ -49,9 +54,12 @@ io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
   if (token) {
     const decoded = verifyToken(token);
-    if (decoded?.userId) {
+    // A guest token from before the account was saved no longer identifies anyone
+    const stale = decoded?.userId ? await isStaleGuestToken(decoded).catch(() => true) : false;
+    if (decoded?.userId && !stale) {
       socket.userId = decoded.userId;
       socket.displayName = decoded.displayName;
+      socket.isGuest = !!decoded.isGuest;
     }
   }
   next(); // allow unauthenticated sockets for now (guest fallback)
@@ -108,6 +116,26 @@ const broadcastRoom = (roomId) => {
   io.to(roomId).emit("update-players", room.players);
   io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
 };
+
+// Called by routes/profile.js after a display-name change: refresh the name on the user's
+// live sockets and on any seat they hold, then re-broadcast the affected rooms.
+app.set("renamePlayer", (userId, displayName) => {
+  const roomsToUpdate = new Set();
+  for (const socketId of onlineUsers.get(userId) || []) {
+    const s = io.sockets.sockets.get(socketId);
+    if (!s) continue;
+    s.displayName = displayName;
+    const room = s.roomId && rooms[s.roomId];
+    const player = room?.players.find(
+      (p) => p.id === s.id || (s.clientId && p.clientId === s.clientId)
+    );
+    if (player) {
+      player.name = displayName;
+      roomsToUpdate.add(s.roomId);
+    }
+  }
+  roomsToUpdate.forEach(broadcastRoom);
+});
 
 const resetRoomToLobby = (room) => {
   room.gameStatus = "waiting";
@@ -292,7 +320,7 @@ io.on("connection", (socket) => {
 
   // Handle game invite
   socket.on("send-game-invite", ({ roomId, toUserId }) => {
-    if (!socket.userId || !roomId || !toUserId) return;
+    if (!socket.userId || socket.isGuest || !roomId || !toUserId) return;
     const targetSockets = onlineUsers.get(toUserId);
     if (targetSockets) {
       for (const socketId of targetSockets) {
@@ -306,7 +334,9 @@ io.on("connection", (socket) => {
   });
 
   // Handle joining a room
-  socket.on("join-room", ({ roomId, playerName }) => {
+  socket.on("join-room", ({ roomId, playerName: rawPlayerName }) => {
+    // Untrusted: strip control/bidi characters and cap the length before it is stored or logged
+    const playerName = sanitizeDisplayName(rawPlayerName, "");
     console.log(`📥 Received join-room: roomId=${roomId}, playerName=${playerName}, socketId=${socket.id}`);
     
     if (!roomId || !playerName) {
@@ -2068,6 +2098,14 @@ try {
   // Don't crash the whole server (and the guest game) if the DB is unreachable
   console.error("Database init failed; continuing without persistence:", err);
 }
+
+// Remove abandoned guest profiles: at startup (the host sleeps, so a timer alone isn't reliable) and daily
+const cleanGuests = () =>
+  deleteStaleGuests(60)
+    .then((n) => n && console.log(`Removed ${n} stale guest profiles.`))
+    .catch((err) => console.error("Guest cleanup failed:", err.message));
+cleanGuests();
+setInterval(cleanGuests, 24 * 60 * 60 * 1000).unref();
 
 // Listen on all interfaces (0.0.0.0) to allow network access from phones
 server.listen(PORT, "0.0.0.0", () => {

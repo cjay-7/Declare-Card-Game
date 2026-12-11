@@ -50,6 +50,10 @@ export async function initDb() {
     END $$;
   `);
   await query("CREATE INDEX IF NOT EXISTS idx_users_friend_code ON users(friend_code)");
+  // Guest accounts: a guest is a normal user row with no credentials, upgraded in place on claim
+  await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_guest BOOLEAN NOT NULL DEFAULT false");
+  await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()");
+  await query("CREATE INDEX IF NOT EXISTS idx_users_guest_seen ON users(last_seen_at) WHERE is_guest");
   await query(`
     CREATE TABLE IF NOT EXISTS friendships (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -91,7 +95,7 @@ async function generateFriendCode() {
 // Backfill friend codes for users that don't have one yet
 export async function backfillFriendCodes() {
   if (!pool) return;
-  const res = await query("SELECT id FROM users WHERE friend_code IS NULL");
+  const res = await query("SELECT id FROM users WHERE friend_code IS NULL AND NOT is_guest");
   for (const row of res.rows) {
     const code = await generateFriendCode();
     await query("UPDATE users SET friend_code = $1 WHERE id = $2", [code, row.id]);
@@ -101,7 +105,7 @@ export async function backfillFriendCodes() {
 
 export async function getUserById(id) {
   const res = await query(
-    "SELECT id, email, display_name, friend_code, avatar_url, google_id, created_at FROM users WHERE id = $1",
+    "SELECT id, email, display_name, friend_code, avatar_url, google_id, is_guest, created_at FROM users WHERE id = $1",
     [id]
   );
   return res.rows[0] || null;
@@ -128,6 +132,56 @@ export async function createUser({ email, passwordHash, displayName, googleId, a
   return res.rows[0];
 }
 
+// ---- Guest accounts ----
+// Guests get no friend code until they claim the account (friends are a real-account feature).
+export async function createGuest(displayName) {
+  const res = await query(
+    `INSERT INTO users (display_name, is_guest)
+     VALUES ($1, true)
+     RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, created_at`,
+    [displayName]
+  );
+  return res.rows[0];
+}
+
+// Upgrade a guest in place so id, and anything attached to it, is preserved.
+// Returns the updated user, or null if the row is missing or is not a guest.
+// Throws a pg unique violation (code 23505) if the email/google id is already taken.
+export async function claimGuest(id, { email, passwordHash, googleId, displayName, avatarUrl }) {
+  const friendCode = await generateFriendCode();
+  const res = await query(
+    `UPDATE users
+        SET email = COALESCE($2, email),
+            password_hash = COALESCE($3, password_hash),
+            google_id = COALESCE($4, google_id),
+            display_name = COALESCE($5, display_name),
+            friend_code = COALESCE(friend_code, $6),
+            avatar_url = COALESCE($7, avatar_url),
+            is_guest = false,
+            updated_at = NOW()
+      WHERE id = $1 AND is_guest = true
+      RETURNING id, email, display_name, friend_code, avatar_url, google_id, is_guest, created_at`,
+    [id, email || null, passwordHash || null, googleId || null, displayName || null, friendCode, avatarUrl || null]
+  );
+  return res.rows[0] || null;
+}
+
+// Throttled by the WHERE clause: at most one write per hour per user
+export async function touchLastSeen(id) {
+  await query(
+    "UPDATE users SET last_seen_at = NOW() WHERE id = $1 AND (last_seen_at IS NULL OR last_seen_at < NOW() - interval '1 hour')",
+    [id]
+  );
+}
+
+export async function deleteStaleGuests(days = 60) {
+  const res = await query(
+    "DELETE FROM users WHERE is_guest AND COALESCE(last_seen_at, created_at) < NOW() - ($1 || ' days')::interval",
+    [String(days)]
+  );
+  return res.rowCount;
+}
+
 export async function updateUser(id, fields) {
   const allowed = ["display_name", "avatar_url", "email", "password_hash", "google_id"];
   const updates = [];
@@ -150,7 +204,7 @@ export async function updateUser(id, fields) {
 
 export async function getUserByDisplayName(displayName) {
   const res = await query(
-    "SELECT id, email, display_name, friend_code, avatar_url FROM users WHERE LOWER(display_name) = LOWER($1)",
+    "SELECT id, email, display_name, friend_code, avatar_url FROM users WHERE LOWER(display_name) = LOWER($1) AND NOT is_guest",
     [displayName]
   );
   return res.rows[0] || null;
@@ -158,7 +212,7 @@ export async function getUserByDisplayName(displayName) {
 
 export async function getUserByFriendCode(friendCode) {
   const res = await query(
-    "SELECT id, email, display_name, friend_code, avatar_url FROM users WHERE UPPER(friend_code) = UPPER($1)",
+    "SELECT id, email, display_name, friend_code, avatar_url, is_guest FROM users WHERE UPPER(friend_code) = UPPER($1)",
     [friendCode]
   );
   return res.rows[0] || null;

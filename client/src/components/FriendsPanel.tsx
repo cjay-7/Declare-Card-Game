@@ -1,3 +1,4 @@
+import "../pages/screens.css";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { Drawer, Tabs, Input, Button, IconButton, Typography, Spinner, Avatar, Badge, Chip, Alert, List } from "@material-tailwind/react";
@@ -96,7 +97,7 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
 
   return (
     <Drawer open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <Drawer.Overlay lockScroll className="bg-black/60 backdrop-blur-sm">
+      <Drawer.Overlay lockScroll className="dc-overlay backdrop-blur-sm">
         <Drawer.Panel
           placement="right"
           className="border-l w-full h-full"
@@ -104,13 +105,13 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
             maxWidth: "var(--container-sm)",
             backgroundColor: "var(--surface-container)",
             boxShadow: "var(--elevation-3)",
-            borderColor: "rgba(255, 255, 255, 0.1)",
+            borderColor: "var(--outline)",
           }}
         >
           {/* Header */}
           <div className="flex items-center justify-between p-4" style={{ borderBottom: "var(--border-subtle)" }}>
             <div>
-              <Typography as="h2" className="text-white font-bold" style={{ fontSize: "var(--text-lg)" }}>
+              <Typography as="h2" className="dc-on font-bold" style={{ fontSize: "var(--text-lg)" }}>
                 Friends
               </Typography>
               {user?.friendCode && (
@@ -189,7 +190,7 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
                         </Badge>
                       </List.ItemStart>
                       <div className="flex-1 min-w-0">
-                        <Typography className="text-white" style={{ fontSize: "var(--text-sm)" }}>{f.display_name}</Typography>
+                        <Typography className="dc-on" style={{ fontSize: "var(--text-sm)" }}>{f.display_name}</Typography>
                         <Chip isPill size="sm" variant="ghost" color={f.isOnline ? "success" : "secondary"} className="mt-0.5 inline-flex">
                           <Chip.Label style={{ fontSize: "10px" }}>{f.isOnline ? "Online" : "Offline"}</Chip.Label>
                         </Chip>
@@ -201,7 +202,7 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
                             variant={f.isOnline ? "gradient" : "outline"}
                             color="primary"
                             onClick={() => handleInvite(f)}
-                            className="font-semibold"
+                            className="dc-btn-primary font-semibold"
                             style={{ fontSize: "var(--text-xs)" }}
                           >
                             Invite
@@ -235,14 +236,14 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
                           {r.display_name[0].toUpperCase()}
                         </Avatar>
                       </List.ItemStart>
-                      <Typography className="text-white flex-1" style={{ fontSize: "var(--text-sm)" }}>{r.display_name}</Typography>
+                      <Typography className="dc-on flex-1" style={{ fontSize: "var(--text-sm)" }}>{r.display_name}</Typography>
                       <List.ItemEnd className="flex gap-1.5">
                         <Button
                           size="sm"
                           variant="outline"
                           color="success"
                           onClick={() => handleRespond(r.id, "accepted")}
-                          className="font-semibold"
+                          className="dc-btn-outline font-semibold"
                           style={{ fontSize: "var(--text-xs)" }}
                         >
                           Accept
@@ -277,7 +278,7 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
                   placeholder="#A1B2C3"
                   isError={addStatus === "error"}
                   color="primary"
-                  className="dark font-mono tracking-wider"
+                  className="dc-input dark font-mono tracking-wider"
                 />
                 {addStatus === "error" && (
                   <Alert color="error" variant="ghost" className="py-1.5 px-2" style={{ borderRadius: "var(--radius-md)" }}>
@@ -299,7 +300,7 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
                   variant="gradient"
                   color="primary"
                   isFullWidth
-                  className="font-bold"
+                  className="dc-btn-primary font-bold"
                   style={{ fontSize: "var(--text-sm)", borderRadius: "var(--radius-lg)" }}
                 >
                   {addStatus === "loading" ? (

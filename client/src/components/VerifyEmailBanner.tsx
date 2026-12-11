@@ -1,3 +1,4 @@
+import "../pages/screens.css";
 import { useState } from "react";
 import { Button, Typography } from "@material-tailwind/react";
 import { AuthError, useAuth } from "../contexts/AuthContext";
@@ -42,7 +43,7 @@ export default function VerifyEmailBanner() {
         )}
       </Typography>
       {state !== "sent" && (
-        <Button variant="outline" color="primary" size="sm" disabled={state === "sending"} onClick={resend} style={{ fontSize: "var(--text-xs)" }}>
+        <Button className="dc-btn-outline" variant="outline" color="primary" size="sm" disabled={state === "sending"} onClick={resend} style={{ fontSize: "var(--text-xs)" }}>
           {state === "sending" ? "Sending…" : "Send confirmation email"}
         </Button>
       )}

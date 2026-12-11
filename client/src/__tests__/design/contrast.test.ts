@@ -1,0 +1,59 @@
+import { describe, it, expect } from "vitest";
+import { contrastRatio, hexToRgb, relativeLuminance } from "./contrast";
+import { parseRootHexVars, readIndexCss } from "./css";
+
+describe("contrast helper", () => {
+  it("parses hex", () => {
+    expect(hexToRgb("#FFC21A")).toEqual([255, 194, 26]);
+    expect(() => hexToRgb("red")).toThrow();
+  });
+
+  it("white on black is 21 and identical colours are 1", () => {
+    expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#777777", "#777777")).toBeCloseTo(1, 5);
+  });
+
+  it("matches known values", () => {
+    expect(relativeLuminance("#FFFFFF")).toBeCloseTo(1, 5);
+    expect(relativeLuminance("#000000")).toBeCloseTo(0, 5);
+    // #777777 on white is the classic ~4.48:1
+    expect(contrastRatio("#777777", "#FFFFFF")).toBeCloseTo(4.48, 1);
+    // #767676 on white is the classic ~4.54:1
+    expect(contrastRatio("#767676", "#FFFFFF")).toBeCloseTo(4.54, 1);
+  });
+});
+
+describe("palette contrast (WCAG AA 4.5:1)", () => {
+  const v = parseRootHexVars(readIndexCss());
+  const pairs: Array<[string, string]> = [
+    ["ink", "power-plain"],
+    ["ink", "power-peek"],
+    ["ink", "power-spy"],
+    ["ink", "power-skip"],
+    ["ink", "power-blind"],
+    ["ink", "power-seen"],
+    ["ink", "power-zero"],
+    ["ink", "primary"],
+    ["ink", "declare"],
+    ["cream", "ink"],
+    ["on-surface", "surface"],
+    ["on-surface-variant", "surface-container"],
+    // Borderline: --suit-red on --cream is 4.55:1, only 0.05 above the AA
+    // threshold. Any tweak to either colour must be re-checked.
+    ["suit-red", "cream"],
+  ];
+
+  it.each(pairs)("--%s on --%s is at least 4.5", (fg, bg) => {
+    expect(v[fg], `--${fg} defined as hex`).toBeDefined();
+    expect(v[bg], `--${bg} defined as hex`).toBeDefined();
+    expect(contrastRatio(v[fg], v[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("documents that white on --declare is below 4.5 (why we never put white text on coral/marigold)", () => {
+    // Intentionally asserts the FAILURE: coral/marigold fills take ink text,
+    // never white. If this ever flips the rule can be revisited.
+    expect(contrastRatio("#FFFFFF", v["declare"])).toBeLessThan(4.5);
+    expect(contrastRatio("#FFFFFF", v["primary"])).toBeLessThan(4.5);
+  });
+});

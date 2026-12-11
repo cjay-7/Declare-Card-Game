@@ -52,7 +52,7 @@ const KingPowerNotification: React.FC = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: "rgba(0, 0, 0, 0.95)",
+          backgroundColor: "var(--ink)",
           zIndex: 99999,
           display: "flex",
           alignItems: "center",
@@ -62,14 +62,14 @@ const KingPowerNotification: React.FC = () => {
       >
         <div
           style={{
-            backgroundColor: "var(--on-surface-variant)",
-            color: "white",
+            backgroundColor: "var(--power-seen)",
+            color: "var(--ink)",
             borderRadius: "12px",
             padding: "32px",
             maxWidth: "800px",
             width: "100%",
-            border: "4px solid var(--outline)",
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+            border: "4px solid var(--ink)",
+            boxShadow: "0 6px 0 var(--ink)",
           }}
         >
           {/* Header */}
@@ -89,7 +89,7 @@ const KingPowerNotification: React.FC = () => {
                 style={{
                   fontSize: "2rem",
                   fontWeight: "bold",
-                  color: "white",
+                  color: "var(--ink)",
                   margin: 0,
                 }}
               >
@@ -99,7 +99,7 @@ const KingPowerNotification: React.FC = () => {
                 <Icon name="crown" size={40} />
               </span>
             </div>
-            <p style={{ color: "white", fontSize: "1.25rem", margin: "8px 0" }}>
+            <p style={{ color: "var(--ink)", fontSize: "1.25rem", margin: "8px 0" }}>
               <span style={{ fontWeight: "bold" }}>
                 {kingPowerReveal.powerUserName}
               </span>{" "}
@@ -123,7 +123,7 @@ const KingPowerNotification: React.FC = () => {
             <div style={{ textAlign: "center" }}>
               <h3
                 style={{
-                  color: "white",
+                  color: "var(--ink)",
                   fontWeight: "bold",
                   marginBottom: "12px",
                   fontSize: "1.125rem",
@@ -141,7 +141,7 @@ const KingPowerNotification: React.FC = () => {
                 <div
                   style={{
                     transform: "scale(1.25)",
-                    backgroundColor: "rgba(0, 0, 0, 0.7)",
+                    backgroundColor: "var(--ink)",
                     borderRadius: "8px",
                     padding: "8px",
                     border: "2px solid var(--on-primary)",
@@ -157,7 +157,7 @@ const KingPowerNotification: React.FC = () => {
                   />
                 </div>
               </div>
-              <div style={{ color: "white", fontWeight: "600" }}>
+              <div style={{ color: "var(--ink)", fontWeight: "600" }}>
                 {kingPowerReveal.card1.card.rank} of{" "}
                 {kingPowerReveal.card1.card.suit}
               </div>
@@ -171,7 +171,7 @@ const KingPowerNotification: React.FC = () => {
                 top: "50%",
                 transform: "translate(-50%, -50%)",
                 fontSize: "3rem",
-                color: "white",
+                color: "var(--ink)",
               }}
             >
               <Icon name="swap" size={48} />
@@ -181,7 +181,7 @@ const KingPowerNotification: React.FC = () => {
             <div style={{ textAlign: "center" }}>
               <h3
                 style={{
-                  color: "white",
+                  color: "var(--ink)",
                   fontWeight: "bold",
                   marginBottom: "12px",
                   fontSize: "1.125rem",
@@ -199,7 +199,7 @@ const KingPowerNotification: React.FC = () => {
                 <div
                   style={{
                     transform: "scale(1.25)",
-                    backgroundColor: "rgba(0, 0, 0, 0.7)",
+                    backgroundColor: "var(--ink)",
                     borderRadius: "8px",
                     padding: "8px",
                     border: "2px solid var(--on-primary)",
@@ -215,7 +215,7 @@ const KingPowerNotification: React.FC = () => {
                   />
                 </div>
               </div>
-              <div style={{ color: "white", fontWeight: "600" }}>
+              <div style={{ color: "var(--ink)", fontWeight: "600" }}>
                 {kingPowerReveal.card2.card.rank} of{" "}
                 {kingPowerReveal.card2.card.suit}
               </div>
@@ -226,7 +226,7 @@ const KingPowerNotification: React.FC = () => {
           <div style={{ textAlign: "center" }}>
             <div
               style={{
-                backgroundColor: "gray",
+                backgroundColor: "var(--cream)",
                 borderRadius: "8px",
                 padding: "16px",
                 border: "2px solid var(--on-primary)",
@@ -237,7 +237,7 @@ const KingPowerNotification: React.FC = () => {
                 <>
                   <p
                     style={{
-                      color: "white",
+                      color: "var(--ink)",
                       fontSize: "1.125rem",
                       fontWeight: "600",
                       marginBottom: "8px",
@@ -247,7 +247,7 @@ const KingPowerNotification: React.FC = () => {
                   </p>
                   <div
                     style={{
-                      color: "var(--on-primary)",
+                      color: "var(--ink)",
                       fontSize: "0.875rem",
                       marginBottom: "16px",
                     }}
@@ -264,9 +264,10 @@ const KingPowerNotification: React.FC = () => {
                     <button
                       onClick={handleConfirmKingPowerSwap}
                       style={{
-                        backgroundColor: "var(--success-strong)",
-                        color: "white",
+                        backgroundColor: "var(--power-peek)",
+                        color: "var(--ink)",
                         padding: "8px 24px",
+                        minHeight: "44px",
                         borderRadius: "8px",
                         fontWeight: "bold",
                         border: "none",
@@ -279,9 +280,10 @@ const KingPowerNotification: React.FC = () => {
                     <button
                       onClick={handleCancelKingPowerSwap}
                       style={{
-                        backgroundColor: "var(--error-strong)",
-                        color: "white",
+                        backgroundColor: "var(--declare)",
+                        color: "var(--ink)",
                         padding: "8px 24px",
+                        minHeight: "44px",
                         borderRadius: "8px",
                         fontWeight: "bold",
                         border: "none",
@@ -297,7 +299,7 @@ const KingPowerNotification: React.FC = () => {
                 <>
                   <p
                     style={{
-                      color: "white",
+                      color: "var(--ink)",
                       fontSize: "1.125rem",
                       fontWeight: "600",
                       marginBottom: "8px",
@@ -305,7 +307,7 @@ const KingPowerNotification: React.FC = () => {
                   >
                     <Icon name="refresh" size={16} /> Swapping in progress...
                   </p>
-                  <p style={{ color: "var(--on-primary)", fontSize: "0.875rem" }}>
+                  <p style={{ color: "var(--ink)", fontSize: "0.875rem" }}>
                     Both cards are revealed as required by the King power. The
                     swap will complete automatically.
                   </p>
@@ -316,7 +318,7 @@ const KingPowerNotification: React.FC = () => {
 
           {/* Power Description */}
           <div style={{ marginTop: "16px", textAlign: "center" }}>
-            <div style={{ color: "var(--on-primary)", fontSize: "0.75rem" }}>
+            <div style={{ color: "var(--ink)", fontSize: "0.75rem" }}>
               <strong>King Power:</strong> Allows seen swap - both cards are
               revealed before swapping
             </div>

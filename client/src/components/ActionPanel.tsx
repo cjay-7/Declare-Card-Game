@@ -4,6 +4,7 @@
 import React from "react";
 import { useGameContext } from "../contexts/GameContext";
 import { getActiveCardCount } from "../utils/gameLogic";
+import { Icon, type IconName } from "./Icon";
 
 interface ActionPanelProps {
   isPlayerTurn: boolean;
@@ -16,57 +17,15 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
   onDeclare,
   drawnCard,
 }) => {
-  const { gameState, myPlayer, swapSelections, handleActivatePower, handleSkipPower } = useGameContext();
+  const { gameState, myPlayer, swapSelections } = useGameContext();
 
   // Check if current player has an active power
   const currentPlayer = gameState?.players.find((p) => p.id === myPlayer?.id);
   const activePower = currentPlayer?.activePower;
   const usingPower = currentPlayer?.usingPower;
 
-  // Check elimination eligibility - only one elimination per round total
-  const canEliminate = !gameState?.eliminationUsedThisRound;
-  const hasAlreadyEliminated = gameState?.eliminationUsedThisRound || false;
-
   // Check if player can declare (must have at least 1 non-eliminated card)
   const canDeclare = currentPlayer ? getActiveCardCount(currentPlayer) > 0 : false;
-
-  const getPowerChoiceInstructions = (power: string) => {
-    switch (power) {
-      case "7":
-      case "8":
-        return {
-          title: `${power} Power Available`,
-          description: "Peek at one of your own cards to secretly view it.",
-          icon: "👁️",
-          color: "bg-info-strong",
-        };
-      case "9":
-      case "10":
-        return {
-          title: `${power} Power Available`,
-          description: "Peek at one of your opponent's cards to secretly view it.",
-          icon: "🔍",
-          color: "bg-success-strong",
-        };
-      case "Q":
-        return {
-          title: "Queen Power Available",
-          description: "Swap any two cards without seeing them first (unseen swap).",
-          icon: "♠️",
-          color: "bg-power-blind",
-        };
-      case "K":
-        return {
-          title: "King Power Available",
-          description: "Swap any two cards (both cards will be revealed to all players first).",
-          icon: "👑",
-          color: "bg-warning-strong",
-          warning: true,
-        };
-      default:
-        return null;
-    }
-  };
 
   const getPowerInstructions = (power: string) => {
     switch (power) {
@@ -75,8 +34,8 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
         return {
           title: `${power} Power: Peek at Your Own Card`,
           description: "Click on one of your own cards to secretly view it.",
-          icon: "👁️",
-          color: "bg-info-strong",
+          icon: "eye" as IconName,
+          color: "peek",
         };
       case "9":
       case "10":
@@ -84,31 +43,28 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
           title: `${power} Power: Peek at Opponent's Card`,
           description:
             "Click on one of your opponent's cards to secretly view it.",
-          icon: "🔍",
-          color: "bg-success-strong",
+          icon: "target" as IconName,
+          color: "spy",
         };
       case "Q":
         return {
           title: "Queen Power: Unseen Swap",
           description: `Select 2 cards to swap without seeing them first. (${swapSelections.length}/2 selected)`,
-          icon: "🔄",
-          color: "bg-power-blind",
+          icon: "swap" as IconName,
+          color: "blind",
         };
       case "K":
         return {
           title: "King Power: Seen Swap",
           description: `Select 2 cards to swap. Both cards will be revealed to all players before swapping! (${swapSelections.length}/2 selected)`,
-          icon: "👑",
-          color: "bg-warning-strong",
+          icon: "crown" as IconName,
+          color: "seen",
           warning: true,
         };
       default:
         return null;
     }
   };
-
-  // Power choice is rendered in GameBoard center (between deck and discard)
-  const renderPowerChoiceSection = () => null;
 
   // Show power usage UI when player is actively using their power
   if (activePower && usingPower) {
@@ -117,35 +73,35 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
 
     return (
       <div
-        className={`p-4 rounded-lg ${powerInfo.color} border-2/50`}
+        className="p-4 rounded-2xl border-2 border-ink text-ink"
+        data-power-using={powerInfo.color}
+        style={{ backgroundColor: `var(--power-${powerInfo.color})` }}
       >
         <div className="text-center">
-          <div className="flex items-center justify-center mb-2">
-            <span className="text-2xl mr-2">{powerInfo.icon}</span>
-            <h3 className="font-bold text-white text-lg">{powerInfo.title}</h3>
-            <span className="text-2xl ml-2">{powerInfo.icon}</span>
+          <div className="flex items-center justify-center mb-2 gap-2">
+            <Icon name={powerInfo.icon} size={24} />
+            <h3 className="font-bold text-lg">{powerInfo.title}</h3>
           </div>
 
-          <div className="text-sm text-white mb-3">{powerInfo.description}</div>
+          <div className="text-sm mb-3">{powerInfo.description}</div>
 
           {powerInfo.warning && (
-            <div className="bg-error-strong/20 border border-error-fg rounded-lg p-2 mb-3">
-              <div className="flex items-center justify-center text-error-fg text-xs">
-                <span className="mr-1">⚠️</span>
+            <div className="bg-ink text-on-surface rounded-lg p-2 mb-3">
+              <div className="flex items-center justify-center gap-1 text-xs">
+                <Icon name="warning" size={14} />
                 <strong>Warning:</strong> Both cards will be visible to ALL
                 players!
-                <span className="ml-1">⚠️</span>
               </div>
             </div>
           )}
 
           {["Q", "K"].includes(activePower) && swapSelections.length > 0 && (
-            <div className="text-xs text-white bg-black/20 rounded p-2">
+            <div className="text-xs bg-ink/15 rounded p-2">
               Selected:{" "}
               {swapSelections.map((sel, idx) => (
                 <span
                   key={idx}
-                  className="inline-block mx-1 px-2 py-1 bg-white/20 rounded"
+                  className="inline-block mx-1 px-2 py-1 bg-ink/15 rounded"
                 >
                   {sel.playerId === myPlayer?.id ? "Your" : "Opponent's"} card
                 </span>
@@ -153,7 +109,7 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
             </div>
           )}
 
-          <div className="text-xs text-white/75 mt-2">
+          <div className="text-xs mt-2">
             Click on cards to use your power
           </div>
         </div>
@@ -164,16 +120,13 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
   // Main action panel
   return (
     <div className="space-y-3">
-      {/* Power Choice Section - when power available but not using */}
-      {renderPowerChoiceSection()}
-
       {/* Turn-Based Actions Section - Gaming Style */}
-      <div className="rounded-xl border-2 border-outline shadow-xl p-3" style={{ backgroundColor: "var(--page-background)" }}>
+      <div className="rounded-xl border-2 border-outline p-3 bg-surface-container">
         {isPlayerTurn ? (
           <div className="space-y-3">
             {drawnCard ? (
               <div className="text-center space-y-2">
-                <div className="text-sm font-semibold text-white">
+                <div className="text-sm font-semibold text-on-surface">
                   Card Drawn! Choose action:
                 </div>
                 <div className="text-xs text-on-surface">
@@ -185,17 +138,18 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
                 {canDeclare ? (
                   <button
                     onClick={onDeclare}
-                    className="w-full px-6 py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 rounded-lg text-white font-bold text-base shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 active:scale-95"
+                    className="w-full px-6 py-4 bg-declare rounded-xl text-ink font-display text-base active:translate-y-[3px] transition-transform"
                     title="Declare your hand (must name all remaining card ranks)"
                     style={{
                       minHeight: "44px",
+                      boxShadow: "var(--shadow-button-declare)",
                     }}
                   >
-                    🎯 DECLARE HAND
+                    DECLARE HAND
                   </button>
                 ) : (
                   <div className="w-full px-6 py-3 bg-surface-container-high rounded-lg text-on-surface-variant text-sm font-medium cursor-not-allowed text-center">
-                    🎯 Declare Hand
+                    Declare Hand
                     <div className="text-xs mt-1 text-on-surface-variant">
                       (Need at least 1 card)
                     </div>
@@ -214,28 +168,6 @@ const ActionPanel: React.FC<ActionPanelProps> = ({
         )}
       </div>
 
-      {/* Elimination Actions Section */}
-      {/* {!(activePower && usingPower) && (
-        <div className="rounded-xl border-2 border-error-fg shadow-xl p-3" style={{ backgroundColor: "var(--page-background)" }}>
-          <div className="flex items-center justify-center mb-2">
-            <span className="text-error-fg mr-2 text-lg">⚡</span>
-            <h3 className="font-bold text-white text-sm">Elimination</h3>
-          </div>
-          <div className="space-y-2">
-            {canEliminate ? (
-              <div className="text-center">
-                {hasAlreadyEliminated ? (
-                  <div className="text-warning text-xs">⏳ Elimination used this round</div>
-                ) : (
-                  <div className="text-xs text-on-surface">Click ❌ on matching cards</div>
-                )}
-              </div>
-            ) : (
-              <div className="text-center text-on-surface-variant text-xs">Available after first discard</div>
-            )}
-          </div>
-        </div>
-      )} */}
     </div>
   );
 };

@@ -12,7 +12,7 @@ const ACCENTS = [
   "var(--power-zero)",
 ];
 
-export const accentIndex = (playerId: string): number =>
+const accentIndex = (playerId: string): number =>
   [...playerId].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 7;
 
 export interface NamePlateProps {

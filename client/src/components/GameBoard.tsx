@@ -5,6 +5,7 @@ import { useGameContext } from "../contexts/GameContext";
 import Deck from "./Deck";
 import DiscardPile from "./DiscardPile";
 import ActionPanel from "./ActionPanel";
+import { powerColorKey } from "../utils/powerColors";
 import GameEndScreen from "./GameEndScreen";
 import HandGrid from "./HandGrid";
 import PlayerInfo from "./PlayerInfo";
@@ -273,6 +274,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     : `calc((100dvh - ${10 + 2 * nameRowRem + headerRem}rem) / 7)`;
   const cardWidth = `clamp(1rem, min(${heightLimit}, ${widthLimit}), 6rem)`;
 
+  // Hand zones: dark translucent plate over the table; a 2px marigold border marks whose turn it is.
+  const zoneStyle = (active: boolean): React.CSSProperties => ({
+    backgroundColor: "var(--zone)",
+    borderRadius: "var(--radius-zone)",
+    borderColor: active ? "var(--primary)" : "transparent",
+  });
+
   // Side seat: narrow vertical panel, upright 2x2 hand, name plate rotated and
   // placed on the edge facing the table.
   const renderSideZone = (
@@ -287,19 +295,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         key={opp.id}
         className={`transition-all duration-300 min-w-0 min-h-0 rounded-2xl p-2 overflow-hidden flex items-center justify-center gap-2 ${
           side === "right" ? "flex-row-reverse" : ""
-        } ${isTheirTurn ? "border border-primary" : "border border-white/10"}`}
+        } border-2`}
         style={{
           gridRow: "1 / -1",
           gridColumn: side === "left" ? 1 : 3,
-          ...(isTheirTurn
-            ? {
-                backgroundColor: "rgba(245, 158, 11, 0.10)",
-                boxShadow:
-                  side === "left"
-                    ? "inset -2px 0 0 0 var(--primary), inset -24px 0 32px -24px rgba(245, 158, 11, 0.25)"
-                    : "inset 2px 0 0 0 var(--primary), inset 24px 0 32px -24px rgba(245, 158, 11, 0.25)",
-              }
-            : { backgroundColor: "rgba(0, 0, 0, 0.28)" }),
+          ...zoneStyle(isTheirTurn),
         }}
       >
         <div className="min-w-0">
@@ -335,18 +335,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     return (
       <div
         key={opp.id}
-        className={`transition-all duration-300 min-w-0 ${
-          isTheirTurn ? "border border-primary" : "border border-white/10"
-        } rounded-2xl p-2 md:p-3 overflow-hidden`}
-        style={
-          isTheirTurn
-            ? {
-                backgroundColor: "rgba(245, 158, 11, 0.10)",
-                boxShadow:
-                  "inset 0 -2px 0 0 var(--primary), inset 0 -24px 32px -24px rgba(245, 158, 11, 0.25)",
-              }
-            : { backgroundColor: "rgba(0, 0, 0, 0.28)" }
-        }
+        className="transition-all duration-300 min-w-0 border-2 rounded-2xl p-2 md:p-3 overflow-hidden"
+        style={zoneStyle(isTheirTurn)}
       >
         <div
           className={
@@ -524,7 +514,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     <div
       className="min-h-screen text-white"
       style={{
-        background: "radial-gradient(ellipse at center, var(--table) 0%, var(--table-edge) 100%)",
+        background: "var(--table-pattern)",
         display: "grid",
         gridTemplateRows: wideTable ? "minmax(0, 1fr)" : "1.75rem minmax(0, 1fr)",
         gridTemplateColumns: "1fr",
@@ -541,7 +531,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           onClick={() => {
             if (window.confirm("Leave this room? You can rejoin with the same room ID.")) onLeave();
           }}
-          className="fixed top-1 right-2 z-40 rounded-full border border-outline px-3 py-0.5 text-xs bg-surface-container-high text-on-surface hover:bg-surface-container-highest"
+          className="fixed top-1 right-2 z-40 rounded-full border-2 border-cream px-3 py-0.5 text-xs font-bold bg-transparent text-cream hover:bg-surface-container-highest"
         >
           Leave room
         </button>
@@ -594,8 +584,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           </div>
         ) : (
           <div
-            className="rounded-2xl border border-white/10 p-3 flex flex-col items-center justify-center text-on-surface-variant"
-            style={{ backgroundColor: "rgba(0, 0, 0, 0.28)", gridRow: 1, gridColumn: 1 }}
+            className="rounded-2xl border-2 border-transparent p-3 flex flex-col items-center justify-center text-on-surface-variant"
+            style={{ backgroundColor: "var(--zone)", borderRadius: "var(--radius-zone)", gridRow: 1, gridColumn: 1 }}
           >
             <div className="text-lg mb-2">Waiting for another player...</div>
             <div className="text-sm">Share room ID: {initialRoomId}</div>
@@ -651,20 +641,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   const usingPower = currentPlayer?.usingPower;
                   if (!activePower || usingPower || !isPlayerTurn) return null;
                   return (
-                    <div className="p-3 rounded-lg border border-power-strong text-center" style={{ backgroundColor: "var(--page-background)" }}>
-                      <div className="text-xs text-power mb-2">Power Available</div>
+                    <div className="p-3 rounded-lg border-2 text-center" style={{ backgroundColor: "var(--zone)", borderColor: `var(--power-${powerColorKey(activePower)})` }}>
+                      <div className="text-xs font-bold tracking-widest uppercase mb-2" style={{ color: `var(--power-${powerColorKey(activePower)})` }}>Power available</div>
                       <div className="flex flex-col sm:flex-row gap-2 justify-center">
                         <button
                           onClick={() => handleActivatePower(activePower)}
-                          className="px-4 py-2.5 bg-success-strong hover:bg-success-strong-hover text-white font-semibold rounded-lg text-sm whitespace-nowrap"
+                          className="px-4 py-2.5 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--on-primary)] font-bold rounded-full text-sm whitespace-nowrap"
+                          style={{ boxShadow: "var(--shadow-button-primary)" }}
                         >
-                          ⚡ Use {activePower} Power
+                          Use {activePower} power
                         </button>
                         <button
                           onClick={() => handleSkipPower(activePower)}
-                          className="px-4 py-2.5 bg-surface-container-highest hover:bg-surface-container-high text-white font-medium rounded-lg text-sm"
+                          className="px-4 py-2.5 border-2 border-cream text-cream hover:bg-surface-container-highest font-bold rounded-full text-sm"
                         >
-                          ❌ Skip
+                          Skip
                         </button>
                       </div>
                     </div>
@@ -729,20 +720,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
         {/* PLAYER ZONE (Bottom) */}
         <div
-          className={`transition-all duration-300 ${
-            isPlayerTurn
-              ? "border border-primary"
-              : "border border-white/10"
-          } rounded-2xl p-2 md:p-3 overflow-hidden`}
+          className="transition-all duration-300 border-2 rounded-2xl p-2 md:p-3 overflow-hidden"
           style={{
             gridRow: 3,
             gridColumn: leftOpponent ? 2 : 1,
-            ...(isPlayerTurn
-              ? {
-                  backgroundColor: "rgba(245, 158, 11, 0.10)",
-                  boxShadow: "inset 0 2px 0 0 var(--primary), inset 0 24px 32px -24px rgba(245, 158, 11, 0.25)",
-                }
-              : { backgroundColor: "rgba(0, 0, 0, 0.28)" }),
+            ...zoneStyle(isPlayerTurn),
           }}
         >
           <div className="max-w-4xl mx-auto h-full flex flex-col">

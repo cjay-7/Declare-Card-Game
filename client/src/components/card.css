@@ -1,0 +1,63 @@
+/* Card states that sit on top of the skin. Sizing stays in index.css (--card-w, .uniform-card). */
+
+/* Keyboard focus: ink inner ring + marigold outer ring. Marigold alone on the cream face is ~1.4:1. */
+.card-root:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--primary) !important;
+}
+
+/* Power-target label (Declare skin only). The overlay is a size container so the label can react
+   to the card width; it does not take clicks. */
+.card-target {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: calc(var(--card-w, 5rem) / 18);
+}
+.card-target__label {
+  margin-bottom: 0.6em;
+  max-width: calc(100% - 1em);
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  border: 0.12em solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1.1em;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Compact (under 120px wide, e.g. the 42px and 50px cards): the visible text would not fit, so it
+   is visually hidden but stays in the accessibility tree (the card's aria-describedby points at it).
+   The 3px power-coloured ring and data-power-target still mark the card. */
+@container (max-width: 7.5rem) {
+  .card-target__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Reduced motion turns the flip off, so a freshly revealed card gets a static outline instead. */
+@media (prefers-reduced-motion: reduce) {
+  .card-root[data-reveal="true"] {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+}

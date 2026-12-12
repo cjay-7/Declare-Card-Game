@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
+import { join } from "node:path";
 import { readIndexCss } from "./css";
+import { SRC_DIR, readText } from "./scan";
 
 /** Body of the first `@media (prefers-reduced-motion: reduce) { ... }` block. */
 function reducedMotionBlock(css: string): string | null {
@@ -28,6 +30,21 @@ describe("reduced motion", () => {
     expect(block).toMatch(/transition-duration\s*:[^;]*!important/);
   });
 
-  it.todo("cards show a non-animated reveal cue under reduced motion");
-  it.todo("cards have an ink inner + marigold outer focus ring");
+  const cardCss = readText(join(SRC_DIR, "components", "card.css"));
+
+  it("cards show a non-animated reveal cue under reduced motion", () => {
+    const cardBlock = reducedMotionBlock(cardCss);
+    expect(cardBlock).not.toBeNull();
+    const rule = /\.card-root\[data-reveal="true"\]\s*\{([^}]*)\}/.exec(cardBlock!);
+    expect(rule).not.toBeNull();
+    expect(rule![1]).toMatch(/outline\s*:\s*\d+px\s+solid\s+var\(--[a-z-]+\)/);
+    expect(rule![1]).not.toMatch(/animation|transition/);
+  });
+
+  it("cards have an ink inner + marigold outer focus ring", () => {
+    const rule = /\.card-root:focus-visible\s*\{([^}]*)\}/.exec(cardCss);
+    expect(rule).not.toBeNull();
+    const shadow = /box-shadow\s*:\s*([^;]*);/.exec(rule![1])?.[1] ?? "";
+    expect(shadow).toMatch(/^0 0 0 2px var\(--ink\),\s*0 0 0 4px var\(--primary\)/);
+  });
 });

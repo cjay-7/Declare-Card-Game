@@ -174,7 +174,7 @@ describe("Hand Component", () => {
 
       // The second card (spades K) should be revealed
       const cards = screen.getAllByRole("button");
-      expect(cards[1]).toHaveAttribute("aria-label", "K of spades");
+      expect(cards[1]).toHaveAttribute("aria-label", "King of spades");
     });
 
     it("should not reveal cards that are not marked as revealed", () => {
@@ -190,7 +190,7 @@ describe("Hand Component", () => {
 
       // The first card (hearts A) should not be revealed
       const cards = screen.getAllByRole("button");
-      expect(cards[0]).toHaveAttribute("aria-label", "Face-down playing card");
+      expect(cards[0]).toHaveAttribute("aria-label", "Face-down card");
     });
   });
 
@@ -212,13 +212,13 @@ describe("Hand Component", () => {
       const cards = screen.getAllByRole("button");
       
       // First card should be face-down
-      expect(cards[0]).toHaveAttribute("aria-label", "Face-down playing card");
+      expect(cards[0]).toHaveAttribute("aria-label", "Face-down card");
       
       // Second card should be revealed
-      expect(cards[1]).toHaveAttribute("aria-label", "K of spades");
+      expect(cards[1]).toHaveAttribute("aria-label", "King of spades");
       
       // Third card should be face-down
-      expect(cards[2]).toHaveAttribute("aria-label", "Face-down playing card");
+      expect(cards[2]).toHaveAttribute("aria-label", "Face-down card");
     });
 
     // Known gap: the click handler sits on a wrapper div, so the Card inside it

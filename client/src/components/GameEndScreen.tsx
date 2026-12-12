@@ -43,6 +43,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
   const [guestGames, setGuestGames] = useState<number | null | undefined>(undefined);
   const guestCountedRef = useRef(false);
   const closeBreakdown = useCallback(() => setShowBreakdown(false), []);
+  const listRef = useRef<HTMLUListElement>(null);
 
   // Count this finished game once per mount for guests (ref guards StrictMode double effects and re-renders)
   useEffect(() => {
@@ -50,6 +51,16 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
     guestCountedRef.current = true;
     setGuestGames(bumpGames());
   }, [user?.isGuest, gameState?.gameStatus]);
+
+  // The list can scroll inside a short sheet: keep the player's own row in view
+  const resultsReady = !!results;
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[data-you="true"]');
+    if (!list || !row) return;
+    const top = row.offsetTop - list.offsetTop;
+    if (top + row.offsetHeight > list.clientHeight) list.scrollTop = top;
+  }, [resultsReady]);
 
   if (!gameState || gameState.gameStatus !== "ended" || !results) {
     return null;
@@ -104,7 +115,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
         )}
       </div>
 
-      <ul className="end-list" aria-label="Ranking">
+      <ul ref={listRef} className="end-list" aria-label="Ranking">
         {results.players.map((p, i) => (
           <li
             key={p.id}

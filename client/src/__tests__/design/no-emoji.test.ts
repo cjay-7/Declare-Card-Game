@@ -17,23 +17,18 @@ const EMOJI =/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/gu;
 // Numbers may only go DOWN. Files not listed must have 0.
 //
 // Not user-visible UI (allowlisted at their current counts, still capped):
-//   components/DebugStateDisplay.tsx, utils/DualPlayerMockSocket.ts,
-//   contexts/*.tsx, socket.ts
+//   utils/DualPlayerMockSocket.ts, contexts/*.tsx, socket.ts
 // components/CardFace.tsx counts the suit glyphs; they must keep U+FE0E
 // (see the second test).
 export const MAX_EMOJI: Record<string, number> = {
   "client/src/components/CardFace.tsx": 4,
-  "client/src/components/DebugStateDisplay.tsx": 1,
-  "client/src/components/DeclareModal.tsx": 0,
   "client/src/components/GameBoard.tsx": 0,
   "client/src/components/GameEndScreen.tsx": 0,
   "client/src/components/HandGrid/DeclarationMode.tsx": 0,
   "client/src/components/HandGrid.tsx": 0,
-  "client/src/components/InlineCardDeclaration.tsx": 0,
   "client/src/components/KingPowerNotification.tsx": 0,
   "client/src/components/Lobby.tsx": 0,
   "client/src/components/PlayerInfo.tsx": 0,
-  "client/src/components/PlayerList.tsx": 0,
   "client/src/components/ScoreBreakdownDialog.tsx": 0,
   "client/src/contexts/GameContext.tsx": 4,
   "client/src/contexts/PlayerContext.tsx": 1,

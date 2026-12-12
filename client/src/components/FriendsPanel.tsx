@@ -202,7 +202,7 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
                             variant={f.isOnline ? "gradient" : "outline"}
                             color="primary"
                             onClick={() => handleInvite(f)}
-                            className="dc-btn-primary font-semibold"
+                            className={`${f.isOnline ? "dc-btn-primary" : "dc-btn-outline"} font-semibold`}
                             style={{ fontSize: "var(--text-xs)" }}
                           >
                             Invite

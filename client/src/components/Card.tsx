@@ -252,10 +252,17 @@ const Card: React.FC<CardProps> = ({
   // Power-target visuals are the Declare skin's; Classic renders as it always has.
   const showPowerTarget = powerTarget !== undefined && skin.id !== "classic";
   const glowStyle = useMemo((): React.CSSProperties | undefined => {
-    if (isCardSelected) return skin.ring("var(--primary)");
-    if (showPowerTarget) return skin.ring(`var(--power-${powerTarget})`);
-    if (isHighlighted) return skin.ring(highlightColor ?? "var(--primary)");
-    return undefined;
+    const ring = isCardSelected
+      ? skin.ring("var(--primary)")
+      : showPowerTarget
+        ? skin.ring(`var(--power-${powerTarget})`)
+        : isHighlighted
+          ? skin.ring(highlightColor ?? "var(--primary)")
+          : undefined;
+    if (!ring) return undefined;
+    // Also expose the ring as a custom property so the keyboard focus ring can sit outside it
+    // instead of replacing it (see card.css).
+    return { ...ring, ["--card-ring-inline" as string]: ring.boxShadow } as React.CSSProperties;
   }, [isCardSelected, showPowerTarget, powerTarget, isHighlighted, highlightColor, skin]);
 
   /**

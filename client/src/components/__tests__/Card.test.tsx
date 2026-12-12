@@ -435,6 +435,16 @@ describe("Card states", () => {
     expect(screen.getByRole("button").getAttribute("style")).toContain("0 0 0 3px var(--primary)");
   });
 
+  it("exposes the selection / power ring as --card-ring-inline so the focus ring can wrap it", () => {
+    const { unmount } = render(<Card suit="hearts" rank="7" isRevealed selected />);
+    expect(screen.getByRole("button").getAttribute("style")).toContain("--card-ring-inline: 0 0 0 3px var(--primary)");
+    unmount();
+    render(<Card suit="hearts" rank="7" isRevealed powerTarget="spy" />);
+    expect(screen.getByRole("button").getAttribute("style")).toContain("--card-ring-inline: 0 0 0 3px var(--power-spy)");
+    // and the focus rule composes it rather than replacing it
+    expect(cardCss).toMatch(/var\(--card-ring-inline/);
+  });
+
   it("the older isSelected prop still selects", () => {
     render(<Card suit="hearts" rank="7" isRevealed isSelected />);
     const card = screen.getByRole("button");

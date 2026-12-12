@@ -23,6 +23,7 @@
 }
 .dc-btn-primary {
   font-family: var(--font-display); background-color: var(--primary) !important;
+  background-image: none !important; /* DESIGN.md: no soft gradients (Material Tailwind adds one) */
   color: var(--on-primary) !important; box-shadow: var(--shadow-button-primary) !important; border: 0 !important;
 }
 .dc-btn-primary:hover:not(:disabled) { background-color: var(--primary-hover) !important; }
@@ -30,6 +31,7 @@
 .dc-btn-secondary {
   background-color: var(--declare) !important; color: var(--on-primary) !important;
   box-shadow: var(--shadow-button-declare) !important; border: 0 !important;
+  background-image: none !important;
 }
 .dc-btn-secondary:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--declare-shadow) !important; }
 .dc-btn-outline {

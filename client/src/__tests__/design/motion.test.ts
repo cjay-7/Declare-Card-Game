@@ -45,6 +45,8 @@ describe("reduced motion", () => {
     const rule = /\.card-root:focus-visible\s*\{([^}]*)\}/.exec(cardCss);
     expect(rule).not.toBeNull();
     const shadow = /box-shadow\s*:\s*([^;]*);/.exec(rule![1])?.[1] ?? "";
-    expect(shadow).toMatch(/^0 0 0 2px var\(--ink\),\s*0 0 0 4px var\(--primary\)/);
+    // The focus ring wraps the selection / power-target ring instead of replacing it.
+    expect(shadow).toMatch(/var\(--card-ring-inline/);
+    expect(shadow).toMatch(/0 0 0 5px var\(--ink\),\s*0 0 0 7px var\(--primary\)/);
   });
 });

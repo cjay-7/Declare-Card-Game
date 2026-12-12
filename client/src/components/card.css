@@ -3,7 +3,11 @@
 /* Keyboard focus: ink inner ring + marigold outer ring. Marigold alone on the cream face is ~1.4:1. */
 .card-root:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--primary) !important;
+  /* Sits OUTSIDE the selection / power-target ring (set inline as --card-ring-inline) so both stay visible. */
+  box-shadow:
+    var(--card-ring-inline, 0 0 0 0 transparent),
+    0 0 0 5px var(--ink),
+    0 0 0 7px var(--primary) !important;
 }
 
 /* Power-target label (Declare skin only). The overlay is a size container so the label can react

@@ -22,7 +22,6 @@ const EMOJI =/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/gu;
 // components/CardFace.tsx counts the suit glyphs; they must keep U+FE0E
 // (see the second test).
 export const MAX_EMOJI: Record<string, number> = {
-  "client/src/components/ActionPanel.tsx": 0,
   "client/src/components/CardFace.tsx": 4,
   "client/src/components/DebugStateDisplay.tsx": 1,
   "client/src/components/DeclareModal.tsx": 0,

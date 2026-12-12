@@ -24,7 +24,6 @@ export const MAX_LEGACY: Record<string, number> = {
   "client/src/index.css": 0,
   "client/src/components/DebugStateDisplay.tsx": 0,
   "client/src/components/GameBoard.tsx": 0,
-  "client/src/components/ActionPanel.tsx": 0,
   "client/src/components/HandGrid.tsx": 0,
   "client/src/components/PlayerInfo.tsx": 0,
   "client/src/components/RevealButton.tsx": 0,

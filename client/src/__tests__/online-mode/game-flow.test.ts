@@ -1,12 +1,14 @@
 // client/src/__tests__/online-mode/game-flow.test.ts
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import type { Socket } from "socket.io-client";
+import type { GameState } from "../../utils/gameLogic";
 import {
   createTestSocket,
   connectSocket,
   disconnectSocket,
   waitForEvent,
   waitForEvents,
+  waitForEventWhere,
   generateRoomId,
   joinRoom,
   startGame,
@@ -128,14 +130,23 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
       await joinRoom(socket1, roomId, "Player 1");
       await joinRoom(socket2, roomId, "Player 2");
 
-      // Set up listeners on both sockets
-      const startPromise1 = waitForEvent(socket1, "start-game");
-      const startPromise2 = waitForEvent(socket2, "start-game");
+      // Set up listeners on both sockets before the host starts the game
+      const startedOn: string[] = [];
+      const startPromise1 = waitForEvent(socket1, "start-game").then(() => startedOn.push("host"));
+      const startPromise2 = waitForEvent(socket2, "start-game").then(() => startedOn.push("guest"));
+      const playing1 = waitForEventWhere<GameState>(socket1, "game-state-update", (st) => st.gameStatus === "playing");
+      const playing2 = waitForEventWhere<GameState>(socket2, "game-state-update", (st) => st.gameStatus === "playing");
 
       socket1.emit("start-game", { roomId });
 
-      // Both should receive the start event
+      // Both players receive the start event, and the follow-up state says the round is live
       await Promise.all([startPromise1, startPromise2]);
+      expect(startedOn.sort()).toEqual(["guest", "host"]);
+      const [state1, state2] = await Promise.all([playing1, playing2]);
+      for (const st of [state1, state2]) {
+        expect(st.gameStatus).toBe("playing");
+        expect(st.players).toHaveLength(2);
+      }
     });
   });
 
@@ -355,7 +366,8 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
   });
 
   describe("Card Elimination", () => {
-    it("should handle valid card elimination", async () => {
+    /** Two players, then player 1 draws and discards, so the discard pile has a fresh top card. */
+    async function dealAndDiscard() {
       const roomId = generateRoomId();
       const socket1 = createTestSocket();
       const socket2 = createTestSocket();
@@ -370,68 +382,63 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
       let gameState = await startGame(socket1, roomId);
       const player1 = gameState.players[0];
 
-      // Draw and discard a card to have something in discard pile
       const { card } = await drawCard(socket1, roomId, player1.id);
       gameState = await discardDrawnCard(socket1, roomId, player1.id, card.id);
-
-      // Try to eliminate a matching card if we have one
       const topDiscard = gameState.discardPile[gameState.discardPile.length - 1];
-      const matchingCard = gameState.players
-        .flatMap((p) => p.hand)
-        .find((c) => c && c.rank === topDiscard.rank);
+      return { roomId, socket1, player1, gameState, topDiscard };
+    }
 
-      if (matchingCard) {
-        const updatePromise = waitForEvent(socket1, "game-state-update");
+    it("should handle valid card elimination", async (ctx) => {
+      // The deal is random: keep dealing until a hand holds the discarded rank (about 4 in 10 per deal)
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const { roomId, socket1, player1, gameState, topDiscard } = await dealAndDiscard();
+        const owner = gameState.players.find((p) =>
+          p.hand.some((c) => c && c.rank === topDiscard.rank)
+        );
+        const matchingCard = owner?.hand.find((c) => c && c.rank === topDiscard.rank);
+        if (!owner || !matchingCard) continue;
+
+        const updatePromise = waitForEventWhere<GameState>(socket1, "game-state-update", (st) =>
+          st.players.some((p) => p.hand.some((c) => c === null))
+        );
         socket1.emit("eliminate-card", {
           roomId,
           playerId: player1.id,
           cardId: matchingCard.id,
         });
 
-        gameState = await updatePromise;
-        // Card should be eliminated (set to null in hand)
-        // Verification would depend on implementation details
+        const updated = await updatePromise;
+        // The matched card left its owner's hand (the slot is null) and joined the discard pile
+        const updatedOwner = updated.players.find((p) => p.id === owner.id)!;
+        expect(updatedOwner.hand.some((c) => c && c.id === matchingCard.id)).toBe(false);
+        expect(updatedOwner.hand.filter((c) => c === null)).toHaveLength(1);
+        expect(updated.discardPile.some((c) => c.id === matchingCard.id)).toBe(true);
+        return;
       }
+      ctx.skip(
+        "No deal in 25 attempts had a card matching the discard (random deal); cannot exercise a valid elimination"
+      );
     });
 
     it("should handle invalid card elimination with penalty", async () => {
-      const roomId = generateRoomId();
-      const socket1 = createTestSocket();
-      const socket2 = createTestSocket();
-      sockets.push(socket1, socket2);
+      const { roomId, socket1, player1, gameState, topDiscard } = await dealAndDiscard();
 
-      await connectSocket(socket1);
-      await connectSocket(socket2);
+      // Any card whose rank differs from the top discard is a wrong elimination
+      const nonMatchingCard = gameState.players
+        .flatMap((p) => p.hand)
+        .find((c) => c && c.rank !== topDiscard.rank);
+      expect(nonMatchingCard).toBeDefined();
 
-      await joinRoom(socket1, roomId, "Player 1");
-      await joinRoom(socket2, roomId, "Player 2");
+      const penaltyPromise = waitForEvent(socket1, "penalty-card");
+      socket1.emit("eliminate-card", {
+        roomId,
+        playerId: player1.id,
+        cardId: nonMatchingCard!.id,
+      });
 
-      let gameState = await startGame(socket1, roomId);
-      const player1 = gameState.players[0];
-      const initialHandSize = player1.hand.length;
-
-      // Draw and discard a card
-      const { card } = await drawCard(socket1, roomId, player1.id);
-      gameState = await discardDrawnCard(socket1, roomId, player1.id, card.id);
-
-      // Try to eliminate a non-matching card
-      const topDiscard = gameState.discardPile[gameState.discardPile.length - 1];
-      const nonMatchingCard = gameState.players[0].hand.find(
-        (c) => c && c.rank !== topDiscard.rank
-      );
-
-      if (nonMatchingCard) {
-        const penaltyPromise = waitForEvent(socket1, "penalty-card");
-        socket1.emit("eliminate-card", {
-          roomId,
-          playerId: player1.id,
-          cardId: nonMatchingCard.id,
-        });
-
-        const penalty = await penaltyPromise;
-        expect(penalty.playerId).toBe(player1.id);
-        expect(penalty.penaltyCard).toBeDefined();
-      }
+      const penalty = await penaltyPromise;
+      expect(penalty.playerId).toBe(player1.id);
+      expect(penalty.penaltyCard).toBeDefined();
     });
   });
 

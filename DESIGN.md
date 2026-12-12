@@ -205,6 +205,11 @@ All sizes come from one pure function, `layoutTable(width, height, players)` in 
 - **Your hand panel:** `[label] [2×2 hand] [round DECLARE]`. On your turn the label reads `YOUR TURN` (Bowlby, marigold, coral shadow) and the panel border is marigold; otherwise it reads `YOU`, with a muted `outline` border and Declare disabled. Under the label it shows `{n} cards` (for example `4 cards`). This replaces the handoff's "n of 4 known".
 - **Other players' turns:** their name plate turns marigold, their grid gets the glow ring.
 - **Turn clock** (`TurnTimer`): the server times each step of a turn (30s to draw or declare, 20s to keep or discard, 30s to use a power) and acts when it runs out. The seconds left show under `YOUR TURN` on my turn (inside the Use / Skip power panel while it covers my panel), and as a small ink pill on the active opponent's name plate. It adds no layout row. `on-surface` text, switching to `error` with a warning icon below 6 seconds; no animation. `role="timer"` with a name like "12 seconds left to draw". Auto actions show in the event chip as "Time's up: …".
+- **Close-ups for cards you must read** (`CardCloseUp.tsx`): opponents' cards can be 44px wide on a small phone (about 28px at round over), so a card you need to read is also shown large. They never show a card the board does not already show face up.
+  - *9/10 peek*: the peeked card also appears in a callout centred on the piles (ink panel, 2px `power-spy` border, "Name's card 3" with the eye icon, the card at 30% of the board width, 88–140px, and its spoken name under it). It is `role="status"` and does not take focus; Escape or its 44px Close button dismisses it, and the card stays face up in its seat until the game hides it.
+  - *King*: the existing King dialog already shows both cards at 72px.
+  - *Round over*: each opponent's revealed hand is one button ("Show Maya's cards larger"); it opens a cream dialog (the score dialog's look) with the 2×2 hand at 88–120px and "Name's cards · total" as its title. Focus moves to Close, Tab stays inside, Escape or Close shuts it and focus returns to the hand.
+  - No animation of their own, so reduced motion changes nothing.
 - **The page never scrolls and no card is clipped** at 2–6 players. The page is one viewport (`.table-root`, `overflow: hidden`).
 
 ### What the code does beyond the handoff formula

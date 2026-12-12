@@ -25,11 +25,15 @@ import Wordmark from "./Wordmark";
 import WaitingRoom from "./WaitingRoom";
 import { useRoundResults } from "../utils/useRoundResults";
 import { Icon, type IconName } from "./Icon";
+import { HandCloseUpDialog, PeekCloseUp } from "./CardCloseUp";
+import { handCloseUpCardW, peekBoxSize } from "../utils/closeUpSize";
 import {
   blockSize,
   deckBlockSize,
   freeSpan,
   layoutTableAnyCount,
+  viewParams,
+  TAP,
   type Rect,
   type TableLayout,
 } from "../utils/tableLayout";
@@ -111,7 +115,9 @@ const SeatBlock: React.FC<{
   rect: Rect;
   cardW: number;
   timer?: TurnTimerInfo | null;
-}> = ({ player, isTheirTurn, revealAll, rect, cardW, timer }) => {
+  /** Round over: opens this hand large (HandCloseUpDialog). */
+  onZoom?: () => void;
+}> = ({ player, isTheirTurn, revealAll, rect, cardW, timer, onZoom }) => {
   // Round over: the revealed hand's total goes on the plate ("Name · 23")
   const results = useRoundResults();
   const handTotal = revealAll ? results?.players.find((p) => p.id === player.id)?.roundScore : undefined;
@@ -138,6 +144,15 @@ const SeatBlock: React.FC<{
           isPlayerTurn={false}
           revealAll={revealAll}
           label={`${player.name}'s cards`}
+        />
+      )}
+      {revealAll && onZoom && player.hand.length > 0 && (
+        <button
+          type="button"
+          className="seat-block__zoom"
+          aria-label={`Show ${player.name}'s cards larger`}
+          aria-haspopup="dialog"
+          onClick={onZoom}
         />
       )}
     </div>
@@ -390,9 +405,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     handleSkipPower,
     lastAction,
     swapSelections,
+    opponentRevealedCard,
+    kingPowerReveal,
   } = useGameContext();
 
   const [hasJoined, setHasJoined] = useState(false);
+  // Round over: the opponent whose hand is open large (HandCloseUpDialog)
+  const [zoomId, setZoomId] = useState<string | null>(null);
 
   // Listen for player switches and rejoin if necessary (only for mock mode)
   useEffect(() => {
@@ -564,6 +583,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [endEl, setEndEl] = useState<HTMLDivElement | null>(null);
   const viewport = useBoardSize(rootEl);
+  const roundResults = useRoundResults();
   const endH = useHeight(endEl);
   const playerCount = Math.max(2, opponents.length + 1);
   // Round over: results in a side panel (>= 768px wide) or a bottom sheet; hands use the rest.
@@ -623,6 +643,31 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const sideCol = (zone.w - 4 - ownHandW - 40) / 2;
   const declareSize = sideCol >= 80 ? "lg" : sideCol >= 64 ? "md" : "sm";
 
+  // ---- Close-ups: the cards you must read, shown large (CardCloseUp) ----
+  // A 9/10 peek at an opponent's card: the same card the seat shows face up, as a callout centred
+  // on the piles (they cannot be used while a power is in play), kept inside the board. The King
+  // dialog already shows its two cards large, so it wins.
+  const peekOwner = opponentRevealedCard ? opponents.find((o) => o.id === opponentRevealedCard.playerId) : undefined;
+  const peek =
+    !gameEnded && !kingPowerReveal && opponentRevealedCard && peekOwner
+      ? {
+          ownerName: peekOwner.name,
+          playerId: peekOwner.id,
+          cardIndex: opponentRevealedCard.cardIndex,
+          card: opponentRevealedCard.card,
+        }
+      : null;
+  const boardTop = viewParams(boardW, boardH).top;
+  const peekCardW = Math.max(
+    2 * TAP,
+    Math.min(140, Math.round(boardW * 0.3), Math.floor(((boardH - boardTop - 120) * 18) / 26))
+  );
+  const peekBox = peekBoxSize(peekCardW);
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const peekLeft = clamp(layout.deck.cx - peekBox.w / 2, 8, boardW - 8 - peekBox.w);
+  const peekTop = clamp(layout.deck.cy - peekBox.h / 2, boardTop, boardH - 8 - peekBox.h);
+  const zoomPlayer = gameEnded && zoomId ? opponents.find((o) => o.id === zoomId) : undefined;
+
   if (!gameStarted) {
     return (
       <WaitingRoom
@@ -667,6 +712,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               rect={seatRects[i]}
               cardW={layout.cardW}
               timer={turnTimer}
+              onZoom={gameEnded ? () => setZoomId(opp.id) : undefined}
             />
           ) : null
         )}
@@ -765,11 +811,22 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </div>
 
+      <PeekCloseUp peek={peek} left={peekLeft} top={peekTop} cardW={peekCardW} />
+
       {/* Round over: results beside the table (side panel) or under it (bottom sheet) */}
       {gameEnded && (
         <div ref={setEndEl} className="table-end" data-mode={endMode ?? undefined} style={endMode === "side" ? { width: px(endPanelW) } : endMode === "sheet" ? { maxHeight: px(sheetCap) } : undefined}>
           <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} isHost={isHost} />
         </div>
+      )}
+      {zoomPlayer && (
+        <HandCloseUpDialog
+          ownerName={zoomPlayer.name}
+          total={roundResults?.players.find((p) => p.id === zoomPlayer.id)?.roundScore}
+          cards={zoomPlayer.hand}
+          cardW={handCloseUpCardW(viewport.w, viewport.h)}
+          onClose={() => setZoomId(null)}
+        />
       )}
     </div>
   );

@@ -1,0 +1,58 @@
+/* How-to-play dialog: a cream card over an ink-tinted backdrop (same language as the score breakdown). */
+.rules-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+.rules-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 42rem;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 8px 0 var(--zone);
+  --rules-muted: color-mix(in srgb, var(--ink) 75%, var(--cream));
+}
+@media (min-width: 768px) { .rules-dialog { padding: 24px; } }
+.rules-dialog__head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.rules-dialog__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.1; }
+/* Long content scrolls inside the card, never the page */
+.rules-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.rules-dialog__body p { margin: 0; color: var(--rules-muted); }
+.rules-dialog__body ul { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--rules-muted); }
+.rules-dialog__body strong { color: var(--ink); }
+.rules-dialog__section-title { margin: 0 0 4px; font-weight: 700; font-size: var(--text-base); }
+.rules-dialog__close {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.rules-dialog__close:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.rules-dialog__close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rules-dialog__close--text { padding: 0 20px; }
+.rules-dialog__foot { flex: none; margin-top: 16px; display: flex; justify-content: flex-end; }

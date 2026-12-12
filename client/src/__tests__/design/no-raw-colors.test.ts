@@ -18,7 +18,7 @@ export const MAX_RAW_COLORS: Record<string, number> = {
   "client/src/components/Deck.tsx": 0,
   "client/src/components/ErrorBoundary.tsx": 8,
   "client/src/components/GameBoard.tsx": 0,
-  "client/src/components/GameInstructionsModal.tsx": 4,
+  "client/src/components/GameInstructionsModal.tsx": 0,
   "client/src/components/HandGrid.tsx": 0,
   "client/src/components/PlayerInfo.tsx": 0,
   "client/src/components/ScoreBreakdownDialog.tsx": 0,

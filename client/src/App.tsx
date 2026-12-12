@@ -291,6 +291,7 @@ function GameApp() {
               <Tooltip.Trigger
                 as={IconButton}
                 isCircular
+                size="lg"
                 variant="solid"
                 className="fixed bottom-4 left-4 shadow-lg"
                 style={{ backgroundColor: "var(--surface-container-highest)", color: "var(--on-surface)" }}

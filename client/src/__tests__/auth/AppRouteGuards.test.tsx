@@ -144,6 +144,15 @@ describe("App route guards", () => {
       expect(screen.getByRole("button", { name: "Game Instructions (Alt+H)" })).toBeInTheDocument();
     });
 
+    it("the floating help button is at least 44px (size lg = 46px min box)", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(200, { user: guestUser, token: "g" }));
+      await mountAt("/lobby");
+      const btn = screen.getByRole("button", { name: "Game Instructions (Alt+H)" });
+      const min = /min-w-\[(\d+)px\]/.exec(btn.className);
+      expect(min).not.toBeNull();
+      expect(Number(min![1])).toBeGreaterThanOrEqual(44);
+    });
+
     it("no floating help button on /game (it lives in the table Menu)", async () => {
       fetchMock.mockResolvedValue(jsonResponse(200, { user: guestUser, token: "g" }));
       seat();

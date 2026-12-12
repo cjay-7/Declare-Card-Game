@@ -443,6 +443,9 @@ io.on("connection", (socket) => {
       // Game already running and this isn't a known player
       socket.emit("error", { message: "Game already in progress" });
       return;
+    } else if (room.players.length >= 6) {
+      socket.emit("error", { message: "This table is full (6 players max)" });
+      return;
     } else {
       // New player joining
       const isHost = room.players.length === 0;

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 // client/src/components/HandGrid.tsx - Migrated to use split contexts
 import React, { memo } from "react";
 import Card from "./Card";
@@ -6,6 +5,8 @@ import { useGameContext } from "../contexts/GameContext";
 import socket from "../socket";
 import type { Card as CardType } from "../utils/cardUtils";
 import { DeclarationMode } from "./HandGrid/DeclarationMode";
+import { Icon } from "./Icon";
+import { powerColorKey } from "../utils/powerColors";
 
 interface HandGridProps {
   cards: (CardType | null)[];
@@ -17,22 +18,23 @@ interface HandGridProps {
   onCancelDeclaration?: () => void;
   /** Game over: show every card face up and disable all interaction. */
   revealAll?: boolean;
+  /** Accessible name of the hand ("Your cards", "Maya's cards"). */
+  label?: string;
 }
 
 const HandGrid: React.FC<HandGridProps> = memo(({
   cards,
   playerId,
   isCurrentPlayer,
-  isPlayerTurn = false,
   isDeclarationMode = false,
   onConfirmDeclaration,
   onCancelDeclaration,
   revealAll = false,
+  label,
 }) => {
   // Use GameContext for all state to ensure proper synchronization
   const {
     gameState,
-    myPlayer,
     selectedCard,
     temporaryRevealedCards,
     opponentRevealedCard,
@@ -43,12 +45,11 @@ const HandGrid: React.FC<HandGridProps> = memo(({
     handleCardClick,
     handleEliminateCard,
     handleEliminationCardSelected,
-    handleActivatePower,
-    handleSkipPower,
   } = useGameContext();
 
-  // Use server's firstCardDrawn flag instead of local state
-  const hasDrawnFirstCard = gameState?.firstCardDrawn || false;
+  // Use server's firstCardDrawn flag instead of local state (not in the GameState type)
+  const hasDrawnFirstCard =
+    (gameState as { firstCardDrawn?: boolean } | null)?.firstCardDrawn || false;
 
   // Check if current player has an active power
   const currentPlayer = gameState?.players.find((p) => p.id === socket.getId());
@@ -72,10 +73,6 @@ const HandGrid: React.FC<HandGridProps> = memo(({
   const hasDiscardCard =
     gameState?.discardPile && gameState.discardPile.length > 0;
 
-  // Get current player data for elimination logic
-  const currentPlayerData = gameState?.players.find(
-    (p) => p.id === socket.getId()
-  );
   // Check if ANY player has eliminated this round (only one elimination per round total)
   const hasAlreadyEliminated = gameState?.eliminationUsedThisRound || false;
   
@@ -158,20 +155,16 @@ const HandGrid: React.FC<HandGridProps> = memo(({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-y-2 max-w-xs mx-auto relative items-start w-full gap-x-[calc(var(--card-w,5rem)*0.25)]">
-      {/* DEBUG: Show drawn card state */}
-      {/* {process.env.NODE_ENV === "development" &&
-        drawnCard &&
-        isCurrentPlayer && (
-          <div className="absolute -top-8 left-0 right-0 bg-success-strong text-white text-xs px-2 py-1 rounded text-center z-30">
-            Drawn: {drawnCard.rank} - Click any card to replace!
-          </div>
-        )} */}
+    <div
+      role="group"
+      aria-label={label ?? (isCurrentPlayer ? "Your cards" : "Cards")}
+      className="hand-grid grid grid-cols-2 relative"
+    >
 
       {/* Elimination card selection overlay */}
       {isEliminationSelectionActive && isCurrentPlayer && (
-        <div className="absolute inset-0 bg-orange-500/30 rounded-lg border-2 border-orange-400 border-dashed flex items-center justify-center z-20 pointer-events-none">
-          <div className="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg animate-soft-pulse">
+        <div className="hand-overlay hand-overlay--eliminate">
+          <div className="hand-overlay__label animate-soft-pulse">
             Select a card to give to{" "}
             {eliminationCardSelection?.eliminatedCardInfo?.cardOwnerName}
           </div>
@@ -180,8 +173,8 @@ const HandGrid: React.FC<HandGridProps> = memo(({
 
       {/* Power interaction overlay */}
       {canUsePowerOnThisHand && paddedCards.some((card) => card !== null) && (
-        <div className="absolute inset-0 bg-primary/20 rounded-lg border-2 border-primary border-dashed flex items-center justify-center z-10 pointer-events-none">
-          <div className="bg-primary text-on-primary px-3 py-1 rounded-lg text-sm font-bold shadow-lg">
+        <div className="hand-overlay hand-overlay--target">
+          <div className="hand-overlay__label">
             {["7", "8"].includes(activePower)
               ? "Peek at your card"
               : ["9", "10"].includes(activePower)
@@ -195,14 +188,6 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         </div>
       )}
 
-      {/* Card swapping overlay - NEW */}
-      {/* {drawnCard && isCurrentPlayer && !activePower && (
-        <div className="absolute inset-0 bg-success-strong/20 rounded-lg border-2 border-success-fg border-dashed flex items-center justify-center z-15 pointer-events-none">
-          <div className="bg-success-strong text-white px-3 py-1 rounded-lg text-sm font-bold shadow-lg animate-soft-pulse">
-            Click any card to replace with {drawnCard.rank}
-          </div>
-        </div>
-      )} */}
 
       {paddedCards.map((card, index) => {
         if (card === null) {
@@ -210,14 +195,14 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         return (
           <div
             key={`eliminated-${index}`}
-            className="flex justify-center items-start relative min-w-[var(--card-w,5rem)]"
+            className="hand-slot"
           >
             <div
               onClick={() => handleCardClickWithValidation(index)}
               className="cursor-not-allowed"
             >
-              <div className="uniform-card bg-surface-container border-2 border-dashed border-outline rounded-lg flex items-center justify-center relative box-border flex-shrink-0">
-                <span className="text-on-surface-variant text-xs">Eliminated</span>
+              <div className="uniform-card hand-slot__eliminated">
+                <span>Eliminated</span>
               </div>
             </div>
           </div>
@@ -249,7 +234,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         const topDiscardCard = gameState?.discardPile && gameState.discardPile.length > 0
           ? gameState.discardPile[gameState.discardPile.length - 1]
           : null;
-        const cardMatchesDiscard = topDiscardCard && card && card.rank === topDiscardCard.rank;
+        void topDiscardCard;
 
         // Debug card matching for Cabo elimination
         // if (topDiscardCard && card) {
@@ -322,7 +307,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         return (
           <div
             key={card.id}
-            className="flex justify-center items-start relative min-w-[var(--card-w,5rem)]"
+            className="hand-slot"
           >
             <div
               onClick={() => handleCardClickWithValidation(index)}
@@ -332,22 +317,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
                 ${showReplaceGlow ? "animate-soft-pulse" : ""}
               `}
             >
-              <div
-                className="inline-block w-fit h-fit"
-                style={
-                  showReplaceGlow
-                    ? {
-                        boxShadow:
-                          "0 0 6px rgba(34, 197, 94, 0.6), 0 0 12px rgba(34, 197, 94, 0.3), inset 0 0 8px rgba(34, 197, 94, 0.12)",
-                      }
-                    : selectedCard?.cardId === card.id
-                      ? {
-                          boxShadow:
-                            "0 0 6px rgba(59, 130, 246, 0.6), 0 0 12px rgba(59, 130, 246, 0.3), inset 0 0 8px rgba(59, 130, 246, 0.12)",
-                        }
-                      : undefined
-                }
-              >
+              <div className="inline-block w-fit h-fit">
               <Card
                 suit={shouldReveal ? displayCard.suit : undefined}
                 rank={shouldReveal ? displayCard.rank : undefined}
@@ -356,6 +326,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
                   (selectedCard?.cardId === card.id && isCurrentPlayer) ||
                   isSelectedForSwap
                 }
+                powerTarget={showPowerGlow && activePower ? powerTargetKind(activePower) : undefined}
                 isHighlighted={
                   showPowerGlow ||
                   isTemporarilyRevealedOpponentCard ||
@@ -373,7 +344,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
 
             {/* Swap selection indicator */}
             {isSelectedForSwap && (
-              <div className="absolute -top-2 -right-2 w-6 h-6 bg-info-strong rounded-full flex items-center justify-center text-white text-xs font-bold animate-soft-pulse">
+              <div className="hand-badge hand-badge--swap animate-soft-pulse">
                 {swapSelections.findIndex(
                   (sel) => sel.playerId === playerId && sel.cardIndex === index
                 ) + 1}
@@ -382,22 +353,22 @@ const HandGrid: React.FC<HandGridProps> = memo(({
 
             {/* Replace indicator for drawn card mode */}
             {showReplaceGlow && !isSelectedForSwap && (
-              <div className="absolute -top-2 -right-2 w-6 h-6 bg-success-strong rounded-full flex items-center justify-center text-white text-xs font-bold animate-soft-pulse">
-                ↔
+              <div className="hand-badge hand-badge--replace animate-soft-pulse" aria-hidden="true">
+                <Icon name="swap" size={14} />
               </div>
             )}
 
             {/* Power indicator for active powers */}
             {showPowerGlow && !isSelectedForSwap && !showReplaceGlow && (
-              <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center text-on-primary text-xs font-bold animate-soft-pulse">
+              <div className="hand-badge hand-badge--active animate-soft-pulse">
                 {activePower}
               </div>
             )}
 
             {/* Temporary reveal indicator for power-revealed cards */}
             {isTemporarilyRevealedOpponentCard && (
-              <div className="absolute -top-2 -left-2 w-6 h-6 bg-warning-strong rounded-full flex items-center justify-center text-white text-xs font-bold animate-soft-pulse">
-                👁️
+              <div className="hand-badge hand-badge--revealed animate-soft-pulse" aria-hidden="true">
+                <Icon name="eye" size={14} />
               </div>
             )}
 
@@ -408,11 +379,12 @@ const HandGrid: React.FC<HandGridProps> = memo(({
                   e.stopPropagation();
                   handleEliminateCard(card.id);
                 }}
-                className="absolute -top-2 -right-2 w-11 h-11 bg-error-strong hover:bg-error-strong-hover rounded-full flex items-center justify-center text-white text-sm border-2 border-white shadow-lg transition-all duration-200 transform hover:scale-110 active:scale-95"
+                type="button"
+                className="hand-eliminate"
+                aria-label="Eliminate card"
                 title="Eliminate this card (risk penalty if wrong!)"
-                style={{ minWidth: "44px", minHeight: "44px" }}
               >
-                ❌
+                <Icon name="cross" size={18} />
               </button>
             )}
 
@@ -422,6 +394,12 @@ const HandGrid: React.FC<HandGridProps> = memo(({
     </div>
   );
 });
+
+/** --power-* key for a power-target ring; a King's colour depends on its suit, which the target does not know. */
+function powerTargetKind(power: string) {
+  const key = powerColorKey(power);
+  return key === "plain" ? undefined : key;
+}
 
 // Set display name for debugging
 HandGrid.displayName = "HandGrid";

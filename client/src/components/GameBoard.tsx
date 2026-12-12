@@ -1,14 +1,36 @@
-// client/src/components/GameBoard.tsx - Updated with player switching
-import React, { useEffect, useRef, useState } from "react";
+// client/src/components/GameBoard.tsx - the game table
+//
+// Layout (plan R3): the board is a CSS grid whose tracks are fr or fixed chrome,
+// never sized by the cards. Each seat zone MEASURES its hand slot
+// (useFitCardWidth) and writes the solved card width as --card-w on it, so no
+// card is clipped and nothing scrolls. Seating comes from seatPlan(); chrome is
+// dropped rung by rung by tableLadder() as the viewport runs out of room.
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import socket from "../socket";
 import { useGameContext } from "../contexts/GameContext";
 import Deck from "./Deck";
 import DiscardPile from "./DiscardPile";
-import ActionPanel from "./ActionPanel";
-import { powerColorKey } from "../utils/powerColors";
+import { powerColorKey, type PowerColorKey } from "../utils/powerColors";
+import { getActiveCardCount } from "../utils/gameLogic";
 import GameEndScreen from "./GameEndScreen";
 import HandGrid from "./HandGrid";
 import PlayerInfo from "./PlayerInfo";
+import DeclareButton from "./DeclareButton";
+import PowerPanel, { type PowerKind } from "./PowerPanel";
+import TurnBanner from "./TurnBanner";
+import YouLabel from "./YouLabel";
+import Wordmark from "./Wordmark";
+import { Icon, type IconName } from "./Icon";
+import { CARD_ASPECT, seatModeForWidth, seatPlan, useFitCardWidth } from "../layout";
+import {
+  LADDER,
+  pileCardWidth,
+  tableGeometry,
+  tableLadder,
+  type DeclareSize,
+  type Ladder,
+} from "../layout/tableLadder";
+import "../table.css";
 
 interface GameBoardProps {
   initialRoomId: string;
@@ -16,20 +38,277 @@ interface GameBoardProps {
   onLeave?: () => void;
 }
 
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : true
-  );
+/** Gap between the cards of a hand, as a fraction of the card width (table.css: .hand-grid). */
+const HAND_GAP_RATIO = 0.12;
+/** Gap between the two piles, as a fraction of the card width (table.css: .table-piles). */
+const PILE_GAP_RATIO = 0.14;
+/** Height of a pile caption incl. its margin (table.css: .pile-caption) plus the glow padding. */
+const PILE_CHROME_H = 20 + 8;
+/** Horizontal glow padding of the piles row (table.css: .table-piles padding). */
+const PILE_CHROME_W = 8;
+
+const HAND_FIT = { cols: 2, rows: 2, gapRatio: HAND_GAP_RATIO, fixedW: 0, fixedH: 0, aspect: CARD_ASPECT };
+
+type GamePlayer = NonNullable<ReturnType<typeof useGameContext>["gameState"]>["players"][number];
+
+/** Viewport size; phone-sized when there is no window (SSR, tests without layout). */
+function useViewport(): { w: number; h: number } {
+  const read = () =>
+    typeof window === "undefined"
+      ? { w: 390, h: 844 }
+      : { w: window.innerWidth || 390, h: window.innerHeight || 844 };
+  const [vp, setVp] = useState(read);
   useEffect(() => {
-    if (!window.matchMedia) return;
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
+    if (typeof window === "undefined") return;
+    const onResize = () => setVp(read());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return vp;
 }
+
+/** An opponent's zone: measured hand slot plus a NamePlate. */
+const SeatZone: React.FC<{
+  player: GamePlayer;
+  isTheirTurn: boolean;
+  revealAll: boolean;
+  area?: string;
+  plateBeside?: boolean;
+  /** Shared opponent card width; the zone's own fit is used until it is known. */
+  cardW: number | null;
+  onFit: (id: string, width: number | null) => void;
+}> = ({ player, isTheirTurn, revealAll, area, plateBeside, cardW, onFit }) => {
+  const slotRef = useRef<HTMLDivElement>(null);
+  const fit = useFitCardWidth(slotRef, HAND_FIT);
+  const measured = fit.box ? fit.width : null;
+  useEffect(() => {
+    onFit(player.id, measured);
+  }, [player.id, measured, onFit]);
+  useEffect(() => () => onFit(player.id, null), [player.id, onFit]);
+  const width = cardW !== null ? Math.min(cardW, fit.width) : fit.width;
+
+  return (
+    <div
+      className="seat-zone rounded-2xl overflow-hidden"
+      data-active={isTheirTurn ? "true" : undefined}
+      data-plate={plateBeside ? "side" : undefined}
+      style={area ? { gridArea: area } : undefined}
+    >
+      <div
+        ref={slotRef}
+        className="seat-zone__hand"
+        style={{ ["--card-w" as string]: `${width}px` }}
+      >
+        {player.hand.length > 0 && (
+          <HandGrid
+            cards={player.hand}
+            playerId={player.id}
+            isCurrentPlayer={false}
+            isPlayerTurn={false}
+            revealAll={revealAll}
+            label={`${player.name}'s cards`}
+          />
+        )}
+      </div>
+      <PlayerInfo
+        name={player.name}
+        playerId={player.id}
+        isHost={player.isHost || false}
+        isCurrentTurn={isTheirTurn}
+        isCurrentPlayer={false}
+      />
+    </div>
+  );
+};
+
+/** The local player's row: YOU label, hand, Declare (in this DOM order). */
+const OwnZone: React.FC<{
+  isActive: boolean;
+  cardCount: number;
+  youCompact: boolean;
+  declareSize: DeclareSize;
+  showDeclare: boolean;
+  canDeclare: boolean;
+  onDeclare: () => void;
+  onFit: (width: number | null) => void;
+  children: React.ReactNode;
+}> = ({ isActive, cardCount, youCompact, declareSize, showDeclare, canDeclare, onDeclare, onFit, children }) => {
+  const slotRef = useRef<HTMLDivElement>(null);
+  const fit = useFitCardWidth(slotRef, HAND_FIT);
+  const measured = fit.box ? fit.width : null;
+  useEffect(() => onFit(measured), [measured, onFit]);
+  return (
+    <div
+      className="seat-zone seat-zone--own rounded-2xl overflow-hidden"
+      data-active={isActive ? "true" : undefined}
+      style={{ gridArea: "own" }}
+    >
+      <YouLabel cardCount={cardCount} compact={youCompact} />
+      <div ref={slotRef} className="seat-zone__hand" style={{ ["--card-w" as string]: `${fit.width}px` }}>
+        {children}
+      </div>
+      {showDeclare && <DeclareButton onDeclare={onDeclare} disabled={!canDeclare} size={declareSize} />}
+    </div>
+  );
+};
+
+/** Draw pile + discard pile, sized to the centre cell and capped by the hand cards (ladder rung 8). */
+const TablePiles: React.FC<{
+  handW: number | null;
+  showCaptions: boolean;
+  children: React.ReactNode;
+}> = ({ handW, showCaptions, children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const fit = useFitCardWidth(ref, {
+    cols: 2,
+    rows: 1,
+    gapRatio: PILE_GAP_RATIO,
+    fixedW: PILE_CHROME_W,
+    fixedH: showCaptions ? PILE_CHROME_H : 8,
+    aspect: CARD_ASPECT,
+  });
+  const width = pileCardWidth(fit.width, handW);
+  return (
+    <div ref={ref} className="table-piles" style={{ ["--card-w" as string]: `${width}px` }}>
+      {children}
+    </div>
+  );
+};
+
+const RANK_WORD: Record<string, string> = { A: "an Ace", "8": "an 8", J: "a Jack", Q: "a Queen", K: "a King" };
+const POWER_ICON: Record<PowerColorKey, IconName> = {
+  plain: "arrow-right",
+  peek: "eye",
+  spy: "target",
+  skip: "skip",
+  blind: "swap",
+  seen: "eye",
+  zero: "check",
+};
+
+interface ChipModel {
+  text: string;
+  power: PowerColorKey;
+  icon: IconName;
+}
+
+/** One-line event text from the existing lastAction state (no new state). */
+function eventChip(
+  lastAction: { type: string; playerId: string; message?: string } | null | undefined,
+  players: GamePlayer[],
+  myId: string | undefined,
+  topDiscard: { rank: string; suit: string } | null
+): ChipModel | null {
+  if (!lastAction) return null;
+  const who =
+    lastAction.playerId === myId
+      ? "You"
+      : players.find((p) => p.id === lastAction.playerId)?.name ?? "Someone";
+  switch (lastAction.type) {
+    case "draw":
+      return { text: `${who} drew a card`, power: "plain", icon: "play" };
+    case "replace":
+    case "replace-with-drawn":
+      return { text: `${who} swapped in the drawn card`, power: "plain", icon: "swap" };
+    case "discard":
+    case "discard-drawn": {
+      if (!topDiscard) return { text: `${who} discarded`, power: "plain", icon: "arrow-right" };
+      const power = powerColorKey(topDiscard.rank, topDiscard.suit);
+      const card = RANK_WORD[topDiscard.rank] ?? `a ${topDiscard.rank}`;
+      return { text: `${who} discarded ${card}`, power, icon: POWER_ICON[power] };
+    }
+    case "elimination":
+      return lastAction.message?.startsWith("Invalid")
+        ? { text: `${who} missed an elimination`, power: "skip", icon: "warning" }
+        : { text: `${who} eliminated a card`, power: "plain", icon: "cross" };
+    case "elimination-transfer":
+      return lastAction.message
+        ? { text: lastAction.message, power: "plain", icon: "swap" }
+        : null;
+    case "declare":
+      return { text: `${who} declared`, power: "plain", icon: "bolt" };
+    default:
+      return null;
+  }
+}
+
+const Chip: React.FC<ChipModel & { event?: boolean }> = ({ text, power, icon, event }) => (
+  <span className="table-chip" data-power={power} data-event-chip={event ? "true" : undefined}>
+    <Icon name={icon} size={14} />
+    <span className="table-chip__text">{text}</span>
+  </span>
+);
+
+/** Top bar menu: a 44px button; its menu holds Leave room (same confirm as the old pill). */
+const TableMenu: React.FC<{ onLeave: () => void }> = ({ onLeave }) => {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const firstItemRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    firstItemRef.current?.focus();
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+    };
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    btnRef.current?.focus();
+  };
+
+  return (
+    <div className="table-menu" ref={wrapRef}>
+      <button
+        ref={btnRef}
+        type="button"
+        className="table-menu__btn"
+        aria-label="Menu"
+        aria-haspopup="menu"
+        aria-expanded={open ? "true" : "false"}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon name="menu" size={22} />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label="Game menu"
+          className="table-menu__list"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              close();
+            }
+          }}
+        >
+          <button
+            ref={firstItemRef}
+            type="button"
+            role="menuitem"
+            className="table-menu__item"
+            onClick={() => {
+              setOpen(false);
+              // Leave room: clears the saved session so a reload won't rejoin
+              if (window.confirm("Leave this room? You can rejoin with the same room ID.")) onLeave();
+            }}
+          >
+            <Icon name="logout" size={18} />
+            Leave room
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const GameBoard: React.FC<GameBoardProps> = ({
   initialRoomId,
@@ -56,6 +335,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     refreshPlayerData,
     handleActivatePower,
     handleSkipPower,
+    lastAction,
+    swapSelections,
   } = useGameContext();
 
   const [hasJoined, setHasJoined] = useState(false);
@@ -222,152 +503,93 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   // Get remaining deck size
   const deckSize = gameState?.deck.length || 0;
 
-  // Every player that's not the current player
+  // Every player that's not the current player, in turn order after me
+  const allPlayers = gameState?.players || [];
+  const myIndex = allPlayers.findIndex((p) => p.id === myPlayer?.id);
   const opponents =
-    gameState?.players.filter((p) => p.id !== myPlayer?.id) || [];
+    myIndex >= 0
+      ? [...allPlayers.slice(myIndex + 1), ...allPlayers.slice(0, myIndex)]
+      : allPlayers.filter((p) => p.id !== myPlayer?.id);
 
-  // Table seating on wide screens: 2nd player across the top, 3rd on the left, 4th on the
-  // right, any further players share the top row. Below 1024px there is no room for side
-  // columns, so every opponent sits in the top row.
-  const wideTable = useMediaQuery("(min-width: 1024px)");
-  const leftOpponent = wideTable ? opponents[1] || null : null;
-  const rightOpponent = wideTable ? opponents[2] || null : null;
-  const topOpponents = (
-    wideTable ? [opponents[0], ...opponents.slice(3)] : opponents
-  ).filter((o): o is (typeof opponents)[number] => Boolean(o));
+  // ---- Layout inputs: viewport -> seat mode, geometry and ladder rungs ----
+  const viewport = useViewport();
+  const playerCount = opponents.length + 1;
+  const ladder: Ladder = tableLadder({ width: viewport.w, height: viewport.h, players: playerCount });
+  const geometry = tableGeometry(viewport.w, viewport.h);
+  // Game over on a portrait phone: the result panel needs the full width, so everyone sits on top.
+  // (Landscape keeps the side seats: the panel is no shorter when wider, and the sides use spare width.)
+  const seatMode = gameEnded && geometry === "portrait" ? "tiny" : seatModeForWidth(viewport.w);
+  const plan = seatPlan(playerCount, seatMode);
+  const topOpponents = plan.top.map((i) => opponents[i]).filter(Boolean);
+  const leftOpponent = plan.left.length ? opponents[plan.left[0]] ?? null : null;
+  const rightOpponent = plan.right.length ? opponents[plan.right[0]] ?? null : null;
+  // Game over: never wrap (the result panel already takes the height a second row would need).
+  const wrapTop = ladder.wrapTop && !gameEnded && topOpponents.length > 2;
+  const topRows = wrapTop ? 2 : 1;
+  const topCols = Math.max(1, Math.ceil(topOpponents.length / topRows));
+  // Name plate beside the hand (not above it) when a top zone is wide and short: a lone top seat,
+  // or game over with room per zone, so the short top row spends its height on cards.
+  const plateBesideTop =
+    topOpponents.length === 1 ||
+    (gameEnded && viewport.w / Math.max(1, topCols) >= LADDER.ENDED_PLATE_BESIDE_MIN_ZONE_W);
+  const layout = leftOpponent
+    ? geometry === "landscape"
+      ? "landscape-sides"
+      : "portrait-sides"
+    : "stack";
 
-  // Card size: the smaller of what the height allows and what the width allows, so every
-  // hand fits on screen with no scrolling. Rem math mirrors the paddings/gaps below.
-  const topCols = Math.max(topOpponents.length, 1);
-  const stackedTop = topCols > 1; // name plate sits above the hand instead of beside it
-  const sideCount = (leftOpponent ? 1 : 0) + (rightOpponent ? 1 : 0);
-  // A hand is two cards plus a gap of a quarter card: 2.25 card widths. Side seats are exactly
-  // as wide as a hand needs plus the rotated name plate and padding.
-  const sideColumn = "calc(2.25 * var(--card-w) + 6rem)";
-  // Solve each row's width constraint for the card width (rem; V = viewport width):
-  //   top row hand : 2.25w <= column width - zone padding (1.5) - name plate beside the hand (11)
-  //   own hand     : 2.25w <= center width - zone padding (1.5) - name plate (11) - padding (1.5)
-  const topPad = stackedTop ? 1.5 : 12.5;
-  const fixedTop = 6.5 * sideCount + 1.5 + 0.5 * (topCols - 1) + topCols * topPad;
-  const fixedOwn = 6.5 * sideCount + 1.5 + 14;
-  const widthLimit = `min(calc((100vw - ${fixedTop}rem) / ${2.25 * (sideCount + topCols)}), calc((100vw - ${fixedOwn}rem) / ${2.25 * (sideCount + 1)}))`;
-  // Once the game is over, the result panel is measured so the hands get exactly what is left.
-  const centerRef = useRef<HTMLDivElement>(null);
-  const [centerHeight, setCenterHeight] = useState(320);
-  useEffect(() => {
-    const el = centerRef.current;
-    if (!gameEnded || !el || typeof ResizeObserver === "undefined") return;
-    const update = () => {
-      const h = Math.ceil(el.getBoundingClientRect().height);
-      if (h > 0) setCenterHeight(h);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [gameEnded]);
-  const headerRem = wideTable ? 0 : 1.75; // narrow screens have the slim Leave-room strip
-  const nameRowRem = stackedTop ? 3.25 : 0; // name plate above each top-row hand
-  const heightLimit = gameEnded
-    ? // two hands (2.8w + paddings each) + measured result panel + board padding/gaps
-      `calc((100dvh - ${centerHeight}px - ${2 * (2 + nameRowRem) + 2.5 + headerRem}rem) / 5.6)`
-    : `calc((100dvh - ${10 + 2 * nameRowRem + headerRem}rem) / 7)`;
-  const cardWidth = `clamp(1rem, min(${heightLimit}, ${widthLimit}), 6rem)`;
+  // ---- Measured card widths: every opponent shares the smallest fit; the own hand has its own ----
+  const [oppFits, setOppFits] = useState<Record<string, number>>({});
+  const onOppFit = useCallback((id: string, width: number | null) => {
+    setOppFits((prev) => {
+      if (width === null) {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      }
+      return prev[id] === width ? prev : { ...prev, [id]: width };
+    });
+  }, []);
+  const measuredOpp = opponents.map((o) => oppFits[o.id]).filter((w): w is number => w !== undefined);
+  const oppCardW = measuredOpp.length ? Math.min(...measuredOpp) : null;
+  const [ownCardW, setOwnCardW] = useState<number | null>(null);
 
-  // Hand zones: dark translucent plate over the table; a 2px marigold border marks whose turn it is.
-  const zoneStyle = (active: boolean): React.CSSProperties => ({
-    backgroundColor: "var(--zone)",
-    borderRadius: "var(--radius-zone)",
-    borderColor: active ? "var(--primary)" : "transparent",
-  });
+  // ---- Turn state ----
+  const turnPlayerId = gameState?.players[gameState.currentPlayerIndex]?.id;
+  const activePower = myPlayer?.activePower;
+  const usingPower = myPlayer?.usingPower;
+  // The draw gate stays here: my turn, nothing drawn yet, no power waiting.
+  const canDraw = isPlayerTurn && !drawnCard && !activePower;
+  const activeCardCount = myPlayer ? getActiveCardCount(myPlayer) : 0;
+  const canDeclare =
+    isPlayerTurn && !drawnCard && !(activePower && usingPower) && activeCardCount > 0;
+  const powerAvailable = !gameEnded && isPlayerTurn && !!activePower && !usingPower;
+  const powerKind = activePower ? powerColorKey(activePower) : "plain";
 
-  // Side seat: narrow vertical panel, upright 2x2 hand, name plate rotated and
-  // placed on the edge facing the table.
-  const renderSideZone = (
-    opp: (typeof opponents)[number],
-    side: "left" | "right"
-  ) => {
-    const isTheirTurn =
-      gameState?.players[gameState.currentPlayerIndex]?.id === opp.id;
-
-    return (
-      <div
-        key={opp.id}
-        className={`transition-all duration-300 min-w-0 min-h-0 rounded-2xl p-2 overflow-hidden flex items-center justify-center gap-2 ${
-          side === "right" ? "flex-row-reverse" : ""
-        } border-2`}
-        style={{
-          gridRow: "1 / -1",
-          gridColumn: side === "left" ? 1 : 3,
-          ...zoneStyle(isTheirTurn),
-        }}
-      >
-        <div className="min-w-0">
-          {opp.hand.length > 0 && (
-            <HandGrid
-              cards={opp.hand}
-              playerId={opp.id}
-              isCurrentPlayer={false}
-              isPlayerTurn={false}
-              revealAll={gameEnded}
-            />
-          )}
-        </div>
-        <div className="shrink-0">
-          <PlayerInfo
-            name={opp.name}
-            isHost={opp.isHost || false}
-            isCurrentTurn={isTheirTurn}
-            isCurrentPlayer={false}
-            vertical={side === "left" ? "down" : "up"}
-          />
-        </div>
-      </div>
-    );
-  };
-
-  // Top row panels: one per top-seat opponent, side by side.
-  const renderOpponentZone = (opp: (typeof opponents)[number]) => {
-    const isTheirTurn =
-      gameState?.players[gameState.currentPlayerIndex]?.id === opp.id;
-    const stacked = topOpponents.length > 1;
-
-    return (
-      <div
-        key={opp.id}
-        className="transition-all duration-300 min-w-0 border-2 rounded-2xl p-2 md:p-3 overflow-hidden"
-        style={zoneStyle(isTheirTurn)}
-      >
-        <div
-          className={
-            stacked
-              ? "flex flex-col items-center gap-2"
-              : "max-w-4xl mx-auto flex items-start gap-3 md:gap-4"
+  // Hint for the step in progress (drawn card / power in use), shown in the banner line.
+  const hint: ChipModel | null = gameEnded
+    ? null
+    : activePower && usingPower && isPlayerTurn
+      ? {
+          // The context's instructions already carry the Q/K "n/2 selected" count.
+          text:
+            powerInstructions ||
+            `Use your ${activePower} power` +
+              (["Q", "K"].includes(activePower) ? ` (${swapSelections.length}/2)` : ""),
+          power: powerKind,
+          icon: POWER_ICON[powerKind],
+        }
+      : drawnCard && isPlayerTurn
+        ? {
+            text: "Tap a hand card to swap, or tap the discard pile",
+            power: selectedPower ? powerColorKey(selectedPower) : "plain",
+            icon: "swap",
           }
-        >
-          <div className="shrink-0 max-w-full md:max-w-[10rem]">
-            <PlayerInfo
-              name={opp.name}
-              isHost={opp.isHost || false}
-              isCurrentTurn={isTheirTurn}
-              isCurrentPlayer={false}
-            />
-          </div>
-          <div className={stacked ? "w-full min-w-0" : "flex-1 min-w-0"}>
-            {opp.hand.length > 0 && (
-              <HandGrid
-                cards={opp.hand}
-                playerId={opp.id}
-                isCurrentPlayer={false}
-                isPlayerTurn={false}
-                revealAll={gameEnded}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  };
+        : null;
+  const event = gameEnded
+    ? null
+    : eventChip(lastAction, allPlayers, myPlayer?.id, topDiscardCard);
 
   const renderMyHand = () => {
     if (!myHand.length) return null;
@@ -383,14 +605,27 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         onConfirmDeclaration={handleConfirmDeclare}
         onCancelDeclaration={() => setShowDeclareModal(false)}
         revealAll={gameEnded}
+        label="Your cards"
       />
     );
   };
 
+  const renderSeat = (opp: GamePlayer, area?: string, plateBeside = false) => (
+    <SeatZone
+      key={opp.id}
+      player={opp}
+      isTheirTurn={!gameEnded && turnPlayerId === opp.id}
+      revealAll={gameEnded}
+      area={area}
+      plateBeside={plateBeside}
+      cardW={oppCardW}
+      onFit={onOppFit}
+    />
+  );
 
   if (!gameStarted) {
     return (
-      <div className="min-h-screen p-6 text-white" style={{ backgroundColor: "var(--page-background)" }}>
+      <div className="min-h-screen p-6 text-on-surface" style={{ backgroundColor: "var(--page-background)" }}>
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-between items-center mb-6">
             <div>
@@ -461,11 +696,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         </div>
                         <span
                           className={`font-medium ${
-                            player.isHost ? "text-warning" : "text-white"
+                            player.isHost ? "text-warning" : "text-on-surface"
                           }`}
                         >
                           {player.name}
-                          {player.isHost && " 👑"}
+                          {player.isHost && (
+                            <>
+                              {" "}
+                              <Icon name="crown" size={14} title="Host" />
+                            </>
+                          )}
                           {player.id === currentSocketId && " (You)"}
                         </span>
                       </div>
@@ -509,249 +749,119 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   console.log(`[${currentPlayerId}] GameBoard render - gameState:`, gameState);
   console.log(`[${currentPlayerId}] GameBoard render - gameStatus:`, gameState?.gameStatus);
   console.log(`[${currentPlayerId}] GameBoard render - gameEnded:`, gameEnded);
-  
+
+  const discardTarget = drawnCard && isPlayerTurn ? handleDiscardDrawnCard : undefined;
+
   return (
-    <div
-      className="min-h-screen text-white"
-      style={{
-        background: "var(--table-pattern)",
-        display: "grid",
-        gridTemplateRows: wideTable ? "minmax(0, 1fr)" : "1.75rem minmax(0, 1fr)",
-        gridTemplateColumns: "1fr",
-        height: "100dvh",
-        ["--card-w" as string]: cardWidth,
-      }}
-    >
-      {/* Narrow screens: a slim strip of its own so the button never covers a card */}
-      {!wideTable && <div aria-hidden="true" />}
-      {/* Leave room: clears the saved session so a reload won't rejoin */}
-      {onLeave && (
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm("Leave this room? You can rejoin with the same room ID.")) onLeave();
-          }}
-          className="fixed top-1 right-2 z-40 rounded-full border-2 border-cream px-3 py-0.5 text-xs font-bold bg-transparent text-cream hover:bg-surface-container-highest"
-        >
-          Leave room
-        </button>
-      )}
-
-      {/* Top Header Bar */}
-      {/* <div className="bg-surface-container border-b border-outline px-4 py-2 flex justify-between items-center">
-        <div>
-          <h4 className="text-lg font-bold">Room: {initialRoomId}</h4>
-          <div className="text-xs text-on-surface-variant">
-            Round {gameState?.roundNumber || 1}
-          </div>
+    <div className="table-root">
+      {/* Top bar: wordmark, room code, menu (Leave room lives in the menu) */}
+      <header className="table-topbar">
+        <Wordmark size="sm" showMark={false} />
+        <div className="table-topbar__right">
+          <span className="table-topbar__room">Room {initialRoomId}</span>
+          {onLeave && <TableMenu onLeave={onLeave} />}
         </div>
-        <div className="text-right">
-          <p className="text-sm font-semibold">
-            {isPlayerTurn ? (
-              <span className="text-success-fg animate-soft-pulse">🟢 Your Turn</span>
-            ) : (
-              <span className="text-on-surface-variant">
-                ⏳ {gameState?.players[gameState.currentPlayerIndex]?.name || "Unknown"}'s Turn
-              </span>
-            )}
-          </p>
-        </div>
-      </div> */}
+      </header>
 
-      {/* Main Game Board - Split Screen Layout */}
-      <div className="grid gap-2 p-2 md:p-3 overflow-hidden min-h-0 h-full"
-           style={{
-             gridTemplateRows: "minmax(0, 1fr) auto minmax(0, 1fr)",
-             gridTemplateColumns: `${leftOpponent ? sideColumn + " " : ""}minmax(0, 1fr)${rightOpponent ? " " + sideColumn : ""}`,
-           }}>
-        {/* SIDE SEATS (3rd player left, 4th player right) */}
-        {leftOpponent && renderSideZone(leftOpponent, "left")}
-        {rightOpponent && renderSideZone(rightOpponent, "right")}
+      <div
+        className="table-board"
+        data-layout={layout}
+        data-sides={leftOpponent ? (rightOpponent ? "both" : "left") : undefined}
+        data-wrap={wrapTop ? "true" : undefined}
+        data-ended={gameEnded ? "true" : undefined}
+      >
+        {/* SIDE SEATS */}
+        {leftOpponent && renderSeat(leftOpponent, "left")}
+        {rightOpponent && renderSeat(rightOpponent, "right")}
 
         {/* TOP SEAT(S) */}
         {topOpponents.length > 0 ? (
           <div
-            className="grid gap-2 min-h-0 overflow-hidden"
+            className="table-top"
             style={{
-              gridRow: 1,
-              gridColumn: leftOpponent ? 2 : 1,
-              gridTemplateColumns: `repeat(${topOpponents.length}, minmax(${
-                "0"
-              }, 1fr))`,
+              ["--top-cols" as string]: topCols,
+              ["--top-rows" as string]: topRows,
             }}
           >
-            {topOpponents.map((opp) => renderOpponentZone(opp))}
+            {topOpponents.map((opp) => renderSeat(opp, undefined, plateBesideTop))}
           </div>
         ) : (
-          <div
-            className="rounded-2xl border-2 border-transparent p-3 flex flex-col items-center justify-center text-on-surface-variant"
-            style={{ backgroundColor: "var(--zone)", borderRadius: "var(--radius-zone)", gridRow: 1, gridColumn: 1 }}
-          >
-            <div className="text-lg mb-2">Waiting for another player...</div>
+          <div className="table-waiting">
+            <div className="text-lg">Waiting for another player...</div>
             <div className="text-sm">Share room ID: {initialRoomId}</div>
           </div>
         )}
 
-        {/* CENTER ZONE */}
-        <div ref={centerRef} className="px-3 py-1" style={{ gridRow: 2, gridColumn: leftOpponent ? 2 : 1 }}>
-          <div className="max-w-4xl mx-auto">
-            {gameEnded ? (
+        {/* CENTRE: piles, or the result panel once the round is over */}
+        {gameEnded ? (
+          <div className="table-center table-center--ended">
+            <div className="table-center__end">
               <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
-            ) : (
-            <div className="grid grid-cols-3 gap-4 items-center">
-              {/* Deck */}
-              <div className="flex flex-col items-center relative">
-                <h3 className="text-sm font-semibold mb-1 text-on-surface w-full text-center">Deck</h3>
-                <div className="relative flex items-center justify-center w-full">
-                  <Deck
-                    cardsRemaining={deckSize}
-                    onDeckClick={
-                      isPlayerTurn && 
-                      !drawnCard && 
-                      !myPlayer?.activePower
-                        ? handleDrawCard
-                        : undefined
-                    }
-                    drawnCard={drawnCard}
-                    onDrawnCardSwipe={isPlayerTurn && canDiscardDrawnCard ? handleDiscardDrawnCard : undefined}
-                    canDiscardDrawnCard={canDiscardDrawnCard}
-                    isPlayerTurn={isPlayerTurn}
-                  />
-                </div>
-                <div className="text-center mt-1 text-xs text-on-surface w-full">
-                  {drawnCard ? (
-                    selectedPower ? (
-                      <span className="text-primary">Power: {selectedPower} (activates when discarded)</span>
-                    ) : null
-                  ) : isPlayerTurn && !myPlayer?.activePower ? (
-                    <span className="text-success-fg font-semibold">Click to draw</span>
-                  ) : myPlayer?.activePower ? (
-                    <span className="text-primary">Resolve {myPlayer.activePower} power first</span>
-                  ) : (
-                    `${deckSize} cards`
-                  )}
-                </div>
-              </div>
-
-              {/* Power choice + turn actions (Declare) - middle, next to the deck */}
-              <div className="flex flex-col items-center justify-center gap-3">
-                {(() => {
-                  const currentPlayer = gameState?.players.find((p) => p.id === myPlayer?.id);
-                  const activePower = currentPlayer?.activePower;
-                  const usingPower = currentPlayer?.usingPower;
-                  if (!activePower || usingPower || !isPlayerTurn) return null;
-                  return (
-                    <div className="p-3 rounded-lg border-2 text-center" style={{ backgroundColor: "var(--zone)", borderColor: `var(--power-${powerColorKey(activePower)})` }}>
-                      <div className="text-xs font-bold tracking-widest uppercase mb-2" style={{ color: `var(--power-${powerColorKey(activePower)})` }}>Power available</div>
-                      <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                        <button
-                          onClick={() => handleActivatePower(activePower)}
-                          className="px-4 py-2.5 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--on-primary)] font-bold rounded-full text-sm whitespace-nowrap"
-                          style={{ boxShadow: "var(--shadow-button-primary)" }}
-                        >
-                          Use {activePower} power
-                        </button>
-                        <button
-                          onClick={() => handleSkipPower(activePower)}
-                          className="px-4 py-2.5 border-2 border-cream text-cream hover:bg-surface-container-highest font-bold rounded-full text-sm"
-                        >
-                          Skip
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })()}
-                <div className="w-full max-w-xs">
-                  <ActionPanel
-                    isPlayerTurn={isPlayerTurn}
-                    onDeclare={handleDeclare}
-                    drawnCard={drawnCard}
-                  />
-                </div>
-              </div>
-
-              {/* Discard Pile */}
-              <div className="flex flex-col items-center relative">
-                <h3 className="text-sm font-semibold mb-1 text-on-surface w-full text-center">Discard</h3>
-                <div 
-                  className="relative flex items-center justify-center w-full"
-                  onClick={
-                    drawnCard && isPlayerTurn
-                      ? handleDiscardDrawnCard
-                      : undefined
-                  }
-                >
-                  <DiscardPile
-                    topCard={topDiscardCard}
-                    count={gameState?.discardPile.length || 0}
-                    onDiscardClick={
-                      drawnCard && isPlayerTurn
-                        ? handleDiscardDrawnCard
-                        : undefined
-                    }
-                  />
-                </div>
-                <div className="text-center mt-1 text-xs text-on-surface w-full">
-                  {/* {drawnCard && isPlayerTurn ? (
-                    <span className="text-success-fg font-semibold">
-                      Click to discard
-                    </span>
-                  ) : null} */}
-                  {topDiscardCard ? (
-                    `Top: ${topDiscardCard.rank}${
-                      topDiscardCard.suit === "hearts"
-                        ? "♥"
-                        : topDiscardCard.suit === "diamonds"
-                        ? "♦"
-                        : topDiscardCard.suit === "clubs"
-                        ? "♣"
-                        : "♠"
-                    }`
-                  ) : (
-                    "Empty"
-                  )}
-                </div>
-              </div>
             </div>
-            )}
-
           </div>
-        </div>
+        ) : (
+          <div className="table-center">
+            <TablePiles
+              handW={oppCardW ?? ownCardW}
+              showCaptions={ladder.showDrawCaption || ladder.showDiscardLabel}
+            >
+              <Deck
+                cardsRemaining={deckSize}
+                onDeckClick={canDraw ? handleDrawCard : undefined}
+                canDraw={canDraw}
+                showCaption={ladder.showDrawCaption}
+                drawnCard={drawnCard}
+                onDrawnCardSwipe={isPlayerTurn && canDiscardDrawnCard ? handleDiscardDrawnCard : undefined}
+                canDiscardDrawnCard={canDiscardDrawnCard}
+                isPlayerTurn={isPlayerTurn}
+              />
+              <DiscardPile
+                topCard={topDiscardCard}
+                count={gameState?.discardPile.length || 0}
+                onDiscardClick={discardTarget}
+                showLabel={ladder.showDiscardLabel}
+              />
+            </TablePiles>
+          </div>
+        )}
 
-        {/* PLAYER ZONE (Bottom) */}
-        <div
-          className="transition-all duration-300 border-2 rounded-2xl p-2 md:p-3 overflow-hidden"
-          style={{
-            gridRow: 3,
-            gridColumn: leftOpponent ? 2 : 1,
-            ...zoneStyle(isPlayerTurn),
-          }}
-        >
-          <div className="max-w-4xl mx-auto h-full flex flex-col">
-            <div className="flex items-start gap-3 md:gap-4">
-              <div className="shrink-0 max-w-[6.5rem] md:max-w-[10rem]">
-                <PlayerInfo
-                  name={myPlayer?.name || initialPlayerName}
-                  isHost={isHost}
-                  isCurrentTurn={isPlayerTurn}
-                  isCurrentPlayer={true}
+        {/* STATUS: YOUR TURN / step hint, event chip, and the power-available panel */}
+        {!gameEnded && (
+          <div className="table-status" data-banner={ladder.banner}>
+            {ladder.banner !== "none" && (
+              <div className="table-status__line">
+                {hint ? <Chip {...hint} /> : <TurnBanner isMyTurn={isPlayerTurn} />}
+              </div>
+            )}
+            {ladder.showChip && (
+              <div className="table-status__chipline">{event && <Chip {...event} event />}</div>
+            )}
+            {powerAvailable && activePower && (
+              <div className="table-status__power">
+                <PowerPanel
+                  power={(powerKind === "plain" ? "seen" : powerKind) as PowerKind}
+                  rank={activePower}
+                  onUse={() => handleActivatePower(activePower)}
+                  onSkip={() => handleSkipPower(activePower)}
                 />
               </div>
-              <div className="flex-1 min-w-0">{renderMyHand()}</div>
-            </div>
-
-            {/* Special Power Instructions */}
-            {powerInstructions && (
-              <div className="mt-4 p-3 rounded-lg border border-primary" style={{ backgroundColor: "var(--page-background)" }}>
-                <h3 className="text-sm font-bold text-center mb-1 text-primary">
-                  Special Power Active
-                </h3>
-                <p className="text-center text-xs text-primary">{powerInstructions}</p>
-              </div>
             )}
-
           </div>
-        </div>
+        )}
+
+        {/* OWN ROW: YOU, hand, Declare */}
+        <OwnZone
+          isActive={!gameEnded && isPlayerTurn}
+          cardCount={activeCardCount}
+          youCompact={ladder.youCompact}
+          declareSize={ladder.declareSize}
+          showDeclare={!gameEnded}
+          canDeclare={canDeclare}
+          onDeclare={handleDeclare}
+          onFit={setOwnCardW}
+        >
+          {renderMyHand()}
+        </OwnZone>
       </div>
     </div>
   );

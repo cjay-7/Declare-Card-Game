@@ -123,6 +123,17 @@ describe("turn indicators", () => {
     expect(screen.queryByText(/is choosing/)).toBeNull();
   });
 
+  it("a failed elimination reads 'elimination failed'", () => {
+    setScenario({
+      players: 3,
+      isPlayerTurn: false,
+      lastAction: { type: "elimination", playerId: "op2", timestamp: 3, message: "Invalid elimination attempt" },
+    });
+    mount();
+    expect(screen.getByText("Opp2's elimination failed")).toBeInTheDocument();
+    expect(screen.queryByText(/missed/i)).toBeNull();
+  });
+
   it("my turn: my panel is active", () => {
     const { container } = mount();
     expect(container.querySelector("[data-own-panel]")).toHaveAttribute("data-active", "true");

@@ -194,7 +194,11 @@ function eventChip(
     }
     case "elimination":
       return lastAction.message?.startsWith("Invalid")
-        ? { text: `${who} missed an elimination`, power: "skip", icon: "warning" }
+        ? {
+            text: `${who === "You" ? "Your" : `${who}'s`} elimination failed`,
+            power: "skip",
+            icon: "warning",
+          }
         : { text: `${who} eliminated a card`, power: "plain", icon: "cross" };
     case "elimination-transfer":
       return lastAction.message

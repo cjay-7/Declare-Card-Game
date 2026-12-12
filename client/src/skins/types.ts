@@ -6,7 +6,7 @@ export type SkinId = "classic" | "declare";
 export interface CardFaceProps {
   suit: CardSuit;
   rank: CardRank;
-  /** Accessible name, e.g. "A of hearts". Skins whose face is an image use it as alt text. */
+  /** Accessible name, e.g. "Ace of hearts". Skins whose face is an image use it as alt text. */
   label: string;
 }
 

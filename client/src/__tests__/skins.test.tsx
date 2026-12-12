@@ -35,7 +35,7 @@ describe("Classic skin keeps the original deck", () => {
         <Card suit="hearts" rank="A" isRevealed={true} />
       </SkinProvider>
     );
-    expect(screen.getByRole("img", { name: "A of hearts" })).toHaveAttribute("src", "/cards/AH.svg");
+    expect(screen.getByRole("img", { name: "Ace of hearts" })).toHaveAttribute("src", "/cards/AH.svg");
     expect(screen.getByRole("button")).toHaveAttribute("data-skin", "classic");
   });
 
@@ -54,7 +54,7 @@ describe("Classic skin keeps the original deck", () => {
         <Card isRevealed={false} />
       </SkinProvider>
     );
-    expect(screen.getByRole("img", { name: "Face-down playing card" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: "Face-down card" })).toHaveAttribute(
       "src",
       "/cards/BLUE_BACK.svg"
     );
@@ -64,7 +64,7 @@ describe("Classic skin keeps the original deck", () => {
 describe("Declare skin", () => {
   it("is used with no provider and has its own back", () => {
     render(<Card isRevealed={false} />);
-    expect(screen.getByRole("img", { name: "Face-down playing card" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: "Face-down card" })).toHaveAttribute(
       "src",
       "/skins/declare/card-back.svg"
     );

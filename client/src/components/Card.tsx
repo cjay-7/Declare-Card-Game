@@ -1,6 +1,7 @@
 // client/src/components/Card.tsx - Updated with swipe gestures and enhanced design
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useId } from "react";
 import { useSkin } from "../skins/SkinContext";
+import "./card.css";
 
 /**
  * Represents the possible suits for a playing card
@@ -31,6 +32,43 @@ export type CardRank =
 export type CardAnimation = "draw" | "discard" | "swap" | "reveal" | "none";
 
 /**
+ * The power a card is the target of (its ring colour and label): matches the --power-* tokens.
+ */
+export type PowerTargetKind = "peek" | "spy" | "skip" | "blind" | "seen" | "zero";
+
+const POWER_TARGET_LABEL: Record<PowerTargetKind, string> = {
+  peek: "Peek",
+  spy: "Spy",
+  skip: "Skip",
+  blind: "Blind swap",
+  seen: "Seen swap",
+  zero: "Zero",
+};
+
+const RANK_WORD: Record<CardRank, string> = {
+  A: "Ace",
+  "2": "2",
+  "3": "3",
+  "4": "4",
+  "5": "5",
+  "6": "6",
+  "7": "7",
+  "8": "8",
+  "9": "9",
+  "10": "10",
+  J: "Jack",
+  Q: "Queen",
+  K: "King",
+};
+
+/** Spoken name of a card, e.g. "King of hearts", "10 of spades". */
+function cardName(rank: CardRank, suit: CardSuit): string {
+  return `${RANK_WORD[rank]} of ${suit}`;
+}
+
+const FACE_DOWN_NAME = "Face-down card";
+
+/**
  * Animation configuration constants
  */
 const ANIMATION_DURATION_MS = 500;
@@ -42,7 +80,9 @@ const ANIMATION_DURATION_MS = 500;
  * @property {CardSuit} [suit] - The suit of the card (hearts, diamonds, clubs, spades)
  * @property {CardRank} [rank] - The rank of the card (A, 2-10, J, Q, K)
  * @property {boolean} [isRevealed=false] - Whether the card is face-up and visible
- * @property {boolean} [isSelected=false] - Whether the card is currently selected
+ * @property {boolean} [isSelected=false] - Whether the card is currently selected (older name of `selected`)
+ * @property {boolean} [selected] - Whether the card is currently selected; wins over `isSelected` when set
+ * @property {PowerTargetKind} [powerTarget] - The power this card is a target of (Declare skin: ring + label)
  * @property {boolean|null} [isHighlighted=false] - Whether the card should be highlighted (for power usage)
  * @property {() => void} [onClick] - Callback function when the card is clicked
  * @property {CardAnimation} [animate="none"] - Animation type to apply to the card
@@ -54,7 +94,11 @@ interface CardProps {
   rank?: CardRank;
   isRevealed?: boolean;
   isSelected?: boolean;
+  /** Selected: 3px marigold ring, aria-pressed and data-selected. Falls back to `isSelected`. */
+  selected?: boolean;
   isHighlighted?: boolean | null;
+  /** Target of a power: data-power-target, and on the Declare skin a ring in that power's colour and a label. */
+  powerTarget?: PowerTargetKind;
   /** CSS colour for the highlight ring, e.g. "var(--power-spy)". Defaults to marigold. */
   highlightColor?: string;
   onClick?: () => void;
@@ -90,13 +134,17 @@ const Card: React.FC<CardProps> = ({
   rank,
   isRevealed = false,
   isSelected = false,
+  selected,
   isHighlighted = false,
+  powerTarget,
   highlightColor,
   onClick,
   animate = "none",
   onSwipeDown,
   swipeable = false,
 }) => {
+  const isCardSelected = selected ?? isSelected;
+  const targetLabelId = useId();
   const [animationClass, setAnimationClass] = useState("");
   const [swipeState, setSwipeState] = useState<{
     isSwiping: boolean;
@@ -144,7 +192,7 @@ const Card: React.FC<CardProps> = ({
     const backgroundStyles = isRevealed
       ? "bg-white"
       : "bg-transparent";
-    const selectionStyles = isSelected
+    const selectionStyles = isCardSelected
       ? "shadow-lg"
       : "";
     const highlightStyles = isHighlighted
@@ -171,7 +219,7 @@ const Card: React.FC<CardProps> = ({
     ]
       .filter(Boolean)
       .join(" ");
-  }, [isRevealed, isSelected, isHighlighted, animationClass]);
+  }, [isRevealed, isCardSelected, isHighlighted, animationClass]);
 
   // Use Tailwind responsive classes with explicit sizing - same for all cards
   // Note: uniform-card CSS class enforces the dimensions with !important
@@ -201,11 +249,14 @@ const Card: React.FC<CardProps> = ({
   const { skin } = useSkin();
   const swipeHintClass =
     skin.id === "classic" ? "text-red-600 bg-white/90" : "text-ink bg-cream";
+  // Power-target visuals are the Declare skin's; Classic renders as it always has.
+  const showPowerTarget = powerTarget !== undefined && skin.id !== "classic";
   const glowStyle = useMemo((): React.CSSProperties | undefined => {
-    if (isSelected) return skin.ring("var(--primary)");
+    if (isCardSelected) return skin.ring("var(--primary)");
+    if (showPowerTarget) return skin.ring(`var(--power-${powerTarget})`);
     if (isHighlighted) return skin.ring(highlightColor ?? "var(--primary)");
     return undefined;
-  }, [isSelected, isHighlighted, highlightColor, skin]);
+  }, [isCardSelected, showPowerTarget, powerTarget, isHighlighted, highlightColor, skin]);
 
   /**
    * Handles animation state changes
@@ -290,12 +341,12 @@ const Card: React.FC<CardProps> = ({
    */
   const getAccessibleLabel = (): string => {
     if (!isRevealed) {
-      return "Face-down playing card";
+      return FACE_DOWN_NAME;
     }
     if (!suit || !rank) {
       return "Empty card slot";
     }
-    return `${rank} of ${suit}`;
+    return cardName(rank, suit);
   };
 
   /**
@@ -319,11 +370,33 @@ const Card: React.FC<CardProps> = ({
     );
   }
 
+  const stateAttrs = {
+    "data-skin": skin.id,
+    "data-selected": isCardSelected ? "true" : undefined,
+    "data-power-target": powerTarget,
+    "data-reveal": isRevealed && animate === "reveal" ? "true" : undefined,
+    "aria-label": getAccessibleLabel(),
+    "aria-pressed": isCardSelected,
+    "aria-describedby": showPowerTarget ? targetLabelId : undefined,
+  };
+
+  const targetLabel = showPowerTarget && powerTarget ? (
+    <div className="card-target">
+      <span
+        id={targetLabelId}
+        className="card-target__label"
+        style={{ background: `var(--power-${powerTarget})` }}
+      >
+        {POWER_TARGET_LABEL[powerTarget]}
+      </span>
+    </div>
+  ) : null;
+
   // If card is not revealed, show back side
   if (!isRevealed) {
     return (
       <div
-        className={`${dimensionClasses} ${cardStyles} flex items-center justify-center relative`}
+        className={`card-root ${dimensionClasses} ${cardStyles} flex items-center justify-center relative`}
         onClick={onClick}
         onKeyDown={handleKeyDown}
         onTouchStart={handleTouchStart}
@@ -331,16 +404,15 @@ const Card: React.FC<CardProps> = ({
         onTouchEnd={handleTouchEnd}
         tabIndex={onClick ? 0 : -1}
         role="button"
-        data-skin={skin.id}
-        aria-label={getAccessibleLabel()}
-        aria-pressed={isSelected}
+        {...stateAttrs}
         style={{ ...swipeTransform, ...glowStyle }}
       >
         <img
           src={skin.backSrc}
-          alt="Face-down playing card"
+          alt={FACE_DOWN_NAME}
           className="card w-full h-full object-contain"
         />
+        {targetLabel}
         {swipeable && swipeState && swipeState.currentX - swipeState.startX > 20 && (
           <div className={`absolute bottom-2 left-0 right-0 text-center text-xs font-bold animate-soft-pulse rounded px-1 ${swipeHintClass}`}>
             → Swipe right to discard
@@ -353,7 +425,7 @@ const Card: React.FC<CardProps> = ({
   // Show revealed card with SVG image
   return (
     <div
-      className={`${dimensionClasses} ${cardStyles} relative`}
+      className={`card-root ${dimensionClasses} ${cardStyles} relative`}
       onClick={onClick}
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
@@ -361,9 +433,7 @@ const Card: React.FC<CardProps> = ({
       onTouchEnd={handleTouchEnd}
       tabIndex={onClick ? 0 : -1}
       role="button"
-      data-skin={skin.id}
-      aria-label={getAccessibleLabel()}
-      aria-pressed={isSelected}
+      {...stateAttrs}
       style={{ ...swipeTransform, ...glowStyle }}
     >
       <skin.Face
@@ -371,6 +441,7 @@ const Card: React.FC<CardProps> = ({
         rank={rank as CardRank}
         label={getAccessibleLabel()}
       />
+      {targetLabel}
       {swipeable && swipeState && swipeState.currentX - swipeState.startX > 20 && (
         <div className={`absolute bottom-2 left-0 right-0 text-center text-xs font-bold animate-soft-pulse rounded px-1 ${swipeHintClass}`}>
           → Swipe right to discard

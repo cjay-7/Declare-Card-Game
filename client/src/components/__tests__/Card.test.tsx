@@ -3,6 +3,9 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { describe, it, expect, vi } from "vitest";
+import { join } from "node:path";
+import { SRC_DIR, readText } from "../../__tests__/design/scan";
+import { SkinProvider } from "../../skins/SkinContext";
 import Card, {
   type CardSuit,
   type CardRank,
@@ -29,7 +32,7 @@ describe("Card Component", () => {
         />
       );
 
-      const card = screen.getByRole("button", { name: "A of hearts" });
+      const card = screen.getByRole("button", { name: "Ace of hearts" });
       expect(card).toHaveTextContent("A");
       expect(card).toHaveTextContent("1 PTS");
       expect(card.querySelector("[data-power]")).toHaveAttribute("data-power", "plain");
@@ -49,7 +52,7 @@ describe("Card Component", () => {
         );
 
         expect(
-          screen.getByRole("button", { name: `A of ${suit}` })
+          screen.getByRole("button", { name: `Ace of ${suit}` })
         ).toHaveTextContent(expectedGlyphs[index]);
         unmount();
       });
@@ -81,8 +84,9 @@ describe("Card Component", () => {
           />
         );
 
+        const word: Partial<Record<CardRank, string>> = { A: "Ace", J: "Jack", Q: "Queen", K: "King" };
         expect(
-          screen.getByRole("button", { name: `${rank} of hearts` })
+          screen.getByRole("button", { name: `${word[rank] ?? rank} of hearts` })
         ).toHaveTextContent(rank);
         unmount();
       });
@@ -122,10 +126,10 @@ describe("Card Component", () => {
       render(<Card isRevealed={false} />);
 
       expect(
-        screen.getByLabelText("Face-down playing card")
+        screen.getByLabelText("Face-down card")
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("img", { name: "Face-down playing card" })
+        screen.getByRole("img", { name: "Face-down card" })
       ).toHaveAttribute("src", "/skins/declare/card-back.svg");
       expect(screen.getByRole("button")).toHaveClass("uniform-card");
     });
@@ -302,14 +306,14 @@ describe("Card Component", () => {
         />
       );
 
-      expect(screen.getByLabelText("A of hearts")).toBeInTheDocument();
+      expect(screen.getByLabelText("Ace of hearts")).toBeInTheDocument();
     });
 
     it("should have proper ARIA labels for face-down cards", () => {
       render(<Card isRevealed={false} />);
 
       expect(
-        screen.getByLabelText("Face-down playing card")
+        screen.getByLabelText("Face-down card")
       ).toBeInTheDocument();
     });
 
@@ -388,7 +392,7 @@ describe("Card Component", () => {
       render(<Card />);
 
       expect(
-        screen.getByLabelText("Face-down playing card")
+        screen.getByLabelText("Face-down card")
       ).toBeInTheDocument();
     });
 
@@ -419,5 +423,66 @@ describe("Card Component", () => {
       expect(screen.queryAllByRole("img")).toHaveLength(0);
       expect(screen.getAllByLabelText("7 of hearts")).toHaveLength(1);
     });
+  });
+});
+
+/** Card states layered on the skin: selected, power target, compact label, reduced-motion reveal. */
+describe("Card states", () => {
+  const cardCss = readText(join(SRC_DIR, "components", "card.css"));
+
+  it("selected draws the 3px marigold ring", () => {
+    render(<Card suit="hearts" rank="7" isRevealed selected />);
+    expect(screen.getByRole("button").getAttribute("style")).toContain("0 0 0 3px var(--primary)");
+  });
+
+  it("the older isSelected prop still selects", () => {
+    render(<Card suit="hearts" rank="7" isRevealed isSelected />);
+    const card = screen.getByRole("button");
+    expect(card).toHaveAttribute("data-selected", "true");
+    expect(card).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("power target draws a 3px ring in that power's colour and describes the card with the label", () => {
+    render(<Card suit="hearts" rank="7" isRevealed powerTarget="spy" />);
+    const card = screen.getByRole("button");
+    expect(card.getAttribute("style")).toContain("0 0 0 3px var(--power-spy)");
+    expect(card).toHaveAccessibleName("7 of hearts");
+    expect(card).toHaveAccessibleDescription("Spy");
+  });
+
+  it("power target works on a face-down card", () => {
+    render(<Card powerTarget="blind" />);
+    const card = screen.getByRole("button", { name: "Face-down card" });
+    expect(card).toHaveAttribute("data-power-target", "blind");
+    expect(card.getAttribute("style")).toContain("var(--power-blind)");
+  });
+
+  it("Classic skin keeps its own ring and draws no power-target ring", () => {
+    render(
+      <SkinProvider initialSkin="classic">
+        <Card suit="hearts" rank="7" isRevealed powerTarget="peek" />
+      </SkinProvider>
+    );
+    const card = screen.getByRole("button");
+    expect(card.getAttribute("style") ?? "").not.toContain("--power-peek");
+    expect(card).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("compact cards (under 120px) visually hide the label but keep it in the accessibility tree", () => {
+    const m = /@container\s*\(\s*max-width:\s*7\.5rem\s*\)\s*\{([\s\S]*?)\n\}/.exec(cardCss);
+    expect(m).not.toBeNull();
+    const block = m![1];
+    expect(block).toMatch(/\.card-target__label\s*\{/);
+    expect(block).toMatch(/clip-path\s*:\s*inset\(50%\)/);
+    expect(block).not.toMatch(/display\s*:\s*none/);
+    expect(block).not.toMatch(/visibility\s*:\s*hidden/);
+  });
+
+  it("marks a card being revealed so reduced motion can show a static cue", () => {
+    const { unmount } = render(<Card suit="hearts" rank="7" isRevealed animate="reveal" />);
+    expect(screen.getByRole("button")).toHaveAttribute("data-reveal", "true");
+    unmount();
+    render(<Card suit="hearts" rank="7" isRevealed />);
+    expect(screen.getByRole("button")).not.toHaveAttribute("data-reveal");
   });
 });

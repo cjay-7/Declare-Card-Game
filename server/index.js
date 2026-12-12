@@ -28,6 +28,8 @@ const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 // Middleware
 // Behind a reverse proxy (Render) req.ip is the proxy unless we trust its forwarded header
 app.set("trust proxy", 1);
+// Don't advertise the framework (Nginx also strips it; this covers direct hits on the port)
+app.disable("x-powered-by");
 app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
 app.use(express.json());
 

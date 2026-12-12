@@ -1,5 +1,7 @@
 import React from "react";
 import { Icon, type IconName } from "./Icon";
+import TurnTimer from "./TurnTimer";
+import type { TurnTimerInfo } from "../models/Game";
 import "./actions.css";
 
 export type PowerKind = "peek" | "spy" | "skip" | "blind" | "seen" | "zero";
@@ -18,9 +20,11 @@ export interface PowerPanelProps {
   rank: string;
   onUse: () => void;
   onSkip: () => void;
+  /** The power phase clock; the panel covers my label, so the clock moves in here. */
+  timer?: TurnTimerInfo | null;
 }
 
-export const PowerPanel: React.FC<PowerPanelProps> = ({ power, rank, onUse, onSkip }) => {
+export const PowerPanel: React.FC<PowerPanelProps> = ({ power, rank, onUse, onSkip, timer }) => {
   const { label, icon } = META[power];
   return (
     <div
@@ -32,6 +36,7 @@ export const PowerPanel: React.FC<PowerPanelProps> = ({ power, rank, onUse, onSk
         <Icon name={icon} size={18} />
         <span className="power-panel__label">{label}</span>
         <span className="power-panel__rank">{rank}</span>
+        {timer && timer.phase === "power" && <TurnTimer timer={timer} mine variant="plate" />}
       </div>
       <div className="power-panel__actions">
         <button type="button" className="power-panel__btn power-panel__btn--use" onClick={onUse}>

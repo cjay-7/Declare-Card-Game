@@ -80,8 +80,25 @@ const eliminationLocks = {};
 const pendingEliminations = {};
 // Card pair a King holder was shown: player object -> { id1, id2 } (also kept out of broadcasts)
 const kingPreviews = new WeakMap();
-// Fix #2: Track power card timeouts to prevent stuck turns
-const powerCardTimeouts = {}; // roomId -> { playerId -> timeoutId }
+// Per-phase turn timers (server-authoritative; the client only displays them).
+// draw: no card drawn yet -> auto-draw. keep: holding the drawn card -> auto-discard.
+// power: a power waits to be used -> auto-skip, turn passes. Env overrides are for tests.
+const phaseMs = (name, fallback) => {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+const TURN_PHASE_MS = Object.freeze({
+  draw: phaseMs("TURN_DRAW_MS", 30000),
+  keep: phaseMs("TURN_KEEP_MS", 20000),
+  power: phaseMs("TURN_POWER_MS", 30000),
+});
+// roomId -> { key, phase, durationMs, endsAt, handle }. Kept out of `rooms` so timer
+// handles are never serialised into game-state broadcasts.
+const turnTimers = {};
+// room -> roomId (rooms do not carry their own id)
+const roomIds = new WeakMap();
+// room -> number of turn changes, so a new turn always gets a fresh timer
+const turnCounts = new WeakMap();
 
 // Grace periods so a reload / brief network drop doesn't cost a player their seat
 const WAITING_GRACE_MS = 60 * 1000; // lobby: keep seat this long after disconnect
@@ -114,6 +131,190 @@ const rebindPlayerId = (room, player, newId) => {
   if (room.declarer === oldId) room.declarer = newId;
   if (room.lastAction?.playerId === oldId) room.lastAction.playerId = newId;
   if (room.lastAction?.targetPlayerId === oldId) room.lastAction.targetPlayerId = newId;
+};
+
+const clearTurnTimer = (roomId) => {
+  clearTimeout(turnTimers[roomId]?.handle);
+  delete turnTimers[roomId];
+};
+
+// Which timed phase the current player is in, or null when no timer should run.
+const turnPhase = (room) => {
+  if (!room || room.gameStatus !== "playing") return null;
+  const cur = getCurrentPlayer(room);
+  if (!cur) return null;
+  if (cur.activePower) return "power";
+  if (room.drawnCard && room.drawnCardPlayer === cur.id) return "keep";
+  return "draw";
+};
+
+// Identifies one phase of one turn. Uses the seat's stable key (not the socket id) so a
+// reconnect does not restart the clock; usingPower and King previews are not part of it,
+// so choosing "Use power" or previewing a King swap does not restart it either.
+const turnPhaseKey = (room, phase) => {
+  const cur = getCurrentPlayer(room);
+  return [
+    turnCounts.get(room) || 0,
+    room.currentPlayerIndex,
+    playerKey(cur),
+    phase,
+    room.drawnCard?.id ?? "",
+    cur.activePower ?? "",
+  ].join("|");
+};
+
+// Idempotent: (re)schedules only when the phase key changes; called on every broadcast.
+const syncTurnTimer = (roomId) => {
+  const room = rooms[roomId];
+  const phase = turnPhase(room);
+  if (!phase) {
+    clearTurnTimer(roomId);
+    return;
+  }
+  const key = turnPhaseKey(room, phase);
+  if (turnTimers[roomId]?.key === key) return;
+  clearTurnTimer(roomId);
+  const durationMs = TURN_PHASE_MS[phase];
+  turnTimers[roomId] = {
+    key,
+    phase,
+    durationMs,
+    endsAt: Date.now() + durationMs,
+    handle: setTimeout(() => onTurnTimerExpired(roomId, key), durationMs),
+  };
+};
+
+const onTurnTimerExpired = (roomId, key) => {
+  if (turnTimers[roomId]?.key !== key) return;
+  delete turnTimers[roomId];
+  const room = rooms[roomId];
+  const phase = turnPhase(room);
+  // Defensive: the state moved on without a broadcast; just resync
+  if (!phase || turnPhaseKey(room, phase) !== key) {
+    if (room) syncTurnTimer(roomId);
+    return;
+  }
+  const player = getCurrentPlayer(room);
+  console.log(`⏰ ${phase} timer expired for ${player.name} in room ${roomId}`);
+  if (phase === "draw") {
+    if (!drawCardFor(room, player, { auto: true })) {
+      // Nothing left to draw anywhere: pass the turn rather than stall
+      room.lastAction = { type: "turn-passed", playerId: player.id, auto: true, timestamp: Date.now() };
+      moveToNextPlayer(room);
+    }
+  } else if (phase === "keep") {
+    discardDrawnCardFor(roomId, room, player, { auto: true });
+  } else {
+    expirePowerFor(room, player);
+  }
+  io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+};
+
+// Draw for `player` (deck reshuffle included). Sends the card to that player's socket only.
+// Returns false when there is nothing to draw. Shared by draw-card and the draw timer.
+const drawCardFor = (room, player, { auto = false } = {}) => {
+  if (room.deck.length === 0) {
+    // If deck is empty, shuffle discard pile except the top card
+    if (room.discardPile.length > 1) {
+      const topCard = room.discardPile.pop();
+      room.deck = shuffleDeck(room.discardPile);
+      room.discardPile = [topCard];
+    } else {
+      return false;
+    }
+  }
+
+  const drawnCard = room.deck.pop();
+
+  // Store the drawn card in the room (for potential discard)
+  room.drawnCard = drawnCard;
+  room.drawnCardPlayer = player.id;
+
+  // Note: Do NOT reset eliminationUsedThisRound on draw.
+  // It should only reset when a NEW card is actively discarded (replace-with-drawn, discard-drawn-card, etc.)
+  // Resetting on draw would allow multiple successful eliminations for the same discard card rank,
+  // since the eliminated card gets pushed onto the discard pile with the same rank.
+
+  // Mark that first card has been drawn (affects card visibility for all players)
+  if (!room.firstCardDrawn) {
+    room.firstCardDrawn = true;
+    console.log(`🎯 First card drawn - all initial cards will now be hidden`);
+  }
+
+  console.log(`✅ Stored drawn card for potential discard: ${drawnCard.rank}${drawnCard.suit} (ID: ${drawnCard.id}) for player ${player.id}${auto ? " (auto)" : ""}`);
+
+  // Send the drawn card to the player only (a seat's id is its socket id)
+  io.to(player.id).emit("card-drawn", drawnCard);
+
+  room.lastAction = {
+    type: "draw",
+    playerId: player.id,
+    timestamp: Date.now(),
+    ...(auto ? { auto: true } : {}),
+  };
+  return true;
+};
+
+// Discard `player`'s drawn card (already validated). Power cards start the power phase,
+// a Jack skips the next player, anything else passes the turn. Shared by
+// discard-drawn-card and the keep timer.
+const discardDrawnCardFor = (roomId, room, player, { auto = false } = {}) => {
+  const discardedCard = room.drawnCard;
+  console.log(`✅ Discarding drawn card: ${discardedCard.rank}${discardedCard.suit} (ID: ${discardedCard.id})${auto ? " (auto)" : ""}`);
+
+  // Clear the drawn card state
+  room.drawnCard = null;
+  room.drawnCardPlayer = null;
+
+  // Add card to discard pile
+  room.discardPile.push(discardedCard);
+
+  // Record this action
+  room.lastAction = {
+    type: "discard-drawn",
+    playerId: player.id,
+    cardId: discardedCard.id,
+    timestamp: Date.now(),
+    ...(auto ? { auto: true } : {}),
+  };
+
+  // Reset elimination tracking and lock for new round
+  room.players.forEach((p) => {
+    p.hasEliminatedThisRound = false;
+  });
+  room.eliminationUsedThisRound = false; // Reset room-level elimination flag
+  eliminationLocks[roomId] = false;
+  console.log(`🔓 Elimination lock reset for room ${roomId} - new eliminations allowed`);
+
+  // Apply special card powers if needed
+  if (discardedCard.rank === "J") {
+    // Jack: Skip the next player's turn
+    const nextPlayerIndex = (room.currentPlayerIndex + 1) % room.players.length;
+    room.players[nextPlayerIndex].skippedTurn = true;
+
+    // Move to next player (Jack doesn't require player choice)
+    moveToNextPlayer(room);
+  } else if (["7", "8", "9", "10", "Q", "K"].includes(discardedCard.rank)) {
+    // Power cards: make the power available for choice. The turn waits; the power
+    // phase timer (TURN_PHASE_MS.power) passes it on if the player never answers.
+    player.activePower = discardedCard.rank;
+    kingPreviews.delete(player);
+    player.usingPower = false; // Player needs to choose to use or skip
+    console.log(`⚡ ${discardedCard.rank} power available for ${player.name} - awaiting choice`);
+  } else {
+    // Regular card (A-6): Move to next player normally
+    moveToNextPlayer(room);
+  }
+};
+
+// Power phase ran out: clear the power (and any King preview) and pass the turn.
+const expirePowerFor = (room, player) => {
+  console.warn(`⏰ Power ${player.activePower} timed out for ${player.name} - auto-skipping`);
+  kingPreviews.delete(player);
+  player.activePower = null;
+  player.usingPower = false;
+  room.lastAction = { type: "skip-power", playerId: player.id, auto: true, timestamp: Date.now() };
+  moveToNextPlayer(room);
 };
 
 const broadcastRoom = (roomId) => {
@@ -152,6 +353,7 @@ const clearTransientGameState = (room) => {
       clearTimeout(pendingEliminations[rid]?.timer);
       delete pendingEliminations[rid];
       eliminationLocks[rid] = false;
+      clearTurnTimer(rid);
     }
   }
   room.players.forEach((pl) => kingPreviews.delete(pl));
@@ -200,6 +402,7 @@ const handlePlayerDisconnected = (roomId, player) => {
       r.players.splice(idx, 1);
       delete departureTimers[`${roomId}:${key}`];
       if (r.players.length === 0) {
+        clearTurnTimer(roomId);
         delete rooms[roomId];
         console.log(`Room ${roomId} deleted - no players left`);
         return;
@@ -209,11 +412,20 @@ const handlePlayerDisconnected = (roomId, player) => {
     });
   } else if (room.gameStatus === "playing") {
     if (getCurrentPlayer(room) === player) {
+      const turnAtDisconnect = turnCounts.get(room) || 0;
       setDepartureTimer(roomId, key, "turn", TURN_GRACE_MS, () => {
         const r = rooms[roomId];
         if (!r || r.gameStatus !== "playing") return;
         const cur = getCurrentPlayer(r);
-        if (cur && playerKey(cur) === key && !cur.connected) {
+        // Only the turn they left in, and never while they hold a drawn card: the keep
+        // timer discards it properly (skipping here would drop the card from the game).
+        if (
+          cur &&
+          playerKey(cur) === key &&
+          !cur.connected &&
+          (turnCounts.get(r) || 0) === turnAtDisconnect &&
+          turnPhase(r) !== "keep"
+        ) {
           moveToNextPlayer(r);
           broadcastRoom(roomId);
         }
@@ -247,6 +459,20 @@ const prepareGameStateForEmit = (room) => {
     ...room,
     eliminationUsedThisRound: eliminationUsed, // ALWAYS include as boolean, never undefined
   };
+
+  // Every broadcast passes through here, so this is where the turn timer follows the state.
+  // remainingMs (not an end time) so the client's clock skew does not matter.
+  const roomId = roomIds.get(room);
+  if (roomId !== undefined && rooms[roomId] === room) syncTurnTimer(roomId);
+  const t = roomId !== undefined ? turnTimers[roomId] : undefined;
+  state.turnTimer = t
+    ? {
+        phase: t.phase,
+        playerId: getCurrentPlayer(room)?.id ?? null,
+        durationMs: t.durationMs,
+        remainingMs: Math.max(0, t.endsAt - Date.now()),
+      }
+    : null;
   
   // Double-check: ensure the field is actually in the object
   if (!('eliminationUsedThisRound' in state)) {
@@ -290,17 +516,7 @@ const moveToNextPlayer = (room) => {
     const powerRank = currentPlayer.activePower;
     currentPlayer.activePower = null;
     currentPlayer.usingPower = false;
-    
-    // Fix #2: Also clear any timeout for this player (search all rooms)
-    // Note: Timeout will also check if power is still active, so this is a safety measure
-    for (const [roomId, roomData] of Object.entries(rooms)) {
-      if (roomData === room && powerCardTimeouts[roomId] && powerCardTimeouts[roomId][currentPlayer.id]) {
-        clearTimeout(powerCardTimeouts[roomId][currentPlayer.id]);
-        delete powerCardTimeouts[roomId][currentPlayer.id];
-        console.log(`🧹 Cleared power timeout for ${currentPlayer.name} (power: ${powerRank})`);
-        break;
-      }
-    }
+    console.log(`🧹 Cleared ${powerRank} power for ${currentPlayer.name}`);
   }
 
   // Simple rotation: move to next player
@@ -325,6 +541,7 @@ const moveToNextPlayer = (room) => {
   }
   
   room.currentPlayerIndex = nextPlayerIndex;
+  turnCounts.set(room, (turnCounts.get(room) || 0) + 1);
   const newPlayer = room.players[nextPlayerIndex]?.name || "Unknown";
   
   // Fix #4: Debug logging - log turn change
@@ -424,6 +641,7 @@ io.on("connection", (socket) => {
         firstCardDrawn: false, // Track if ANY player has drawn their first card
         eliminationUsedThisRound: false, // Track if ANY player has eliminated this round
       };
+      roomIds.set(rooms[roomId], roomId);
       eliminationLocks[roomId] = false; // Initialize elimination lock
       console.log(`🆕 Created new room: ${roomId}`);
     }
@@ -439,6 +657,11 @@ io.on("connection", (socket) => {
       existing.connected = true;
       existing.name = playerName; // Update name in case it changed
       clearDepartureTimers(roomId, playerKey(existing));
+      // A reload loses the client's copy of a card drawn before (or by the timer during)
+      // the drop: send it again so the player can keep or discard it.
+      if (room.gameStatus === "playing" && room.drawnCard && room.drawnCardPlayer === socket.id) {
+        socket.emit("card-drawn", room.drawnCard);
+      }
     } else if (room.gameStatus !== "waiting") {
       // Game already running and this isn't a known player
       socket.emit("error", { message: "Game already in progress" });
@@ -601,49 +824,10 @@ io.on("connection", (socket) => {
     }
 
     // Eliminations do NOT prevent drawing - they are independent of turns
-
-    // Check if there are cards left in the deck
-    if (room.deck.length === 0) {
-      // If deck is empty, shuffle discard pile except the top card
-      if (room.discardPile.length > 1) {
-        const topCard = room.discardPile.pop();
-        room.deck = shuffleDeck(room.discardPile);
-        room.discardPile = [topCard];
-      } else {
-        socket.emit("error", { message: "No cards left to draw" });
-        return;
-      }
+    if (!drawCardFor(room, currentPlayer)) {
+      socket.emit("error", { message: "No cards left to draw" });
+      return;
     }
-
-    // Draw a card from the deck
-    const drawnCard = room.deck.pop();
-
-    // Store the drawn card in the room (for potential discard)
-    room.drawnCard = drawnCard;
-    room.drawnCardPlayer = playerId;
-
-    // Note: Do NOT reset eliminationUsedThisRound on draw.
-    // It should only reset when a NEW card is actively discarded (replace-with-drawn, discard-drawn-card, etc.)
-    // Resetting on draw would allow multiple successful eliminations for the same discard card rank,
-    // since the eliminated card gets pushed onto the discard pile with the same rank.
-
-    // Mark that first card has been drawn (affects card visibility for all players)
-    if (!room.firstCardDrawn) {
-      room.firstCardDrawn = true;
-      console.log(`🎯 First card drawn in room ${roomId} - all initial cards will now be hidden`);
-    }
-
-    console.log(`✅ Stored drawn card for potential discard: ${drawnCard.rank}${drawnCard.suit} (ID: ${drawnCard.id}) for player ${playerId}`);
-
-    // Send the drawn card to the player
-    socket.emit("card-drawn", drawnCard);
-
-    // Record this action
-    room.lastAction = {
-      type: "draw",
-      playerId: playerId,
-      timestamp: Date.now(),
-    };
 
     // Update game state for all players
     io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
@@ -814,88 +998,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    // Get the drawn card
-    const discardedCard = room.drawnCard;
-    console.log(`✅ Discarding drawn card: ${discardedCard.rank}${discardedCard.suit} (ID: ${discardedCard.id})`);
-
-    // Clear the drawn card state
-    room.drawnCard = null;
-    room.drawnCardPlayer = null;
-
-    // Add card to discard pile
-    room.discardPile.push(discardedCard);
-
-    // Record this action
-    room.lastAction = {
-      type: "discard-drawn",
-      playerId: playerId,
-      cardId: cardId,
-      timestamp: Date.now(),
-    };
-
-    // Reset elimination tracking and lock for new round
-    room.players.forEach((player) => {
-      player.hasEliminatedThisRound = false;
-    });
-    room.eliminationUsedThisRound = false; // Reset room-level elimination flag
-    eliminationLocks[roomId] = false;
-    console.log(
-      `🔓 Elimination lock reset for room ${roomId} - new eliminations allowed`
-    );
-
-    // Apply special card powers if needed
-    if (discardedCard.rank === "J") {
-      // Jack: Skip the next player's turn
-      const nextPlayerIndex =
-        (room.currentPlayerIndex + 1) % room.players.length;
-      room.players[nextPlayerIndex].skippedTurn = true;
-      
-      // Move to next player (Jack doesn't require player choice)
-      moveToNextPlayer(room);
-    } else if (["7", "8", "9", "10", "Q", "K"].includes(discardedCard.rank)) {
-      // Power cards (7, 8, 9, 10, Q, K): Make power available for choice
-      const playerIndex = room.players.findIndex((p) => p.id === playerId);
-      if (playerIndex !== -1) {
-        room.players[playerIndex].activePower = discardedCard.rank;
-        kingPreviews.delete(room.players[playerIndex]);
-        room.players[playerIndex].usingPower = false; // Player needs to choose to use or skip
-        console.log(
-          `⚡ ${discardedCard.rank} power available for ${room.players[playerIndex].name} - awaiting choice`
-        );
-        
-        // Fix #2: Add timeout to prevent stuck turns (30 seconds)
-        if (!powerCardTimeouts[roomId]) {
-          powerCardTimeouts[roomId] = {};
-        }
-        // Clear any existing timeout for this player
-        if (powerCardTimeouts[roomId][playerId]) {
-          clearTimeout(powerCardTimeouts[roomId][playerId]);
-        }
-        // Set new timeout
-        powerCardTimeouts[roomId][playerId] = setTimeout(() => {
-          const currentRoom = rooms[roomId];
-          if (!currentRoom) return;
-          const currentPlayer = currentRoom.players.find((p) => p.id === playerId);
-          if (currentPlayer && currentPlayer.activePower === discardedCard.rank) {
-            console.warn(`⏰ Power ${discardedCard.rank} timeout for ${currentPlayer.name} - auto-skipping`);
-            currentPlayer.activePower = null;
-            currentPlayer.usingPower = false;
-            delete powerCardTimeouts[roomId][playerId];
-            moveToNextPlayer(currentRoom);
-            io.to(roomId).emit("game-state-update", prepareGameStateForEmit(currentRoom));
-          }
-        }, 30000); // 30 second timeout
-        
-        // DON'T move to next player yet - wait for power choice
-        // Update game state for all players
-        io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
-        console.log(`📤 Emitted game-state-update to room ${roomId}`);
-        return; // Exit early - don't move turn yet
-      }
-    } else {
-      // Regular card (A-6): Move to next player normally
-      moveToNextPlayer(room);
-    }
+    discardDrawnCardFor(roomId, room, currentPlayer);
 
     console.log(`✅ Discard complete. Discard pile now has ${room.discardPile.length} cards. Top card: ${room.discardPile[room.discardPile.length - 1]?.rank}${room.discardPile[room.discardPile.length - 1]?.suit}`);
 
@@ -1152,12 +1255,6 @@ io.on("connection", (socket) => {
     player.activePower = null;
     player.usingPower = false;
 
-    // Fix #2: Clear timeout when power is used
-    if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][playerId]) {
-      clearTimeout(powerCardTimeouts[roomId][playerId]);
-      delete powerCardTimeouts[roomId][playerId];
-    }
-
     // Send power peek result for own card (temporary reveal - client will hide after 5 seconds)
     socket.emit("power-peek-result", {
       card: { ...card, isRevealed: false }, // Send card info but mark as not permanently revealed
@@ -1231,12 +1328,6 @@ io.on("connection", (socket) => {
     player.activePower = null;
     player.usingPower = false;
 
-    // Fix #2: Clear timeout when power is skipped
-    if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][playerId]) {
-      clearTimeout(powerCardTimeouts[roomId][playerId]);
-      delete powerCardTimeouts[roomId][playerId];
-    }
-
     // Move to next player since power was skipped
     moveToNextPlayer(room);
 
@@ -1288,12 +1379,6 @@ io.on("connection", (socket) => {
       // Clear the active power
       player.activePower = null;
       player.usingPower = false;
-
-      // Fix #2: Clear timeout when power is used
-      if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][playerId]) {
-        clearTimeout(powerCardTimeouts[roomId][playerId]);
-        delete powerCardTimeouts[roomId][playerId];
-      }
 
       // Send card reveal to the player who used the power
       socket.emit("power-peek-result", {
@@ -1428,12 +1513,6 @@ io.on("connection", (socket) => {
         player.activePower = null;
         player.usingPower = false;
 
-        // Fix #2: Clear timeout when power is used
-        if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][playerId]) {
-          clearTimeout(powerCardTimeouts[roomId][playerId]);
-          delete powerCardTimeouts[roomId][playerId];
-        }
-
         // Move to next player
         moveToNextPlayer(room);
 
@@ -1538,12 +1617,6 @@ io.on("connection", (socket) => {
       player.activePower = null;
       player.usingPower = false;
 
-      // Fix #2: Clear timeout when power is used
-      if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][playerId]) {
-        clearTimeout(powerCardTimeouts[roomId][playerId]);
-        delete powerCardTimeouts[roomId][playerId];
-      }
-
       // Move to next player
       moveToNextPlayer(room);
 
@@ -1591,12 +1664,6 @@ io.on("connection", (socket) => {
     player.activePower = null;
     player.usingPower = false;
 
-    // Fix #2: Clear timeout when power is cancelled
-    if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][playerId]) {
-      clearTimeout(powerCardTimeouts[roomId][playerId]);
-      delete powerCardTimeouts[roomId][playerId];
-    }
-
     // Move to next player (power cancelled, turn ends)
     console.log(`🔄 Moving to next player after King power cancellation`);
     moveToNextPlayer(room);
@@ -1628,6 +1695,7 @@ io.on("connection", (socket) => {
 
         // If no players left, delete the room
         if (rooms[roomId].players.length === 0) {
+          clearTurnTimer(roomId);
           delete rooms[roomId];
           console.log(`Room ${roomId} deleted - no players left`);
           return;
@@ -1821,12 +1889,6 @@ io.on("connection", (socket) => {
           );
           eliminatingPlayer.activePower = null;
           eliminatingPlayer.usingPower = false;
-          
-          // Clear timeout if exists
-          if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][playerId]) {
-            clearTimeout(powerCardTimeouts[roomId][playerId]);
-            delete powerCardTimeouts[roomId][playerId];
-          }
         }
 
         // Eliminations are independent of turns - they do NOT affect turn progression
@@ -1970,12 +2032,6 @@ io.on("connection", (socket) => {
             // Clear the power normally
             player.activePower = null;
             player.usingPower = false;
-            
-            // Clear timeout if exists
-            if (powerCardTimeouts[roomId] && powerCardTimeouts[roomId][player.id]) {
-              clearTimeout(powerCardTimeouts[roomId][player.id]);
-              delete powerCardTimeouts[roomId][player.id];
-            }
           }
         }
       });

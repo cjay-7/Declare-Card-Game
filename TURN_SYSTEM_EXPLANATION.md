@@ -177,6 +177,8 @@ const getCurrentPlayer = (room) => {
 ```
 
 ### Fix #2: Add Power Card Timeout
+
+> Superseded (2026-12-12): the per-socket 30s power timeout was replaced by the server's per-phase turn timers (`TURN_PHASE_MS` in `server/index.js`: draw 30s, keep-or-discard 20s, power 30s). The power phase timer clears the power and passes the turn exactly once, and survives reconnects.
 ```javascript
 // When power card is set, start a timeout
 if (player.activePower) {

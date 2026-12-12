@@ -28,6 +28,14 @@ describe("GameInstructionsModal", () => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
   });
 
+  it("states the three turn time limits", () => {
+    render(<GameInstructionsModal isOpen onClose={() => {}} />);
+    const items = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
+    expect(items).toContain("30 seconds to draw or declare. Then a card is drawn for you.");
+    expect(items).toContain("20 seconds to keep or discard the drawn card. Then it is discarded.");
+    expect(items).toContain("30 seconds to use a power. Then the power is skipped and the next player goes.");
+  });
+
   it("states the real player cap and nothing about 8 players", () => {
     const { baseElement } = render(<GameInstructionsModal isOpen onClose={() => {}} />);
     const text = baseElement.textContent ?? "";

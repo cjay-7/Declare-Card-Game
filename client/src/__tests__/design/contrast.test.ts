@@ -39,6 +39,8 @@ describe("palette contrast (WCAG AA 4.5:1)", () => {
     ["cream", "ink"],
     ["on-surface", "surface"],
     ["on-surface-variant", "surface-container"],
+    // TurnTimer: the urgent number is --error on an ink pill / the ink table
+    ["error", "ink"],
     // Borderline: --suit-red on --cream is 4.55:1, only 0.05 above the AA
     // threshold. Any tweak to either colour must be re-checked.
     ["suit-red", "cream"],

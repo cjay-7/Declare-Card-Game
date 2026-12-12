@@ -1,4 +1,6 @@
 import React from "react";
+import TurnTimer from "./TurnTimer";
+import type { TurnTimerInfo } from "../models/Game";
 import "./actions.css";
 
 // Plain, peek, spy, skip, blind, seen, zero
@@ -21,9 +23,11 @@ export interface NamePlateProps {
   isActive: boolean;
   /** Round over: the revealed hand's total, shown as 'Name · 23'. */
   handTotal?: number;
+  /** The server's turn clock; shown on the plate when it belongs to this player. */
+  timer?: TurnTimerInfo | null;
 }
 
-export const NamePlate: React.FC<NamePlateProps> = ({ name, playerId, isActive, handTotal }) => {
+export const NamePlate: React.FC<NamePlateProps> = ({ name, playerId, isActive, handTotal, timer }) => {
   const accent = accentIndex(playerId);
   return (
     <div className="name-plate" aria-current={isActive ? "true" : undefined}>
@@ -42,6 +46,7 @@ export const NamePlate: React.FC<NamePlateProps> = ({ name, playerId, isActive, 
           {handTotal}
         </span>
       )}
+      {timer && timer.playerId === playerId && <TurnTimer timer={timer} mine={false} variant="plate" />}
     </div>
   );
 };

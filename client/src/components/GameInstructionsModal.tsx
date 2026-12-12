@@ -115,6 +115,16 @@ const GameInstructionsModal: React.FC<GameInstructionsModalProps> = ({ isOpen, o
           </section>
 
           <section>
+            <h3 className="rules-dialog__section-title">Time limits</h3>
+            <p>Each step of a turn has a clock. When it runs out, the game moves on for you:</p>
+            <ul>
+              <li><strong>30 seconds</strong> to draw or declare. Then a card is drawn for you.</li>
+              <li><strong>20 seconds</strong> to keep or discard the drawn card. Then it is discarded.</li>
+              <li><strong>30 seconds</strong> to use a power. Then the power is skipped and the next player goes.</li>
+            </ul>
+          </section>
+
+          <section>
             <h3 className="rules-dialog__section-title">Special cards</h3>
             <p>A power only fires when you discard a card straight from the draw. A card you swap out of your hand has no power.</p>
             <ul>

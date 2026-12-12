@@ -18,6 +18,8 @@ import PlayerInfo from "./PlayerInfo";
 import DeclareButton from "./DeclareButton";
 import PowerPanel, { type PowerKind } from "./PowerPanel";
 import TurnBanner from "./TurnBanner";
+import type { TurnTimerInfo, WithTurnTimer } from "../models/Game";
+import { timeUpText } from "../utils/turnTimerText";
 import YouLabel from "./YouLabel";
 import Wordmark from "./Wordmark";
 import WaitingRoom from "./WaitingRoom";
@@ -108,7 +110,8 @@ const SeatBlock: React.FC<{
   revealAll: boolean;
   rect: Rect;
   cardW: number;
-}> = ({ player, isTheirTurn, revealAll, rect, cardW }) => {
+  timer?: TurnTimerInfo | null;
+}> = ({ player, isTheirTurn, revealAll, rect, cardW, timer }) => {
   // Round over: the revealed hand's total goes on the plate ("Name · 23")
   const results = useRoundResults();
   const handTotal = revealAll ? results?.players.find((p) => p.id === player.id)?.roundScore : undefined;
@@ -145,6 +148,7 @@ const SeatBlock: React.FC<{
       isCurrentTurn={isTheirTurn}
       isCurrentPlayer={false}
       handTotal={handTotal}
+      timer={timer}
     />
   </div>
   );
@@ -169,7 +173,7 @@ interface ChipModel {
 
 /** One-line event text from the existing lastAction state (no new state). */
 function eventChip(
-  lastAction: { type: string; playerId: string; message?: string } | null | undefined,
+  lastAction: { type: string; playerId: string; message?: string; auto?: boolean } | null | undefined,
   players: GamePlayer[],
   myId: string | undefined,
   topDiscard: { rank: string; suit: string } | null
@@ -179,6 +183,12 @@ function eventChip(
     lastAction.playerId === myId
       ? "You"
       : players.find((p) => p.id === lastAction.playerId)?.name ?? "Someone";
+  // The turn clock ran out and the server acted (TurnTimer); same card info as the normal text
+  if (lastAction.auto) {
+    const top = lastAction.type === "discard-drawn" ? topDiscard : null;
+    const text = timeUpText(lastAction.type, who, top ? RANK_WORD[top.rank] ?? `a ${top.rank}` : null);
+    if (text) return { text, power: top ? powerColorKey(top.rank, top.suit) : "plain", icon: "hourglass" };
+  }
   switch (lastAction.type) {
     case "draw":
       return { text: `${who} drew a card`, power: "plain", icon: "play" };
@@ -533,6 +543,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     isPlayerTurn && !drawnCard && !(activePower && usingPower) && activeCardCount > 0;
   const powerAvailable = !gameEnded && isPlayerTurn && !!activePower && !usingPower;
   const powerKind = activePower ? powerColorKey(activePower) : "plain";
+  // The server's clock for the current phase (TurnTimer shows it on the banner or a plate)
+  const turnTimer = gameEnded ? null : (gameState as WithTurnTimer | null)?.turnTimer ?? null;
 
   // One chip line under the piles: the step hint on my turn wins (it must stay visible at
   // every height), then "{name} is choosing..." for the active opponent, then the last event.
@@ -542,7 +554,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const event = gameEnded ? null : eventChip(lastAction, allPlayers, myPlayer?.id, topDiscardCard);
   const chip: (ChipModel & { kind: "hint" | "event" | "turn" }) | null = hint
     ? { ...hint, kind: "hint" }
-    : turnOpponent && (!event || !lastAction || lastAction.playerId === turnOpponent.id)
+    : turnOpponent && (!event || !lastAction || (lastAction.playerId === turnOpponent.id && !(lastAction as { auto?: boolean }).auto))
       ? { text: `${turnOpponent.name} is choosing…`, power: "plain", icon: "hourglass", kind: "turn" }
       : event
         ? { ...event, kind: "event" }
@@ -654,6 +666,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               revealAll={gameEnded}
               rect={seatRects[i]}
               cardW={layout.cardW}
+              timer={turnTimer}
             />
           ) : null
         )}
@@ -714,7 +727,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           }}
         >
           <div className="own-panel__label">
-            <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} />
+            <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} timer={turnTimer} myId={myPlayer?.id} />
             <YouLabel cardCount={activeCardCount} showYou={gameEnded || !isPlayerTurn} />
           </div>
           <div className="own-panel__hand">

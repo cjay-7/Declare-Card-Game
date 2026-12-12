@@ -1,5 +1,6 @@
 import React from "react";
 import NamePlate from "./NamePlate";
+import type { TurnTimerInfo } from "../models/Game";
 
 interface PlayerInfoProps {
   name: string;
@@ -12,6 +13,8 @@ interface PlayerInfoProps {
   vertical?: "down" | "up";
   /** Round over: the revealed hand total shown on the plate. */
   handTotal?: number;
+  /** The server's turn clock, shown on the plate on this player's turn. */
+  timer?: TurnTimerInfo | null;
 }
 
 /**
@@ -26,6 +29,7 @@ const PlayerInfo: React.FC<PlayerInfoProps> = ({
   isCurrentPlayer,
   vertical,
   handTotal,
+  timer,
 }) => (
   <div
     className="player-info"
@@ -40,7 +44,7 @@ const PlayerInfo: React.FC<PlayerInfoProps> = ({
         : undefined
     }
   >
-    <NamePlate name={name} playerId={playerId ?? name} isActive={isCurrentTurn} handTotal={handTotal} />
+    <NamePlate name={name} playerId={playerId ?? name} isActive={isCurrentTurn} handTotal={handTotal} timer={timer} />
   </div>
 );
 

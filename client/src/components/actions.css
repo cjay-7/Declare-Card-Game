@@ -95,3 +95,28 @@
   font-weight: 700;
 }
 .name-plate__name { font-weight: 700; font-size: 13px; }
+
+/* Turn clock (TurnTimer): seconds left in the current phase. Urgent = error colour + warning icon. */
+.turn-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+.turn-timer[data-urgent="true"] { color: var(--error); }
+/* Inside an opponent's plate (marigold on their turn): an ink pill, so the number and
+   its urgent colour keep their contrast whatever the plate colour is. */
+.turn-timer[data-variant="plate"] {
+  flex: none;
+  height: 16px;
+  padding: 0 5px;
+  gap: 2px;
+  border-radius: 9999px;
+  background: var(--ink);
+  font-size: 11px;
+}

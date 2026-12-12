@@ -5,6 +5,23 @@ import type { Player } from "./Player";
 
 export type GameStatus = "waiting" | "playing" | "ended";
 
+/** The timed phase of the current player's turn (the server acts when it runs out). */
+export type TurnPhase = "draw" | "keep" | "power";
+
+/**
+ * The server's turn clock, sent with every game state (null when no timer runs).
+ * remainingMs is measured at send time, so client clock skew does not matter.
+ */
+export interface TurnTimerInfo {
+  phase: TurnPhase;
+  playerId: string;
+  durationMs: number;
+  remainingMs: number;
+}
+
+/** The broadcast game state carries the turn clock (an optional field on top of GameState). */
+export type WithTurnTimer = { turnTimer?: TurnTimerInfo | null };
+
 export type GameAction = {
   type: "draw" | "replace" | "discard" | "declare" | "match" | "view" | "elimination" | "elimination-transfer";
   playerId: string;
@@ -13,6 +30,7 @@ export type GameAction = {
   targetCardIndex?: number;
   timestamp: number;
   message?: string;
+  auto?: boolean; // true when the turn timer ran out and the server acted
 };
 
 export interface Game {
@@ -29,6 +47,7 @@ export interface Game {
   declarer: string | null;
   lastAction: GameAction | null;
   firstCardDrawn?: boolean; // Track if ANY player has drawn their first card
+  turnTimer?: TurnTimerInfo | null; // Server turn clock for the current phase
   createdAt: Date;
   updatedAt: Date;
 }

@@ -41,13 +41,13 @@ done <<< "$changed"
 
 if [ -n "$hits" ]; then
   echo "guard FAIL: protected server/game-logic files changed vs $base:" >&2
-  printf '  %s' "$hits" >&2
+  printf '%s' "$hits" | sed 's/^/  /' >&2
   exit 1
 fi
 
 if [ -n "$allowed" ]; then
   echo "guard: allowed server changes (approved: 6-player table cap):"
-  printf '  %s' "$allowed"
+  printf '%s' "$allowed" | sed 's/^/  /'
 fi
 
 # server/index.js may only change inside the join-room handler: at most one hunk.

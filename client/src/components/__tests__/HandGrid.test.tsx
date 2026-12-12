@@ -92,6 +92,26 @@ describe("HandGrid Component", () => {
       expect(screen.getAllByRole("img")).toHaveLength(3);
     });
 
+    it("puts a penalty (5th) card in a new column on the right, not a new row", () => {
+      const five: (CardType | null)[] = [
+        ...mockCards,
+        { id: "card-5", suit: "clubs", rank: "3", value: 3, isRevealed: false, position: 4 },
+      ];
+      render(
+        <TestWrapper>
+          <HandGrid cards={five} playerId="player1" isCurrentPlayer={true} />
+        </TestWrapper>
+      );
+      const grid = screen.getByRole("group", { name: "Your cards" });
+      expect(grid.style.getPropertyValue("--hand-cols")).toBe("3");
+      const slots = grid.querySelectorAll<HTMLElement>(".hand-slot");
+      expect(slots).toHaveLength(5);
+      expect(slots[4].style.gridRow).toBe("1");
+      expect(slots[4].style.gridColumn).toBe("3");
+      expect(slots[2].style.gridRow).toBe("2"); // the eliminated slot keeps its place
+      expect(slots[2].style.gridColumn).toBe("1");
+    });
+
     it("should render empty slots for null cards", () => {
       render(
         <TestWrapper>

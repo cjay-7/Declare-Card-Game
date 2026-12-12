@@ -138,7 +138,7 @@ This file is the written source for the tokens that live in `client/src/index.cs
 
 Principles:
 
-1. **The 2×2 hand is sacred.** Every player's four cards are always a 2×2 grid. It is the game's trademark look. Never fan, row or stack a hand.
+1. **The 2×2 hand is sacred.** Every player's four cards are always a 2×2 grid. It is the game's trademark look. Never fan, row or stack a hand. A penalty card never starts a third row: extra cards open columns to the right (5th top-right, 6th under it, and so on), and the hand's cards shrink so it keeps its 2×2 footprint (`client/src/utils/handGrid.ts`, `--hand-cols` in `table.css`).
 2. **Color = power.** Each power has exactly one color, used on its card field, its caption, and any notification about it. Players should read the discard pile from across the room.
 3. **Marigold means "act here."** Your turn border, the tappable deck glow, focus rings, primary buttons. Coral is reserved for Declare.
 4. **Flat and chunky.** No soft gradients or blur shadows on UI. Depth is a hard offset shadow (`0 5px 0`) under buttons and cards.
@@ -197,7 +197,7 @@ Declare supports **2 to 6 players**; the server refuses a seventh (`This table i
 
 All sizes come from one pure function, `layoutTable(width, height, players)` in `client/src/utils/tableLayout.ts`. `GameBoard.tsx` measures the board (ResizeObserver, falling back to the window size) and calls it on every resize; there are no breakpoints in the table itself. It returns the opponent card width, your card width, every seat centre, the pile position and your hand panel rect.
 
-- **Every hand is always a 2×2 grid.** Only its size changes.
+- **Every hand is always two rows.** The first four cards form the 2×2 grid; penalty cards add columns on the right and the cards shrink to keep the same footprint. Only its size changes.
 - **Cards are as big as the screen allows.** Opponent card width is the largest that fits without overlap (blocks keep an 8px gap), capped at your own card width, floor 40px (`MIN_CARD`), and lifted to 44px (`TAP`) wherever your own hand can give the room.
 - **Narrow / portrait screens:** your hand panel spans the full width at the bottom; opponents fill the area above.
 - **Landscape tablets & desktops** (`W >= 768` and `W > 1.1 * H`): your hand panel is centred at the bottom and your two neighbours sit *beside* it (`flank`), like a real table.
@@ -266,7 +266,7 @@ Interface transitions use 150ms (`--transition-fast`), 200ms (base) or 300ms (sl
 ## Do's and Don'ts
 
 Do:
-- Keep every hand a 2×2 grid.
+- Keep every hand a 2×2 grid; penalty cards go in new columns on the right, never a new row.
 - Use the power color everywhere that power is mentioned, and give every power-related highlight a text or icon cue as well as color.
 - Use tokens (`var(--…)` / Tailwind theme), not raw hex.
 - Cards: frame by suit (charcoal for clubs and spades, red for hearts and diamonds), a bare suit glyph the same size as the rank, and the label and points on every face-up card.

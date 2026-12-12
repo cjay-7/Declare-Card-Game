@@ -1,5 +1,6 @@
 // client/src/components/HandGrid.tsx - Migrated to use split contexts
 import React, { memo } from "react";
+import { handColumns, handSlotPlacement } from "../utils/handGrid";
 import Card from "./Card";
 import { useGameContext } from "../contexts/GameContext";
 import socket from "../socket";
@@ -21,6 +22,13 @@ interface HandGridProps {
   /** Accessible name of the hand ("Your cards", "Maya's cards"). */
   label?: string;
 }
+
+
+/** Pin a slot to its cell, so a penalty card opens a column on the right. */
+const slotStyle = (index: number): React.CSSProperties => {
+  const { row, col } = handSlotPlacement(index);
+  return { gridRow: String(row), gridColumn: String(col) };
+};
 
 const HandGrid: React.FC<HandGridProps> = memo(({
   cards,
@@ -155,6 +163,8 @@ const HandGrid: React.FC<HandGridProps> = memo(({
       role="group"
       aria-label={label ?? (isCurrentPlayer ? "Your cards" : "Cards")}
       className="hand-grid grid grid-cols-2 relative"
+      data-extra-cols={handColumns(paddedCards.length) > 2 ? "" : undefined}
+      style={{ ["--hand-cols" as string]: String(handColumns(paddedCards.length)) }}
     >
 
       {/* Elimination card selection overlay */}
@@ -192,6 +202,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           <div
             key={`eliminated-${index}`}
             className="hand-slot"
+            style={slotStyle(index)}
           >
             <div className="cursor-not-allowed">
               <div className="uniform-card hand-slot__eliminated">
@@ -291,6 +302,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           <div
             key={card.id}
             className="hand-slot"
+            style={slotStyle(index)}
           >
             <div
               className={`

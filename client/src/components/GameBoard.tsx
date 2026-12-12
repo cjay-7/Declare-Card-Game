@@ -133,6 +133,7 @@ const SeatBlock: React.FC<{
       height: px(rect.h),
       ["--card-w" as string]: px(cardW),
       ["--hand-gap" as string]: `${SEAT_HAND_GAP}px`,
+      ["--hand-card-w" as string]: px(cardW),
     }}
   >
     <div className="seat-block__hand">
@@ -771,6 +772,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             height: px(zone.h),
             ["--card-w" as string]: px(layout.youCardW),
             ["--hand-gap" as string]: `${OWN_HAND_GAP}px`,
+            ["--hand-card-w" as string]: px(layout.youCardW),
           }}
         >
           <div className="own-panel__label">

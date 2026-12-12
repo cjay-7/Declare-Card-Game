@@ -322,13 +322,27 @@
   padding: 0 8px 8px;
 }
 
-/* ---- Hand grid: always 2x2; --hand-gap from the formula (4px opponents, 8px yours) ---- */
+/* ---- Hand grid: two rows; --hand-gap from the formula (4px opponents, 8px yours) ---- */
 
 .hand-grid.grid-cols-2 {
   grid-template-columns: repeat(2, var(--card-w));
   gap: var(--hand-gap, calc(var(--card-w) * 0.12));
   justify-content: center;
   align-content: center;
+}
+/* Penalty cards open columns on the right (HandGrid sets --hand-cols and data-extra-cols).
+   The board reserves a 2x2 footprint per hand, so the slots shrink to keep that width:
+   cols * slot + (cols - 1) * gap = 2 * card + gap  =>  slot = (2 * card - (cols - 2) * gap) / cols.
+   GameBoard passes the base size as --hand-card-w (same px as --card-w) so a slot can set its
+   own --card-w without referring to --card-w: no custom-property cycle in any engine. */
+.hand-grid.grid-cols-2[data-extra-cols] {
+  grid-template-columns: repeat(
+    var(--hand-cols),
+    calc((2 * var(--hand-card-w) - (var(--hand-cols) - 2) * var(--hand-gap)) / var(--hand-cols))
+  );
+}
+.hand-grid.grid-cols-2[data-extra-cols] > .hand-slot {
+  --card-w: calc((2 * var(--hand-card-w) - (var(--hand-cols) - 2) * var(--hand-gap)) / var(--hand-cols));
 }
 .hand-slot {
   position: relative;

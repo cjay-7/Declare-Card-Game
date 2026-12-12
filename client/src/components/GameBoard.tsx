@@ -758,6 +758,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 rank={activePower}
                 onUse={() => handleActivatePower(activePower)}
                 onSkip={() => handleSkipPower(activePower)}
+                timer={turnTimer}
               />
             </div>
           )}

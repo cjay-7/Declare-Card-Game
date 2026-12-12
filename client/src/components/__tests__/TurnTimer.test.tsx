@@ -113,3 +113,23 @@ describe("time's up texts", () => {
     expect(timeUpText("elimination", "Opp2")).toBeNull();
   });
 });
+
+describe("PowerPanel with the clock", () => {
+  it("shows the power clock in the panel that covers my label", async () => {
+    const { default: PowerPanel } = await import("../PowerPanel");
+    render(
+      <PowerPanel power="spy" rank="9" onUse={() => {}} onSkip={() => {}} timer={t({ phase: "power", remainingMs: 25000 })} />
+    );
+    expect(screen.getByRole("timer")).toHaveAccessibleName("25 seconds left to use your power");
+  });
+});
+
+describe("phase change", () => {
+  it("never shows the previous phase's count under the new phase", () => {
+    const { rerender } = render(<TurnTimer timer={t({ phase: "keep", remainingMs: 1000 })} mine />);
+    act(() => vi.advanceTimersByTime(900));
+    rerender(<TurnTimer timer={t({ phase: "power", durationMs: 30000, remainingMs: 30000 })} mine />);
+    expect(screen.getByRole("timer")).toHaveAccessibleName("30 seconds left to use your power");
+    expect(screen.getByRole("timer")).not.toHaveAttribute("data-urgent");
+  });
+});

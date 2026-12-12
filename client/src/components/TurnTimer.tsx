@@ -21,18 +21,28 @@ export interface TurnTimerProps {
  * is no motion to reduce; the urgent style is colour plus an icon, not animation.
  */
 export const TurnTimer: React.FC<TurnTimerProps> = ({ timer, mine, variant = "banner" }) => {
-  const [leftMs, setLeftMs] = useState(timer?.remainingMs ?? 0);
+  // Anchor the countdown to the timer object it came from. A new object (every state from
+  // the server) re-anchors during render, so a phase change never shows the old count.
+  const [anchor, setAnchor] = useState(() => ({
+    timer,
+    endsAt: Date.now() + (timer?.remainingMs ?? 0),
+    leftMs: timer?.remainingMs ?? 0,
+  }));
+  if (anchor.timer !== timer) {
+    setAnchor({ timer, endsAt: Date.now() + (timer?.remainingMs ?? 0), leftMs: timer?.remainingMs ?? 0 });
+  }
 
   useEffect(() => {
     if (!timer) return;
-    const endsAt = Date.now() + timer.remainingMs;
-    const tick = () => setLeftMs(Math.max(0, endsAt - Date.now()));
-    tick();
-    const id = setInterval(tick, 250);
+    const id = setInterval(
+      () => setAnchor((a) => (a.timer === timer ? { ...a, leftMs: Math.max(0, a.endsAt - Date.now()) } : a)),
+      250
+    );
     return () => clearInterval(id);
   }, [timer]);
 
   if (!timer) return null;
+  const leftMs = anchor.timer === timer ? anchor.leftMs : timer.remainingMs;
   const seconds = secondsLeft(leftMs);
   const urgent = leftMs < URGENT_MS;
   return (

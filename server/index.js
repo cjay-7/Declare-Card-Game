@@ -107,6 +107,15 @@ const autoDiscards = new WeakMap();
 // Card ids are random and opaque: an id must never tell anyone which card it is. New ids are
 // given at every deal and to every card the discard pile returns to the deck (those cards were
 // face up, so their old ids are known to everyone).
+// True when `cardId` is the card the keep clock just auto-discarded for `seat` (and it is
+// not held again): a keep/discard click that crossed the auto-discard, to be ignored quietly.
+const isLateAutoDiscardClick = (room, seat, cardId) =>
+  !!room &&
+  !!seat &&
+  cardId !== undefined &&
+  autoDiscards.get(room)?.get(playerKey(seat)) === cardId &&
+  room.drawnCard?.id !== cardId;
+
 const newCardId = () => randomBytes(9).toString("base64url");
 const withFreshIds = (cards) => cards.map((c) => ({ ...c, id: newCardId(), isRevealed: false }));
 
@@ -962,8 +971,15 @@ io.on("connection", (socket) => {
   });
 
   // Handle replacing a hand card with drawn card
-  onSeated("replace-with-drawn", ({ roomId, playerId, drawnCardId, handCardId }) => {
+  onSeated("replace-with-drawn", ({ roomId, playerId, drawnCardId, handCardId }, { seat }) => {
     console.log(`📥 RECEIVED replace-with-drawn event - roomId: ${roomId}, playerId: ${playerId}, drawnCardId: ${drawnCardId}, handCardId: ${handCardId}`);
+
+    // The keep clock already discarded this drawn card for this player (their swap click
+    // crossed the auto-discard): nothing left to swap, so no error and no state change.
+    if (isLateAutoDiscardClick(rooms[roomId], seat, drawnCardId)) {
+      console.log(`ℹ️ Ignoring late replace with ${drawnCardId}: already auto-discarded`);
+      return;
+    }
 
     const room = rooms[roomId];
     if (!room) {
@@ -1087,13 +1103,7 @@ io.on("connection", (socket) => {
 
     // The keep clock already discarded this very card for this player (their click crossed the
     // auto-discard): nothing left to do, so no error and no state change.
-    const lateRoom = rooms[roomId];
-    if (
-      lateRoom &&
-      cardId !== undefined &&
-      autoDiscards.get(lateRoom)?.get(playerKey(seat)) === cardId &&
-      lateRoom.drawnCard?.id !== cardId
-    ) {
+    if (isLateAutoDiscardClick(rooms[roomId], seat, cardId)) {
       console.log(`ℹ️ Ignoring late discard of ${cardId}: already auto-discarded`);
       return;
     }

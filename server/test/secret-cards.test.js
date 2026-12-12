@@ -483,4 +483,25 @@ describe("quirk: a discard racing the keep clock's auto-discard", () => {
     a.emit("discard-drawn-card", { roomId: g.id, cardId: "not-a-card" });
     assert.ok((await err).message);
   });
+
+  test("a replace naming the card just auto-discarded for me is ignored quietly; other mismatches still error", async () => {
+    const g = await startedGame(2, fast);
+    const [a] = g.socks;
+    const { card, state } = await draw(g, a);
+    const handCardId = seat(state, a).hand[0].id;
+    await nextEvent(a, "game-state-update", { ms: KEEP + 1500, filter: (x) => x.lastAction?.type === "discard-drawn" && x.lastAction.auto });
+    const errs = collect(a, "error", 500);
+    const updates = collect(a, "game-state-update", 500);
+    const before = await raw(a, g.id);
+    a.emit("replace-with-drawn", { roomId: g.id, drawnCardId: card.id, handCardId });
+    assert.equal((await errs).length, 0, "no error for the late click");
+    assert.equal((await updates).length, 0, "no state change");
+    const after = await raw(a, g.id);
+    assert.deepEqual(after.discardPile.map((c) => c.id), before.discardPile.map((c) => c.id));
+    assert.deepEqual(after.players[0].hand.map((c) => c?.id), before.players[0].hand.map((c) => c?.id));
+
+    const err = nextEvent(a, "error");
+    a.emit("replace-with-drawn", { roomId: g.id, drawnCardId: "not-a-card", handCardId });
+    assert.ok((await err).message);
+  });
 });

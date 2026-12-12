@@ -3,23 +3,25 @@
 ## Project Summary
 
 This is a **multiplayer card game** called "Declare" built with:
-- **Frontend**: React + TypeScript + Vite + Tailwind CSS
-- **Backend**: Node.js + Express + Socket.io
+- **Frontend**: React + TypeScript + Vite + Tailwind CSS v4 (with Material Tailwind for the non-game screens)
+- **Backend**: Node.js + Express + Socket.io, with PostgreSQL for accounts (`server/src/db.js`)
 - **Architecture**: Real-time multiplayer with dual-mode support (same device & online)
+- **Players**: a table holds **2 to 6** players. The server refuses a seventh with `This table is full (6 players max)`; a player who is already seated can still rejoin
+- **Design**: the "Declare" design system (ink and marigold, flat and chunky) is written down in [`DESIGN.md`](DESIGN.md); two card skins exist, `declare` (default) and `classic` (`?skin=classic`)
 
 ---
 
 ## Game Rules Overview
 
 ### Objective
-Players aim to form a valid declaration (set or sequence) with their 4 cards while minimizing their score. The player with the lowest score wins.
+Players try to end a round with the lowest hand total. On your turn you may **declare**: you name the rank of each of your cards, the round ends and every hand is revealed. The lowest hand total wins the round, and the declarer must be strictly lowest to win.
 
 ### Key Mechanics
 1. **Initial Setup**: Each player receives 4 cards, with cards 3 and 4 initially revealed
 2. **Turn Flow**: Draw → Replace/Discard → Special Powers → Next Player
 3. **Card Visibility**: Cards are hidden until revealed by special powers or game events
 4. **Elimination**: Players can eliminate matching cards from any player's hand when a matching card is discarded
-5. **Declaration**: Players can declare when they believe they have a valid set or sequence
+5. **Declaration**: On your turn you can declare by naming your cards' ranks (in hand order). A wrong declaration adds 20 to your round score
 
 ### Special Card Powers
 - **A, 2-6**: Matching discard window (other players can eliminate matching cards)
@@ -38,41 +40,52 @@ Players aim to form a valid declaration (set or sequence) with their 4 cards whi
 ### 1. **Application Entry Point**
 
 **Client**: `client/src/main.tsx`
-- Initializes React app
-- Renders `App.tsx` component
+- Initializes React app and imports `index.css` (the design tokens)
+- Wraps the app in `SkinProvider` (card skin) and renders `App.tsx`
+- `App.tsx` adds `AuthProvider` and the router, then the game contexts and routes
 
 **Server**: `server/index.js`
-- Express server on port 4000
+- Express server on port 4000 (`PORT` overrides it)
+- REST routes under `/api/auth`, `/api/friends` and `/api/profile` (`server/src/routes/`)
 - Socket.io server for real-time communication
-- In-memory game state storage (rooms object)
+- In-memory game state storage (rooms object); accounts, friends and notifications live in PostgreSQL
 
 ### 2. **Application Flow**
+
+Routes in `App.tsx`:
+
+```
+/            → redirects to /lobby (everyone, guests included)
+/login, /register, /auth/callback, /verify-email   public pages
+/lobby       → Lobby (needs a user; a guest session is created automatically)
+/game        → GameBoard (needs a user and a joined room)
+*            → NotFound
+```
 
 ```
 User Opens App
     ↓
-App.tsx (Main Component)
+AuthContext restores the stored session, or silently starts a guest account
     ↓
-├─ Not Joined Room? → Lobby Component
-│  └─ User enters room ID & name
-│  └─ Joins room via socket
-│
-└─ Joined Room? → GameBoard Component
-   └─ Game Status: "waiting" → Lobby View (waiting for players)
-   └─ Game Status: "playing" → Game Board View
-   └─ Game Status: "ended" → Game End Screen
+Lobby: New room (generated code) or join with a 6-character code
+    ↓
+GameBoard, by gameStatus
+├─ "waiting" → WaitingRoom (room code, invite friends, 6 seats, Start Game)
+├─ "playing" → the table (layoutTable positions every seat; see "The table")
+└─ "ended"   → the same table with every hand revealed + GameEndScreen (round over)
 ```
 
 ### 3. **Socket Communication Flow**
 
 #### Client → Server Events:
-- `join-room`: Player joins a game room
+- `join-room`: Player joins a game room (a new player is refused when 6 are seated or the game is running)
+- `get-active-game`: Ask whether this browser still holds a seat in a running game (lobby rejoin banner)
+- `send-game-invite`: Invite an online friend to a room (saved accounts only, not guests)
+- `return-to-lobby`: Return the room to the lobby (host while a game runs; any seated player once it has ended)
 - `start-game`: Host starts the game
 - `draw-card`: Player draws from deck
 - `replace-with-drawn`: Replace hand card with drawn card
 - `discard-drawn-card`: Discard the drawn card
-- `discard-card`: Discard a card from hand
-- `swap-card`: Swap card with opponent
 - `declare`: Player declares (ends game)
 - `eliminate-card`: Eliminate matching card
 - `use-power-swap`: Use Queen power (blind swap) or start King power (preview)
@@ -87,7 +100,12 @@ App.tsx (Main Component)
 - `game-state-update`: Full game state sync
 - `card-drawn`: Card drawn from deck
 - `game-ended`: Game finished with scores
-- `error`: Error message
+- `error`: Error message (e.g. `This table is full (6 players max)`)
+- `active-game`: Answer to `get-active-game`
+- `game-invite`: A friend invited you to a room
+- `king-power-preview`: The two cards of a King swap, sent to the King's owner only
+- `power-swap-completed`: A Queen or King swap finished
+- `penalty-card`: A wrong elimination gave the player a penalty card
 - `elimination-card-selection-required`: Need to select card for elimination
 - `power-peek-result`: Result of power usage
 
@@ -181,68 +199,88 @@ App.tsx (Main Component)
 ### 7. **Declaration Flow**
 
 ```
-1. Player clicks "Declare" button
+1. On your turn, player taps the round DECLARE button (enabled only on your turn)
    ↓
-2. Declaration modal opens
+2. Declaration mode opens over the hand: pick a rank for each remaining card
    ↓
-3. Player selects 4 cards to declare
+3. Server compares the declared ranks with the hand (order matters)
+   ├─ Match: no penalty
+   └─ Mismatch: +20 added to the declarer's round score
    ↓
-4. System validates:
-   ├─ Set: All same rank? → Valid
-   └─ Sequence: Same suit + consecutive values? → Valid
+4. Round ends, every card is revealed
    ↓
-5. Game ends
+5. Round score = sum of card values (eliminated cards = 0, red Kings = 0, black Kings = 13)
    ↓
-6. All cards revealed
+6. Lowest round score wins (a declarer who only ties for lowest loses)
    ↓
-7. Scores calculated (sum of card values)
-   ↓
-8. Winner: Lowest score
+7. Round points: each loser gets minus their round score, the winner gets the sum of the losers' scores;
+   points are added to everyone's running total
 ```
+
+---
+
+## Authentication and accounts
+
+Guest-first: nobody sees a login wall.
+
+- **Guest accounts**: on first load `AuthContext` calls `POST /api/auth/guest` and stores a guest user with a generated display name (`server/src/guestNames.js`). The name can be edited in the lobby. A guest token is renewed on use (sliding expiry); an expired guest token silently becomes a fresh guest, an expired real login goes to `/login`.
+- **Save account**: a guest upgrades in place (`POST /api/auth/claim`, or `claimWithGoogle`) at `/register`, keeping the same user id. The lobby, the waiting room ("Save account to invite friends") and the round-over screen (after a guest's 1st finished game, then every 3rd: `utils/guestPrompt.ts`) all point there.
+- **Email/password and Google**: `/api/auth/register`, `/login`, `/logout`, `/me`, and Google OAuth when it is configured (`/api/auth/providers` tells the client). Server setup is in `server/README-AUTH.md`.
+- **Email verification**: new email accounts get a single-use link (`POST /api/auth/verify-email`, resend with `POST /api/auth/resend-verification`). `VerifyEmailBanner` shows in the lobby until confirmed. An unconfirmed email never blocks playing.
+- **Friends** (saved accounts only): `/api/friends` (add by friend code, accept or decline requests, list, notifications). The server tracks online presence per user and relays game invites over the socket (`game-invite`, shown by `InviteNotification`).
+- **Profile**: `PATCH /api/profile/display-name`.
+- The socket sends a stable `clientId` (and the JWT, when there is one) in its handshake, so a reload or dropped connection rejoins the same seat.
+
+## The screens
+
+### Lobby (`Lobby.tsx`)
+Phone (< 768px): one column with the player card (generated name, edit, Guest chip, Save account), the rejoin banner (`ActiveGameBanner`, from `get-active-game`), **Start a table** (NEW ROOM generates a code and joins), six code tiles over one real `<input>` (6 characters, upper case) with a Join button, and Friends / How to play. Tablet and desktop (>= 768px): two columns, with the friends list and requests inline on the right. A refused join (for example a full table) is shown in the join area.
+
+### Waiting room (`WaitingRoom.tsx`)
+Shown while `gameStatus` is `waiting`. Room code with a Copy button, the invite list (`FriendsPanel` data; guests see "Save account to invite friends"), and six seats on the same circle the game uses (`layoutTable(w, h, 6)`), empty ones dashed with "Open seat", plus `n/6 seated`. The host gets **Start Game** (disabled under 2 players); everyone else sees "Waiting for {host} to start". The seat limit is enforced by the server (`join-room`), not by the screen. Phone: code on top, circle, action at the bottom, invite list behind an "Invite friends" toggle; wide: two columns.
+
+### The table (`GameBoard.tsx`, `utils/tableLayout.ts`)
+2 to 6 players sit evenly around a circle with you at the bottom; every hand is a 2x2 grid. `GameBoard` measures the board (ResizeObserver, window size as the fallback) and calls `layoutTableAnyCount(width, height, players)` on every resize. That one pure function returns the opponent card width, your card width, each seat centre, the draw/discard position and your hand panel, so there are no breakpoints and the page never scrolls. Cards are as large as fit, floor 40px. Each opponent is a `data-seat-block` (2x2 `HandGrid` + `NamePlate`), the piles are the `data-deck-block` (the **deck is the draw button**: it glows and says TAP TO DRAW on your turn; there is no Draw button), and you get the `data-own-panel`: `[YOUR TURN / YOU + "{n} cards"] [2x2 hand] [round DECLARE button]`. A chip under the piles shows the step hint, "{name} is choosing..." or the last event. The formula, its reference widths and its fallbacks (`strict` / `relaxed` / `overflow`, reported as `data-fit`) are documented in `DESIGN.md`; the manual browser check is `docs/layout-check.md`.
+
+### Round over (`GameEndScreen.tsx`, `ScoreBreakdownDialog.tsx`)
+The same table with every hand revealed in its seat (plates read "Name · total"; the card floor drops to 20px because nobody taps the cards). Results are a side panel on the right at >= 768px (440px, at most 38% of the width) and a bottom sheet below it. The panel shows You won! / You lost / No winner this round, your total and this round's points, the ranked list (winner crown, a `DECLARED` tag on the declarer), "How were points calculated?" (the breakdown dialog), Lobby and **Play again**, and the guest save prompt.
+
+## Card skins
+
+A skin decides how a card *looks*, never how it plays (`client/src/skins/`). `declare` (default; `CardFace.tsx`: flat power-colour fields, mascot art, suit-coloured frame) and `classic` (`ClassicFace.tsx`: the original white SVG deck from `client/public/cards/`). Open the app with `?skin=classic` (or `?skin=declare`) to choose one; the choice is remembered in `localStorage` (`declare.skin`). There is no in-app switch. Both skins share the table layout and the 18:26 card aspect.
+
+## Design system
+
+Read [`DESIGN.md`](DESIGN.md) before any UI change. The live tokens are the CSS variables in `client/src/index.css` and the theme in `client/tailwind.config.mjs`; use them instead of raw hex values. `client/src/__tests__/design/` guards the tokens, contrast, fonts, motion, emoji and raw-colour rules.
 
 ---
 
 ## Key Components
 
-### Client Components
+All in `client/src/components/` unless noted.
 
-1. **App.tsx**
-   - Root component
-   - Manages room joining state
-   - Handles player switching (mock mode)
-   - Renders Lobby or GameBoard
+### Mounted by the app
 
-2. **Lobby.tsx**
-   - Room creation/joining interface
-   - Player name input (real mode)
-   - Room ID input/generation
+- **App.tsx** (`client/src/`): router, providers, mock/real mode switching, the instructions modal (Alt+H) and notifications
+- **Lobby.tsx**, **ActiveGameBanner.tsx**, **FriendsPanel.tsx**, **InviteNotification.tsx**, **VerifyEmailBanner.tsx**: lobby and social
+- **WaitingRoom.tsx**: waiting room (seats, invite list, Start Game)
+- **GameBoard.tsx**: the table; owns the `layoutTable` call and positions everything
+- **HandGrid.tsx** (+ `HandGrid/DeclarationMode.tsx`): the 2x2 hand, card interactions, power targets, declaration mode, elimination
+- **Card.tsx**, **CardFace.tsx**, `skins/ClassicFace.tsx`: the card wrapper (selection, highlight, animation, ARIA, swipe to discard) and the two skins' faces
+- **Deck.tsx**, **DiscardPile.tsx**: the piles (the deck is the draw control)
+- **NamePlate.tsx**, **PlayerInfo.tsx**: player plates with the accent avatar and optional hand total
+- **TurnBanner.tsx**, **YouLabel.tsx**, **DeclareButton.tsx**, **PowerPanel.tsx**: your hand panel (label, count, Declare, Use / Skip a power)
+- **GameEndScreen.tsx**, **ScoreBreakdownDialog.tsx**: round over
+- **GameInstructionsModal.tsx**, **KingPowerNotification.tsx**, **NotificationSystem.tsx**: help and notifications
+- **Wordmark.tsx**, **Icon.tsx** (inline stroke SVG icons, no emoji), **ErrorBoundary.tsx**
+- Pages (`client/src/pages/`): `Login.tsx`, `Register.tsx` (also the guest "save account" screen), `VerifyEmail.tsx`, `AuthCallback.tsx`, `NotFound.tsx`
 
-3. **GameBoard.tsx**
-   - Main game interface
-   - Displays opponent hands
-   - Shows deck & discard pile
-   - Renders player's hand
-   - Action panel
+### In the tree but not mounted anywhere
 
-4. **HandGrid.tsx**
-   - Displays 4-card hand
-   - Handles card interactions
-   - Supports declaration mode
-   - Handles power usage
+`DeclareModal.tsx`, `InlineCardDeclaration.tsx`, `PlayerList.tsx`, `RevealButton.tsx`, `ViewBottomCardsButton.tsx`, `DebugStateDisplay.tsx`, and the pair `Hand.tsx` / `Player.tsx` (they only import each other). `ActionPanel.tsx` and the old zone-grid layout (`layout/seatPlan`, `tableLadder`) are gone; the Draw, Declare and power controls now live in the deck, `DeclareButton` and `PowerPanel`.
 
-5. **Card.tsx**
-   - Individual card component
-   - Shows/hides based on `isRevealed`
-   - Visual representation
-
-6. **ActionPanel.tsx**
-   - Action buttons (Draw, Declare, etc.)
-   - Context-aware button states
-
-7. **GameEndScreen.tsx**
-   - End game summary
-   - Score display
-   - Play again / Return to lobby
+### Client utilities
+`utils/tableLayout.ts` (the seating formula), `utils/gameLogic.ts` and `utils/cardUtils.ts` (game state and card rules), `utils/roundResults.ts` + `utils/useRoundResults.ts` (round-over data), `utils/powerColors.ts`, `utils/guestPrompt.ts`, `utils/MockSocket.ts` / `DualPlayerMockSocket.ts` (same-device mode).
 
 ### Server Components
 
@@ -251,6 +289,7 @@ App.tsx (Main Component)
    - Socket.io event handlers
    - Game logic execution
    - State management
+   - The 6-player cap in `join-room`
 
 2. **server/src/utils/cardUtils.js**
    - Deck creation
@@ -258,6 +297,8 @@ App.tsx (Main Component)
    - Card dealing
    - Initial card revelation
    - Validation functions
+
+3. **server/src/routes/** (`auth.js`, `friends.js`, `profile.js`), **db.js**, **mailer.js**, **guestNames.js**, **rateLimit.js**, **authMiddleware.js**: accounts, email, friends and rate limits
 
 ---
 
@@ -267,7 +308,7 @@ App.tsx (Main Component)
 - **Purpose**: Testing/playing on single device
 - **Implementation**: `DualPlayerMockSocket` class
 - **Features**:
-  - Player switcher UI (top right)
+  - Player switcher indicator while in mock mode
   - Switches between "Player 1" and "Player 2"
   - Both players use same socket connection
   - Local state synchronization
@@ -371,28 +412,42 @@ App.tsx (Main Component)
 
 ```
 Declare-Card-Game/
-├── client/                    # React frontend
+├── client/                    # React frontend (Vite, port 5173)
+│   ├── public/                # fonts/, skins/declare/card-back.svg, cards/ (Classic deck), favicons
 │   ├── src/
-│   │   ├── components/        # React components
-│   │   ├── contexts/          # State management
+│   │   ├── components/        # screens and table pieces (see Key Components); *.css next to them
+│   │   ├── pages/             # Login, Register, VerifyEmail, AuthCallback, NotFound, screens.css
+│   │   ├── contexts/          # AuthContext, GameContext, GameStateContext, UIStateContext, PlayerContext
+│   │   ├── skins/             # SkinContext, ClassicFace, skin registry (?skin=classic)
 │   │   ├── models/            # TypeScript models
-│   │   ├── utils/             # Utility functions
-│   │   ├── hooks/             # Custom React hooks
-│   │   ├── socket.ts          # Socket wrapper
-│   │   ├── App.tsx            # Main app component
+│   │   ├── utils/             # tableLayout.ts, gameLogic.ts, cardUtils.ts, roundResults.ts, ...
+│   │   ├── hooks/             # useCardAnimations, useGameActions
+│   │   ├── assets/cards/      # power mascot SVGs used by CardFace
+│   │   ├── __tests__/         # vitest suites (design/, table/, waiting/, endscreen/, auth/, ...)
+│   │   ├── index.css          # design tokens (:root), fonts, card face and skin CSS
+│   │   ├── table.css          # the table's block styles
+│   │   ├── socket.ts          # Socket wrapper (real and mock mode)
+│   │   ├── App.tsx            # Routes and providers
 │   │   └── main.tsx           # Entry point
+│   ├── tailwind.config.mjs    # Tailwind theme (token colours, fonts) and Material Tailwind config
 │   └── package.json
 │
-├── server/                    # Node.js backend
+├── server/                    # Node.js backend (port 4000)
 │   ├── src/
-│   │   ├── game/
-│   │   │   └── gameManager.ts # (Currently empty/commented)
-│   │   └── utils/
-│   │       └── cardUtils.js   # Card utilities
-│   ├── index.js               # Main server file
+│   │   ├── routes/            # auth.js, friends.js, profile.js
+│   │   ├── utils/cardUtils.js # Card utilities
+│   │   ├── db.js, mailer.js, guestNames.js, rateLimit.js, authMiddleware.js
+│   │   └── game/, models/, socket/, server.ts, routes/api.ts   # early TypeScript scaffolding, not imported by index.js
+│   ├── test/                  # node --test suites (auth, active game, join-room cap)
+│   ├── index.js               # Main server file (Socket.io handlers, game logic)
+│   ├── README-AUTH.md         # PostgreSQL, JWT, Google OAuth, email setup
 │   └── package.json
 │
-└── readme.md                  # Project documentation
+├── docs/layout-check.md       # Manual browser gate: no scroll, no clipped card
+├── scripts/layout-check/      # Bot scripts for that gate
+├── scripts/redesign-guard.sh  # Fails if a branch touches server or game-logic files
+├── DESIGN.md                  # The design system
+└── readme.md                  # Overview and how to run
 ```
 
 ---
@@ -401,7 +456,9 @@ Declare-Card-Game/
 
 ### Starting the Application
 
-1. **Start Server**:
+From the repo root, `npm run start` runs both. Or separately:
+
+1. **Start Server** (needs `DATABASE_URL` and `JWT_SECRET` in `server/.env`, see `server/README-AUTH.md`):
    ```bash
    cd server
    npm install
@@ -416,13 +473,16 @@ Declare-Card-Game/
    ```
 
 3. **Access Application**:
-   - Open browser to `http://localhost:5173`
-   - Choose mode (Mock or Real)
-   - Join/create room
-   - Start playing!
+   - Open `http://localhost:5173`; you land in the lobby as a guest
+   - Create a room (NEW ROOM) or join with a code
+   - Add `?skin=classic` to the URL for the original deck
 
 ### Testing
 
+- **Client**: `cd client && npm run test:run` (vitest, happy-dom: no real layout)
+- **Server**: `cd server && npm test` (`node --test`)
+- **Layout**: happy-dom cannot measure boxes, so the no-scroll / no-clipped-card guarantee is a manual browser check: `docs/layout-check.md`
+- **Branch guard**: `bash scripts/redesign-guard.sh feat/redesign-integration` fails if a branch changes server or game-logic files beyond the approved cap
 - **Mock Mode**: Use player switcher to test both players
 - **Real Mode**: Open multiple browser tabs/windows
 - **Test Control Panel**: Press `Alt+T` to open (if available)
@@ -461,9 +521,7 @@ Declare-Card-Game/
 
 ## Future Improvements (From Documentation)
 
-- Card animations
 - Sound effects
-- Responsive design
 - Game history/replay
 - Spectator mode
 - Tournament mode
@@ -481,6 +539,10 @@ This is a **well-structured multiplayer card game** with:
 - ✅ Server-authoritative game state
 - ✅ Modern React + TypeScript frontend
 - ✅ Socket.io real-time communication
+- ✅ Guest-first accounts (guest, save account, email verification) and friends
+- ✅ 2 to 6 players per table, enforced by the server
+- ✅ A measured table layout (`layoutTable`) that never scrolls
+- ✅ A documented design system (`DESIGN.md`) with two card skins
 
 The codebase follows good practices with:
 - Type safety (TypeScript)

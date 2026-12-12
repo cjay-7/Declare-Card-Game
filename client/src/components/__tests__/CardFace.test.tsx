@@ -111,6 +111,17 @@ describe("CardFace", () => {
       expect(css).toMatch(/\.card-face\s*\{[^}]*background:\s*var\(--card-frame[,)]/);
     });
 
+    it("draws red suit symbols in the darker --suit-red-on-field while the frame stays bright red", () => {
+      for (const suit of ["hearts", "diamonds"] as CardSuit[]) {
+        const { container, unmount } = render(<CardFace suit={suit} rank="Q" />);
+        const glyph = container.querySelector<HTMLElement>(".card-face__suit")!;
+        expect(glyph.style.color).toBe("var(--suit-red-on-field)");
+        const face = container.querySelector<HTMLElement>("[data-power]")!;
+        expect(face.style.getPropertyValue("--card-frame")).toBe("var(--suit-red)");
+        unmount();
+      }
+    });
+
     it("keeps the club and spade symbols ink (--suit-black), not the charcoal frame", () => {
       for (const suit of ["clubs", "spades"] as CardSuit[]) {
         const { container, unmount } = render(<CardFace suit={suit} rank="5" />);
@@ -125,7 +136,7 @@ describe("CardFace", () => {
         const { container, unmount } = render(<CardFace suit={suit} rank="Q" />);
         const glyph = container.querySelector<HTMLElement>(".card-face__suit")!;
         const red = suit === "hearts" || suit === "diamonds";
-        expect(glyph.style.color).toBe(red ? "var(--suit-red)" : "var(--suit-black)");
+        expect(glyph.style.color).toBe(red ? "var(--suit-red-on-field)" : "var(--suit-black)");
         expect(glyph.className).not.toMatch(/circle|rounded|border|bg-/);
         unmount();
       }

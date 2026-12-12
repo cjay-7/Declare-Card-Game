@@ -101,7 +101,7 @@ const CardFace: React.FC<Pick<CardFaceProps, "suit" | "rank">> = ({ suit, rank }
           <span className="card-face__rank font-display">{rank}</span>
           <span
             className="card-face__suit"
-            style={{ color: isRedSuit ? "var(--suit-red)" : "var(--suit-black)" }}
+            style={{ color: isRedSuit ? "var(--suit-red-on-field)" : "var(--suit-black)" }}
           >
             {SUIT_GLYPH[suit]}
           </span>

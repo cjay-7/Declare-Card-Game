@@ -40,6 +40,7 @@ describe("Declare palette values in index.css :root", () => {
     "power-zero": "#FF6FB5",
     "suit-red": "#D7263D",
     "suit-black": "#17112B",
+    "suit-red-on-field": "#6D131F", // red suit symbol on the power fields (4.5:1 on all seven)
     "card-charcoal": "#2B2B30", // frame of clubs and spades (symbols stay --suit-black)
   };
   const vars = parseRootHexVars(readIndexCss());

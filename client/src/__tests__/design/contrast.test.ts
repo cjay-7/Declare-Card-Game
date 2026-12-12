@@ -42,12 +42,28 @@ describe("palette contrast (WCAG AA 4.5:1)", () => {
     // Borderline: --suit-red on --cream is 4.55:1, only 0.05 above the AA
     // threshold. Any tweak to either colour must be re-checked.
     ["suit-red", "cream"],
+    // The red suit symbol is drawn straight on the power field (v3: bare glyph, no backing), so it
+    // uses the darker --suit-red-on-field. The bright --suit-red stays for the frame and on cream.
+    ["suit-red-on-field", "power-plain"],
+    ["suit-red-on-field", "power-peek"],
+    ["suit-red-on-field", "power-spy"],
+    ["suit-red-on-field", "power-skip"],
+    ["suit-red-on-field", "power-blind"],
+    ["suit-red-on-field", "power-seen"],
+    ["suit-red-on-field", "power-zero"],
   ];
 
   it.each(pairs)("--%s on --%s is at least 4.5", (fg, bg) => {
     expect(v[fg], `--${fg} defined as hex`).toBeDefined();
     expect(v[bg], `--${bg} defined as hex`).toBeDefined();
     expect(contrastRatio(v[fg], v[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the bright --suit-red alone fails on most power fields (why the glyph uses --suit-red-on-field)", () => {
+    const failing = ["power-peek", "power-spy", "power-skip", "power-blind", "power-zero"].filter(
+      (bg) => contrastRatio(v["suit-red"], v[bg]) < 3
+    );
+    expect(failing.length).toBeGreaterThanOrEqual(4);
   });
 
   it("documents that white on --declare is below 4.5 (why we never put white text on coral/marigold)", () => {

@@ -73,6 +73,7 @@
   --power-seen:  #FFC21A;  /* K black */
   --power-zero:  #FF6FB5;  /* K red, 0 pts */
   --suit-red:    #D7263D;
+  --suit-red-on-field: #6D131F;     /* red suit symbol on the power fields: >= 4.5:1 on all seven (bright --suit-red is 1.9-3.9) */
   --suit-black:  #17112B;
   --card-charcoal: #2B2B30;         /* frame of clubs and spades; their symbols stay --suit-black */
 

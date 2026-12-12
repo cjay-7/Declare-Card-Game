@@ -31,6 +31,7 @@ colors:
   power-zero: "#FF6FB5"
   suit-red: "#D7263D"
   suit-black: "#17112B"
+  suit-red-on-field: "#6D131F"
   card-charcoal: "#2B2B30"
   secondary: "#6b7280"
   success: "#34d399"
@@ -151,7 +152,7 @@ Principles:
 - **Marigold** `#FFC21A` is the brand color (logo eye, wordmark, your-turn, deck glow). Text on marigold is always `ink`. `primary-container` (`#4a3000`) is a dark amber tint for subtle selected backgrounds.
 - **Coral** `#FF5A5F` is Declare: the button, the wordmark's hard shadow, the logo's back card, the `DECLARED` tag in the round-over list (coral with `ink` text).
 - **Power colors**: plain `#F2E2C4` (A–6), peek `#2FD3A6` (7/8), spy `#4CC3FF` (9/10), skip `#FF7A59` (J), blind `#B08CFF` (Q), seen `#FFC21A` (black K), zero `#FF6FB5` (red K). All are light enough that `ink` text passes 4.5:1 on them.
-- **Suits**: hearts/diamonds `#D7263D` (`suit-red`), clubs/spades symbols `#17112B` (`suit-black`, the same value as `ink`). The card **frame** of clubs/spades is the separate `card-charcoal` `#2B2B30`: not pure black and not the background ink, so a black-suit card stays distinct from the table.
+- **Suits**: hearts/diamonds `#D7263D` (`suit-red`) for the frame and wherever red sits on cream. The red suit **symbol** on a card face sits straight on the power field, where bright `suit-red` is only 1.9–3.9:1, so it uses the darker `suit-red-on-field` `#6D131F` (4.56:1 or better on all seven fields, tested in `contrast.test.ts`). Clubs/spades symbols `#17112B` (`suit-black`, the same value as `ink`). The card **frame** of clubs/spades is the separate `card-charcoal` `#2B2B30`: not pure black and not the background ink, so a black-suit card stays distinct from the table.
 - **Status**: `success` `#34d399`, `error` `#f87171`, `warning` `#fbbf24`, `info` `#4CC3FF` are text and border colors on ink. The `*-strong` and `*-container` values are for filled buttons, badges and tinted panels (white text on `*-strong`). In Tailwind they are `text-success-fg`, `bg-success-strong`, and so on, because Material Tailwind already owns `success` and `error`.
 - Player accent colors (avatars) are data colors; `NamePlate` picks one of the seven power colors from a hash of the player id, so it stays stable when seats change.
 
@@ -174,7 +175,7 @@ Cards are built in `em` so one component scales from the smallest table card to 
 | Frame (border) colour | **by suit**: clubs & spades `card-charcoal #2B2B30`, hearts & diamonds `suit-red #D7263D`; the card back is marigold |
 | Field | power colour, radius 0.95em, padding 0.9em 0.8em, column, space-between |
 | Rank | Bowlby One, top-left, ink. 2.7em (3.6em in compact) |
-| Suit | **bare glyph, no circle or background**, top-right, in the suit colour (`suit-red` for hearts/diamonds, `suit-black` ink for clubs/spades), **always exactly the same font-size as the rank** (one shared `--card-rank-size`). The glyphs carry U+FE0E so they never render as emoji |
+| Suit | **bare glyph, no circle or background**, top-right, in the suit colour (`suit-red-on-field` for hearts/diamonds, `suit-black` ink for clubs/spades), **always exactly the same font-size as the rank** (one shared `--card-rank-size`). The glyphs carry U+FE0E so they never render as emoji |
 | Power label | Space Grotesk 700, caps, 0.08em tracking, no wrap: PEEK YOURS · SPY THEIRS · SKIP NEXT · BLIND SWAP · SEEN SWAP · RED KING · NO POWER. 1em (1.6em in compact) |
 | Art | mascot SVG per power (`client/src/assets/cards/*.svg`), 12em square (9.5em in compact) |
 | Points pill | ink pill, cream bold text, e.g. `9 PTS`, `0 PTS`. 0.85em (1.5em in compact) |

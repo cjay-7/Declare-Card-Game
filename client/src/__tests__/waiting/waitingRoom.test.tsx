@@ -171,6 +171,23 @@ describe("invite friends", () => {
   });
 });
 
+describe("invite sheet details", () => {
+  it("Escape closes the sheet even after focus has left it", async () => {
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: /Invite friends/ }));
+    await screen.findByText("Zed");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByText("Zed")).toBeNull();
+  });
+
+  it("a wide but short window keeps the list behind the toggle", () => {
+    setViewport(800, 480);
+    mount();
+    expect(screen.getByRole("button", { name: /Invite friends/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Zed")).toBeNull();
+  });
+});
+
 describe("top bar", () => {
   it("renders the menu passed in by the board", () => {
     mount({ menu: <button aria-label="Menu">m</button> });

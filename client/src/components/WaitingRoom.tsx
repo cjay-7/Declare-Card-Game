@@ -5,14 +5,14 @@
 // at the bottom. The invite list sits behind an "Invite friends" toggle.
 // 768px and up: two columns. Left: room code, invite list, Start Game. Right: the seat circle.
 // It renders from `players`, so a seated player joining or leaving updates it live.
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useInRouterContext } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { FriendsContent, useFriends } from "./FriendsPanel";
 import NamePlate from "./NamePlate";
 import Wordmark from "./Wordmark";
 import { Icon } from "./Icon";
-import { blockSize, cardH, deckBlockSize, layoutTable, viewParams, type TableLayout } from "../utils/tableLayout";
+import { blockSize, cardH, deckBlockSize, layoutTable, viewParams } from "../utils/tableLayout";
 import "../pages/screens.css";
 import "./waitingRoom.css";
 
@@ -20,6 +20,12 @@ import "./waitingRoom.css";
 export const MAX_SEATS = 6;
 const MIN_TO_START = 2;
 const WIDE_MIN = 768;
+/** Wide but short windows (landscape phones) keep the invite list behind the toggle: inline it would be a sliver. */
+const INLINE_INVITE_MIN_H = 600;
+/** Phone: space kept above the first seat row. */
+const PHONE_TOP_GAP = 8;
+/** Smallest scale the circle may shrink to before it is allowed to crowd. */
+const MIN_SCALE = 0.5;
 
 export interface WaitingPlayer {
   id: string;
@@ -124,19 +130,42 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({ roomId, players, myId,
   const [inviteOpen, setInviteOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const showList = registered && (wide || inviteOpen);
+  const inlineInvite = wide && root.h >= INLINE_INVITE_MIN_H;
+  const showList = registered && (inlineInvite || inviteOpen);
   const friends = useFriends(showList);
-  useEffect(() => {
-    if (inviteOpen && !wide) closeRef.current?.focus();
-  }, [inviteOpen, wide]);
-  const closeInvite = () => {
+  const closeInvite = useCallback(() => {
     setInviteOpen(false);
     toggleRef.current?.focus();
-  };
+  }, []);
+  const sheetOpen = inviteOpen && !inlineInvite && registered;
+  useEffect(() => {
+    if (!sheetOpen) return;
+    closeRef.current?.focus();
+    // Document level: the focused row button may unmount (Invite becomes Invited) and drop focus to the body.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeInvite();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sheetOpen, closeInvite]);
 
   // ---- Seats: the same circle the table uses, always for six ----
-  const shift = wide ? 0 : viewParams(stage.w, stage.h).top - 8; // phone: the stage starts below the code, not the top bar
-  const layout: TableLayout = layoutTable(stage.w, stage.h + shift, MAX_SEATS);
+  // The seats are decoration (nothing to tap), so when the circle does not fit at full size it is
+  // laid out on a larger virtual table and scaled down uniformly instead of overflowing.
+  const topPad = viewParams(stage.w, stage.h).top;
+  // Wide: the circle fills the right side under the top bar, so the first row starts at the formula's own top.
+  const topGap = wide ? topPad : PHONE_TOP_GAP;
+  const { layout, scale } = useMemo(() => {
+    const vh = (s: number) => (stage.h - topGap) / s + topPad;
+    let s = 1;
+    for (; s >= MIN_SCALE; s = Math.round((s - 0.025) * 1000) / 1000) {
+      const l = layoutTable(stage.w / s, vh(s), MAX_SEATS);
+      if (l.fit !== "overflow") return { layout: l, scale: s };
+    }
+    return { layout: layoutTable(stage.w / MIN_SCALE, vh(MIN_SCALE), MAX_SEATS), scale: MIN_SCALE };
+  }, [stage.w, stage.h, topGap, topPad]);
+  const circleTop = topGap - topPad * scale;
+  const circleH = (stage.h - topGap) / scale + topPad;
   const block = blockSize(layout.cardW);
   const youBlock = blockSize(layout.youCardW);
   const deckBox = deckBlockSize(layout.deck.cardW);
@@ -174,7 +203,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({ roomId, players, myId,
           <Icon name="copy" size={16} />
           {copied === "ok" ? "Copied" : copied === "fail" ? "Copy failed" : "Copy code"}
         </button>
-        {!wide &&
+        {!inlineInvite &&
           (registered ? (
             <button
               ref={toggleRef}
@@ -251,11 +280,16 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({ roomId, players, myId,
 
       <div className="wr__body">
         {codeBlock}
-        {wide && invitePanel}
+        {inlineInvite && invitePanel}
         <div className="wr__stage" ref={setStageEl}>
           <div
             className="wr__circle"
-            style={{ top: px(-shift), width: px(stage.w), height: px(stage.h + shift) }}
+            style={{
+              top: px(circleTop),
+              width: px(stage.w / scale),
+              height: px(circleH),
+              transform: `scale(${scale})`,
+            }}
           >
             <ul className="wr-seats" aria-label="Seats">
               {others.slice(0, MAX_SEATS - 1).map((p, i) => (
@@ -305,15 +339,12 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({ roomId, players, myId,
         {foot}
       </div>
 
-      {!wide && inviteOpen && registered && (
+      {sheetOpen && (
         <div
           id="wr-invite-sheet"
           role="dialog"
           aria-label="Invite friends"
           className="wr-sheet"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") closeInvite();
-          }}
         >
           <div className="wr-sheet__head">
             <h2 className="wr-invite__title">Invite friends</h2>

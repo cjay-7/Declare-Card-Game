@@ -33,7 +33,7 @@
 
 /* Seat stage: the circle is drawn by absolute positions from layoutTable. */
 .wr__stage { position: relative; flex: 1 1 0; min-height: 0; }
-.wr__circle { position: absolute; left: 0; pointer-events: none; }
+.wr__circle { position: absolute; left: 0; transform-origin: 0 0; pointer-events: none; }
 .wr-seats { list-style: none; margin: 0; padding: 0; }
 .wr-seat { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
 .wr-seat__block { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 3px; max-width: 100%; }
@@ -53,7 +53,7 @@
   border: 2px dashed var(--on-surface-muted);
   background-color: transparent;
 }
-.wr-seat .name-plate { max-width: 100%; min-width: 0; }
+.wr-seat .name-plate { max-width: calc(100% + 24px); min-width: 0; }
 .wr-seat .name-plate__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .wr-seat__open { font-size: 12px; font-weight: 700; line-height: 22px; color: var(--primary); white-space: nowrap; }
 
@@ -76,6 +76,14 @@
 .wr-foot__wait { margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: var(--text-base); font-weight: 700; color: var(--on-surface-variant); }
 .wr-start { min-height: 52px; font-size: 1.125rem; }
 
+/* Short phones: keep the room code and Start, drop the secondary lines so the circle gets the room. */
+@media (max-width: 767px) and (max-height: 760px) {
+  .wr-code__label, .wr-foot__status { display: none; }
+  .wr-code { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; }
+  .wr-code__row { margin-top: 0; }
+  .wr-code__row .dc-btn-quiet:not(a) { padding: 0; width: 44px; font-size: 0; gap: 0; }
+}
+
 /* Invite list: a sheet over the table on phones, a panel in the left column on wide screens. */
 .wr-invite__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--primary); }
 .wr-sheet {
@@ -94,6 +102,7 @@
 
 @media (min-width: 768px) {
   .wr { --wr-pad: 24px; }
+  .wr-sheet { inset-block-start: 72px; }
   .wr__body {
     inset: 72px auto 0 0;
     width: clamp(320px, 36%, 460px);

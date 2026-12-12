@@ -193,9 +193,10 @@ function eventChip(
       return { text: `${who} discarded ${card}`, power, icon: POWER_ICON[power] };
     }
     case "elimination":
-      return lastAction.message?.startsWith("Invalid")
-        ? { text: `${who} missed an elimination`, power: "skip", icon: "warning" }
-        : { text: `${who} eliminated a card`, power: "plain", icon: "cross" };
+      // Never announce a failed elimination: saying it missed tells the table
+      // the attempted card did not match the discard.
+      if (lastAction.message?.startsWith("Invalid")) return null;
+      return { text: `${who} eliminated a card`, power: "plain", icon: "cross" };
     case "elimination-transfer":
       return lastAction.message
         ? { text: lastAction.message, power: "plain", icon: "swap" }

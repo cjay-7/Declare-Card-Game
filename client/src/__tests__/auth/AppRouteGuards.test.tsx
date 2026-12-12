@@ -54,7 +54,7 @@ describe("App route guards", () => {
     await mountAt("/register");
     expect(window.location.pathname).toBe("/register");
     expect(screen.getByRole("button", { name: "Save Account" })).toBeInTheDocument();
-    expect(screen.getByText(/Save your account to keep your profile/)).toBeInTheDocument();
+    expect(screen.getByText(/your scores and your friends on any device/)).toBeInTheDocument();
   });
 
   it("a guest can open /login", async () => {

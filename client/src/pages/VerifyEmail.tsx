@@ -1,7 +1,7 @@
 import "./screens.css";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, Spinner, Typography } from "@material-tailwind/react";
+import { Spinner } from "@material-tailwind/react";
 import { useAuth } from "../contexts/AuthContext";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
@@ -53,36 +53,32 @@ export default function VerifyEmail() {
 
   if (result === "working") {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-3">
+      <div className="dc-page flex flex-col items-center justify-center gap-3">
         <Spinner className="w-8 h-8" color="primary" />
-        <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>Confirming your email&hellip;</Typography>
+        <p className="dc-lede">Confirming your email&hellip;</p>
       </div>
     );
   }
 
   const ok = result === "done";
   return (
-    <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
-      <Card
-        className="w-full dc-card text-center"
-        style={{
-          maxWidth: "var(--container-md)",
-        }}
-      >
-        <Card.Body className="px-6 sm:px-8 py-8 space-y-5">
-          <Typography as="h1" className="dc-heading" style={{ fontSize: "var(--text-xl)" }}>
-            {ok ? "Email confirmed" : "Couldn't confirm your email"}
-          </Typography>
-          <Typography role={ok ? "status" : "alert"} style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-            {ok ? "Thanks. Your email address is confirmed." : `${message} You can request a new link from the lobby.`}
-          </Typography>
-          <Typography style={{ fontSize: "var(--text-sm)" }}>
-            <Link to="/lobby" className="dc-link">
-              Go to the lobby
-            </Link>
-          </Typography>
-        </Card.Body>
-      </Card>
+    <main className="dc-page dc-auth-page">
+      <div className="dc-auth-corner" aria-hidden="true">
+        <span className="dc-brand">
+          <img src="/logo-mark.svg" alt="" />
+          <span>DECLARE</span>
+        </span>
+      </div>
+      <div className="dc-card dc-card--center">
+        <img src="/logo-mark.svg" alt="" aria-hidden="true" style={{ height: 52, width: "auto" }} />
+        <h1 className="dc-title">{ok ? "Email confirmed" : "Couldn't confirm your email"}</h1>
+        <p className="dc-lede" role={ok ? "status" : "alert"} style={{ fontSize: "var(--text-base)", lineHeight: 1.5 }}>
+          {ok ? "Thanks. Your email address is confirmed." : `${message} You can request a new link from the lobby.`}
+        </p>
+        <Link to="/lobby" className="dc-btn dc-btn-primary dc-btn--lg dc-btn--block">
+          Go to the lobby
+        </Link>
+      </div>
     </main>
   );
 }

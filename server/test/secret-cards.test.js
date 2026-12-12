@@ -374,6 +374,26 @@ describe("quirk: a second draw is refused", () => {
   });
 });
 
+describe("play again after a declare", () => {
+  test("a card held at the declare does not carry into the next round", async () => {
+    const g = await startedGame(2);
+    const [a, b] = g.socks;
+    await draw(g, a);
+    const ended = nextEvent(b, "game-state-update", { filter: (x) => x.gameStatus === "ended" });
+    a.emit("declare", { roomId: g.id, declaredRanks: [] });
+    await ended;
+    const again = nextEvent(a, "game-state-update", { filter: (x) => x.gameStatus === "playing" });
+    a.emit("start-game", { roomId: g.id });
+    const st = await again;
+    assert.equal(st.drawnCard ?? null, null);
+    assert.equal(st.drawnCardPlayer ?? null, null);
+    assert.equal(st.turnTimer.phase, "draw");
+    assert.equal(st.deckCount, 52 - 8);
+    const r = await raw(a, g.id);
+    assert.equal(r.drawnCard, null);
+  });
+});
+
 describe("quirk: eliminations never touch the current player's pending power", () => {
   /** a draws and discards a 7 and is left with the 7 power pending; a's card 0 is also a 7. */
   async function sevenPending() {

@@ -868,6 +868,10 @@ io.on("connection", (socket) => {
     room.gameStatus = "playing";
     room.currentPlayerIndex = 0;
     room.firstCardDrawn = false; // Reset on game start
+    // A card still held when the last round was declared belongs to no one now (left in place,
+    // it put the first player of the new round straight into a keep phase with a stale card)
+    room.drawnCard = null;
+    room.drawnCardPlayer = null;
     room.eliminationUsedThisRound = false; // Reset elimination flag on game start
 
     console.log(

@@ -1,0 +1,43 @@
+# HawkScan config for the Declare game server's REST API.
+# Scan a LOCAL copy of the stack, never production: an active scan sends attack payloads
+# and would fill the real database with junk accounts, friend requests and notifications.
+#
+#   APP_HOST=http://localhost:4030 AUTH_TOKEN=<token of a throwaway local user> hawk scan
+#
+# Assumptions recorded during setup (2026-12-12):
+# - REST spec is hand-derived (server/openapi.yaml); the server does not serve one.
+# - Socket.IO (/socket.io) carries the live game and is not covered by this REST scan.
+# - The built client is static files served by Nginx in production; its headers are checked
+#   on the live site separately, not by this scan.
+# - /api/auth/login, /register and /claim are rate limited (30 per 15 min per client), so
+#   injection tests on them are partly throttled to 429s by design.
+app:
+  applicationId: ${APP_ID:8ca9fbfe-054f-49b1-bf1f-5874261992cb}
+  env: ${APP_ENV:Development}
+  host: ${APP_HOST:http://localhost:4030}
+  openApiConf:
+    filePath: server/openapi.yaml
+  authentication:
+    external:
+      values:
+        - type: TOKEN
+          tokenType: Bearer
+          value:
+            name: Authorization
+            val: ${AUTH_TOKEN}
+    testPath:
+      path: /api/auth/me
+      success: ".*200.*"
+      requestMethod: GET
+hawk:
+  spider:
+    base: false
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  - name: _STACKHAWK_GIT_COMMIT_SHA
+    value: ${COMMIT_SHA:none}
+  - name: _STACKHAWK_GIT_BRANCH
+    value: ${BRANCH_NAME:none}
+  - name: git_origin
+    value: cjay-7/Declare-Card-Game

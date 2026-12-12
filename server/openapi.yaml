@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: Declare game server REST API
+  version: "1.0"
+  description: >
+    Hand-derived from server/src/routes (auth.js, friends.js, profile.js) and the mounts in
+    server/index.js. The real-time game runs over Socket.IO (/socket.io), which is not REST and
+    is not described here. Keep this file in step with the routers when they change.
+servers:
+  - url: /
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Credentials:
+      type: object
+      properties:
+        email: { type: string, example: scan-probe@example.test }
+        password: { type: string, example: Probe-password-123 }
+        displayName: { type: string, example: Probe }
+paths:
+  /api/auth/register:
+    post:
+      summary: Create a password account
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses: { "201": { description: created }, "400": { description: bad input }, "409": { description: email taken } }
+  /api/auth/login:
+    post:
+      summary: Sign in with email and password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, example: scan-probe@example.test }
+                password: { type: string, example: Probe-password-123 }
+      responses: { "200": { description: ok }, "401": { description: bad credentials } }
+  /api/auth/logout:
+    post:
+      summary: Sign out (client drops the token)
+      responses: { "200": { description: ok } }
+  /api/auth/me:
+    get:
+      summary: The signed-in user
+      security: [ { bearer: [] } ]
+      responses: { "200": { description: ok }, "401": { description: no or bad token } }
+  /api/auth/verify-email:
+    post:
+      summary: Redeem an email confirmation token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token: { type: string, example: abcdef0123456789 }
+      responses: { "200": { description: ok }, "400": { description: invalid or expired } }
+  /api/auth/resend-verification:
+    post:
+      summary: Send the confirmation email again
+      security: [ { bearer: [] } ]
+      responses: { "200": { description: ok }, "429": { description: rate limited } }
+  /api/auth/guest:
+    post:
+      summary: Start a guest profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string, example: Guest }
+                clientId: { type: string, example: 3f1c2b9e-1111-4222-8333-944455556666 }
+      responses: { "201": { description: created }, "429": { description: rate limited } }
+  /api/auth/claim:
+    post:
+      summary: Turn a guest into a saved account
+      security: [ { bearer: [] } ]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses: { "200": { description: ok }, "400": { description: not a guest or bad input }, "409": { description: email taken } }
+  /api/auth/providers:
+    get:
+      summary: Which sign-in providers are enabled
+      responses: { "200": { description: ok } }
+  /api/auth/google/claim-start:
+    post:
+      summary: Begin saving a guest through Google
+      security: [ { bearer: [] } ]
+      responses: { "200": { description: ok }, "400": { description: not a guest } }
+  /api/auth/google/claim-complete:
+    post:
+      summary: Finish saving a guest through Google
+      security: [ { bearer: [] } ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                link: { type: string, example: link-ticket }
+      responses: { "200": { description: ok }, "400": { description: bad ticket } }
+  /api/auth/google:
+    get:
+      summary: Redirect to Google sign-in
+      parameters:
+        - { name: state, in: query, schema: { type: string, example: csrfstate1234 } }
+        - { name: claim, in: query, schema: { type: string, example: claimtoken } }
+      responses: { "302": { description: redirect } }
+  /api/auth/google/callback:
+    get:
+      summary: Google redirects back here
+      parameters:
+        - { name: state, in: query, schema: { type: string, example: csrfstate1234 } }
+        - { name: code, in: query, schema: { type: string, example: authcode } }
+      responses: { "302": { description: redirect to the client } }
+  /api/friends:
+    get:
+      summary: Accepted friends with online status
+      security: [ { bearer: [] } ]
+      responses: { "200": { description: ok }, "401": { description: no token } }
+  /api/friends/add:
+    post:
+      summary: Send a friend request by friend code
+      security: [ { bearer: [] } ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                friendCode: { type: string, example: ABC123 }
+                displayName: { type: string, example: Friend }
+      responses: { "200": { description: ok }, "404": { description: no such code } }
+  /api/friends/respond:
+    post:
+      summary: Accept or decline a friend request
+      security: [ { bearer: [] } ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: { type: string, format: uuid, example: 3f1c2b9e-1111-4222-8333-944455556666 }
+                status: { type: string, enum: [accepted, declined], example: accepted }
+      responses: { "200": { description: ok }, "400": { description: bad input }, "404": { description: not found } }
+  /api/friends/requests:
+    get:
+      summary: Pending incoming friend requests
+      security: [ { bearer: [] } ]
+      responses: { "200": { description: ok } }
+  /api/friends/notifications:
+    get:
+      summary: Notifications for the signed-in user
+      security: [ { bearer: [] } ]
+      responses: { "200": { description: ok } }
+  /api/friends/notifications/read:
+    post:
+      summary: Mark notifications read
+      security: [ { bearer: [] } ]
+      responses: { "200": { description: ok } }
+  /api/profile/display-name:
+    patch:
+      summary: Rename yourself
+      security: [ { bearer: [] } ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string, example: Renamed }
+      responses: { "200": { description: ok }, "400": { description: bad name } }

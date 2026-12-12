@@ -24,44 +24,50 @@ interface DiscardPileProps {
   topCard: CardType | null;
   count: number;
   onDiscardClick?: () => void;
+  /** DISCARD caption under the pile (ladder rung: short screens drop it). */
+  showLabel?: boolean;
 }
 
 const DiscardPile: React.FC<DiscardPileProps> = ({
   topCard,
+  count,
   onDiscardClick,
+  showLabel = true,
 }) => {
   const isClickable = !!onDiscardClick;
 
-  if (!topCard) {
-    return (
-      <div
-        className={`
-          uniform-card
-          bg-surface-container-high border-2 border-outline
-          rounded-lg shadow-lg
-          flex items-center justify-center
-          transition-all duration-200
-          box-border
-          flex-shrink-0
-          ${isClickable
-            ? "cursor-pointer hover:scale-105 hover:border-success-fg hover:bg-surface-container-highest"
-            : "cursor-default"
-          }
-        `}
-        onClick={onDiscardClick}
-      >
-        <span className="text-on-surface-variant text-sm font-semibold">Empty</span>
-      </div>
-    );
-  }
-
   return (
-    <Card
-      suit={topCard.suit}
-      rank={topCard.rank}
-      isRevealed={true}
-      onClick={onDiscardClick}
-    />
+    <div className="pile" data-count={count}>
+      {topCard ? (
+        <Card
+          suit={topCard.suit}
+          rank={topCard.rank}
+          isRevealed={true}
+          onClick={onDiscardClick}
+        />
+      ) : (
+        <div
+          className={`uniform-card pile__empty ${isClickable ? "pile__empty--target" : ""}`}
+          onClick={onDiscardClick}
+          {...(isClickable
+            ? {
+                role: "button",
+                tabIndex: 0,
+                "aria-label": "Discard pile, empty",
+                onKeyDown: (e: React.KeyboardEvent) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onDiscardClick?.();
+                  }
+                },
+              }
+            : {})}
+        >
+          <span>Empty</span>
+        </div>
+      )}
+      {showLabel && <span className="pile-caption">DISCARD</span>}
+    </div>
   );
 };
 

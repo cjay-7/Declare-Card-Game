@@ -134,7 +134,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
               {p.name.charAt(0).toUpperCase()}
             </span>
             <span className="end-row__name">
-              <span>
+              <span title={p.name}>
                 {p.name}
                 {p.id === myPlayer?.id ? " (you)" : ""}
               </span>

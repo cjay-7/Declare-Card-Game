@@ -727,7 +727,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           }}
         >
           <div className="own-panel__label">
-            <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} timer={turnTimer} myId={myPlayer?.id} />
+            <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} timer={powerAvailable ? null : turnTimer} myId={myPlayer?.id} />
             <YouLabel cardCount={activeCardCount} showYou={gameEnded || !isPlayerTurn} />
           </div>
           <div className="own-panel__hand">

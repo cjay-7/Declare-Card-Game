@@ -1,34 +1,62 @@
 import "../pages/screens.css";
-import { Wordmark } from "./Wordmark";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useGameContext } from "../contexts/GameContext";
 import { useAuth } from "../contexts/AuthContext";
 import VerifyEmailBanner from "./VerifyEmailBanner";
 import { Icon } from "./Icon";
 import ActiveGameBanner from "./ActiveGameBanner";
 import GameInstructionsModal from "./GameInstructionsModal";
-import FriendsPanel from "./FriendsPanel";
+import FriendsPanel, { FriendsContent, useFriends } from "./FriendsPanel";
 import InviteNotification from "./InviteNotification";
 import socket from "../socket";
 import { renameDisplayName, type ProfileUser } from "../utils/profileApi";
-import { Button, Input, IconButton, Typography, Card, Navbar, Avatar, Chip, Alert, Tooltip, Collapse } from "@material-tailwind/react";
 
 interface LobbyProps {
   onJoinRoom: (roomId: string, playerName: string) => void;
   onLogout: () => void;
 }
 
+const CODE_LENGTH = 6;
+// The server rejects a 7th player with this exact message (join-room cap)
+const TABLE_FULL_MESSAGE = "This table is full (6 players max)";
+
+const generateRandomRoomId = () => Math.random().toString(36).substring(2, 8).toUpperCase().padEnd(CODE_LENGTH, "X");
+
+// >= 768px is the two-column layout; below it the phone layout with a friends drawer
+function useWide() {
+  const query = "(min-width: 768px)";
+  const supported = typeof window !== "undefined" && typeof window.matchMedia === "function";
+  const [wide, setWide] = useState(() => (supported ? window.matchMedia(query).matches : false));
+  useEffect(() => {
+    if (!supported) return;
+    const mq = window.matchMedia(query);
+    const onChange = () => setWide(mq.matches);
+    onChange();
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, [supported]);
+  return wide;
+}
+
+const PencilIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+  </svg>
+);
+
 const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
   const [roomId, setRoomId] = useState("");
   const [roomError, setRoomError] = useState("");
+  const [codeFocused, setCodeFocused] = useState(false);
   const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
   const [isFriendsOpen, setIsFriendsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [invitedNames, setInvitedNames] = useState<string[]>([]);
   const { setPlayerName } = useGameContext();
   const { user, token: authToken } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const wide = useWide();
 
   // Inline rename of the display name
   const [isEditingName, setIsEditingName] = useState(false);
@@ -39,6 +67,30 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
   const [nameOverride, setNameOverride] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const editButtonRef = useRef<HTMLButtonElement>(null);
+
+  const isGuest = !!user?.isGuest;
+  const isMockMode = socket.getMode() === "mock";
+  const friendsEnabled = !!user && !isGuest && !isMockMode;
+  const friends = useFriends(friendsEnabled);
+  const pendingRequests = friends.requests.length;
+
+  // A join that the server refused (table full). The text can arrive as a route state
+  // (`navigate("/lobby", { state: { joinError } })` after the game screen is left) or as a
+  // socket `error` while the lobby is still showing.
+  const [joinError, setJoinError] = useState<string>(() => {
+    const fromRoute = (location.state as { joinError?: string } | null)?.joinError;
+    return typeof fromRoute === "string" ? fromRoute : "";
+  });
+  useEffect(() => {
+    const onError = (e: { message?: string } | string) => {
+      const message = typeof e === "string" ? e : e?.message;
+      if (message === TABLE_FULL_MESSAGE) setJoinError(message);
+    };
+    socket.on("error", onError);
+    return () => {
+      socket.off("error", onError);
+    };
+  }, []);
 
   // `auth-user-updated` (window CustomEvent, detail = the updated user object) is dispatched
   // after the profile changes. Lobby uses it to refresh the shown name immediately; the
@@ -56,8 +108,12 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
     if (isEditingName) nameInputRef.current?.focus();
   }, [isEditingName]);
 
-  const isGuest = !!user?.isGuest;
-  const isMockMode = socket.getMode() === "mock";
+  useEffect(() => {
+    if (isFriendsOpen && friendsEnabled) friends.refresh();
+    // refresh identity changes with the token only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFriendsOpen]);
+
   const currentPlayerId = socket.getCurrentPlayer();
   const mockPlayerName = currentPlayerId === "player1" ? "Player 1" : "Player 2";
   const playerName = isMockMode ? mockPlayerName : (nameOverride ?? user?.displayName ?? "");
@@ -114,15 +170,27 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
     }
   };
 
+  const joinRoom = (id: string) => {
+    setRoomError("");
+    setJoinError("");
+    setPlayerName(playerName);
+    onJoinRoom(id, playerName);
+    navigate("/game");
+  };
+
   const handleJoin = () => {
     if (!roomId) {
       setRoomError("Please enter a room ID");
       return;
     }
-    setRoomError("");
-    setPlayerName(playerName);
-    onJoinRoom(roomId, playerName);
-    navigate("/game");
+    joinRoom(roomId);
+  };
+
+  // Start a table: a fresh code, then straight in
+  const handleNewRoom = () => {
+    const id = generateRandomRoomId();
+    setRoomId(id);
+    joinRoom(id);
   };
 
   const handleRejoin = (activeRoomId: string, seatName: string) => {
@@ -133,337 +201,266 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
 
   const handleInviteJoin = (inviteRoomId: string) => {
     setRoomId(inviteRoomId);
-    setPlayerName(playerName);
-    onJoinRoom(inviteRoomId, playerName);
-    navigate("/game");
-  };
-
-  const generateRandomRoomId = () => {
-    setRoomId(Math.random().toString(36).substring(2, 8).toUpperCase());
-    setRoomError("");
+    joinRoom(inviteRoomId);
   };
 
   const handleCopyRoomId = async () => {
     if (!roomId) return;
-    await navigator.clipboard.writeText(roomId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(roomId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard blocked: the code is on screen
+    }
   };
 
-  const handleInviteSent = (_friendId: string, friendName: string) => {
-    setInvitedNames((prev) => [...prev, friendName]);
-    setTimeout(
-      () => setInvitedNames((prev) => prev.filter((n) => n !== friendName)),
-      3000
-    );
-  };
+  const describedBy = [roomError && "room-error", joinError && "join-error"].filter(Boolean).join(" ") || undefined;
+  const activeTile = Math.min(roomId.length, CODE_LENGTH - 1);
 
-  return (
-    <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
-      <Card
-        className="w-full dc-card"
-        style={{ maxWidth: "var(--container-md)" }}
-      >
-        <Card.Header className="text-center pt-8 px-6 sm:px-8 pb-0">
-          <Typography as="h1" className="flex justify-center">
-            <span className="sr-only">Declare</span>
-            <span aria-hidden="true"><Wordmark size="md" /></span>
-          </Typography>
-          <Typography className="mt-1" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-            A multiplayer card game
-          </Typography>
-        </Card.Header>
+  const brand = (
+    <>
+      <h1 className="dc-sr-only">Declare</h1>
+      <span className="dc-brand" aria-hidden="true">
+        <img src="/logo-mark.svg" alt="" />
+        <span>DECLARE</span>
+      </span>
+    </>
+  );
 
-        <Card.Body className="px-6 sm:px-8 pt-6 pb-2">
-          {/* Player Info Navbar */}
-          <Navbar
-            className="dc-panel p-3.5 mb-6"
-            style={{
-              borderRadius: "var(--radius-xl)",
-            }}
-          >
-            <div className="flex items-center justify-between w-full">
-              <div className="flex items-center gap-3">
-                <Avatar
-                  as="div"
-                  alt={playerName}
-                  size="sm"
-                  className="dc-avatar font-bold flex items-center justify-center rounded-full"
-                  style={{ fontSize: "var(--text-sm)" }}
-                >
-                  {playerName[0]?.toUpperCase() ?? "?"}
-                </Avatar>
-                <div>
-                  <Typography className="uppercase tracking-wider font-semibold" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
-                    Playing as
-                  </Typography>
-                  {isEditingName ? (
-                    <div className="mt-0.5">
-                      <label htmlFor="lobby-display-name" className="sr-only">Display name</label>
-                      <div className="flex items-center gap-1">
-                        <Input
-                          id="lobby-display-name"
-                          ref={nameInputRef}
-                          type="text"
-                          size="sm"
-                          maxLength={30}
-                          value={nameDraft}
-                          disabled={savingName}
-                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setNameDraft(e.target.value); setNameError(""); }}
-                          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                            if (e.key === "Enter") { e.preventDefault(); saveName(); }
-                            else if (e.key === "Escape") { e.preventDefault(); cancelEditName(); }
-                          }}
-                          aria-invalid={!!nameError}
-                          aria-describedby={nameError ? "display-name-error" : undefined}
-                          isError={!!nameError}
-                          color="primary"
-                          className="dc-input dark"
-                        />
-                        <Button className="dc-btn-primary" size="sm" color="primary" onClick={saveName} disabled={savingName} aria-label="Save display name" style={{ fontSize: "var(--text-xs)" }}>
-                          {savingName ? "Saving" : "Save"}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={cancelEditName} disabled={savingName} aria-label="Cancel renaming" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
-                          Cancel
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-1 mt-0.5">
-                      <Typography className="font-semibold dc-on" style={{ fontSize: "var(--text-base)" }}>
-                        {playerName}
-                      </Typography>
-                      {!isMockMode && user && (
-                        <IconButton
-                          ref={editButtonRef}
-                          variant="ghost"
-                          size="sm"
-                          onClick={startEditName}
-                          aria-label="Edit display name"
-                          style={{ color: "var(--on-surface-variant)" }}
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.768-6.768a2.5 2.5 0 113.536 3.536L12.536 16.536 8 18l1-5z" />
-                          </svg>
-                        </IconButton>
-                      )}
-                    </div>
-                  )}
-                  <div aria-live="polite" role="status">
-                    {nameError && (
-                      <Typography id="display-name-error" style={{ color: "var(--error)", fontSize: "var(--text-xs)" }}>{nameError}</Typography>
-                    )}
-                  </div>
-                  {isGuest && (
-                    <Chip isPill size="sm" variant="ghost" className="mt-0.5 inline-flex">
-                      <Chip.Label style={{ fontSize: "var(--text-xs)" }}>Guest</Chip.Label>
-                    </Chip>
-                  )}
-                  {user?.friendCode && (
-                    <Chip isPill size="sm" variant="ghost" color="primary" className="mt-0.5 inline-flex">
-                      <Chip.Label className="font-mono" style={{ fontSize: "var(--text-xs)" }}>#{user.friendCode}</Chip.Label>
-                    </Chip>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {!isMockMode && (
-                  <>
-                    <Tooltip>
-                      <Tooltip.Trigger
-                        as={IconButton}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => (isGuest ? navigate("/register") : setIsFriendsOpen(true))}
-                        aria-label={isGuest ? "Save your account to add friends" : "Open friends panel"}
-                        style={{ color: "var(--on-surface-variant)" }}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                      </Tooltip.Trigger>
-                      <Tooltip.Content
-                        className="px-2 py-1"
-                        style={{
-                          backgroundColor: "var(--surface-container-highest)",
-                          color: "var(--on-surface)",
-                          fontSize: "var(--text-xs)",
-                          borderRadius: "var(--radius-sm)",
-                        }}
-                      >
-                        {isGuest ? "Save your account to add friends" : "Friends"}
-                      </Tooltip.Content>
-                    </Tooltip>
-                    {isGuest && (
-                      <Button className="dc-btn-outline"
-                        variant="outline"
-                        color="primary"
-                        size="sm"
-                        onClick={() => navigate("/register")}
-                        style={{ fontSize: "var(--text-xs)" }}
-                      >
-                        Save account
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleSignOut}
-                      style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}
-                    >
-                      Sign out
-                    </Button>
-                  </>
-                )}
-                {isMockMode && (
-                  <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
-                    Use switcher (top right)
-                  </Typography>
-                )}
-              </div>
-            </div>
-          </Navbar>
-
-          <ActiveGameBanner onRejoin={handleRejoin} />
-          <VerifyEmailBanner />
-
-          <div className="space-y-4">
-            {/* Room ID input */}
-            <div>
-              <label
-                htmlFor="lobby-room-id"
-                className="block mb-1.5 font-medium uppercase tracking-wider"
-                style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}
-              >
-                Room ID
-              </label>
-              <div className="flex gap-2">
-                <Input
-                  id="lobby-room-id"
-                  type="text"
-                  placeholder="Enter room ID"
-                  value={roomId}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setRoomId(e.target.value.toUpperCase()); setRoomError(""); }}
-                  aria-invalid={!!roomError}
-                  aria-describedby={roomError ? "room-error" : undefined}
-                  isError={!!roomError}
-                  color="primary"
-                  className="dc-input dark flex-1"
-                />
-                <Tooltip>
-                  <Tooltip.Trigger as={IconButton} variant="outline" onClick={generateRandomRoomId} aria-label="Generate random room ID" className="flex-shrink-0">
-                    <Icon name="refresh" size={18} />
-                  </Tooltip.Trigger>
-                  <Tooltip.Content
-                    className="px-2 py-1"
-                    style={{
-                      backgroundColor: "var(--surface-container-highest)",
-                      color: "var(--on-surface)",
-                      fontSize: "var(--text-xs)",
-                      borderRadius: "var(--radius-sm)",
-                    }}
-                  >
-                    Random room ID
-                  </Tooltip.Content>
-                </Tooltip>
-                {roomId && (
-                  <Tooltip>
-                    <Tooltip.Trigger as={IconButton} variant="outline" onClick={handleCopyRoomId} aria-label="Copy room code" className="flex-shrink-0">
-                      {copied ? "\u2713" : "\uD83D\uDCCB"}
-                    </Tooltip.Trigger>
-                    <Tooltip.Content
-                      className="px-2 py-1"
-                      style={{
-                        backgroundColor: "var(--surface-container-highest)",
-                        color: "var(--on-surface)",
-                        fontSize: "var(--text-xs)",
-                        borderRadius: "var(--radius-sm)",
-                      }}
-                    >
-                      Copy room code
-                    </Tooltip.Content>
-                  </Tooltip>
-                )}
-              </div>
-              {roomError && (
-                <Alert color="error" variant="ghost" className="mt-1.5 py-1 px-2" style={{ borderRadius: "var(--radius-md)" }}>
-                  <Alert.Content>
-                    <Typography id="room-error" role="alert" style={{ fontSize: "var(--text-xs)" }}>{roomError}</Typography>
-                  </Alert.Content>
-                </Alert>
-              )}
-              {copied && (
-                <Alert color="success" variant="ghost" className="mt-1 py-1 px-2" style={{ borderRadius: "var(--radius-md)" }}>
-                  <Alert.Content>
-                    <Typography style={{ fontSize: "var(--text-xs)" }}>Room code copied!</Typography>
-                  </Alert.Content>
-                </Alert>
-              )}
-
-              {/* Invite friends section — collapses when no room ID */}
-              <Collapse open={!!roomId && !isMockMode && !isGuest}>
-                <Button
-                  variant="outline"
-                  color="primary"
-                  isFullWidth
-                  size="sm"
-                  onClick={() => setIsFriendsOpen(true)}
-                  className="dc-btn-outline mt-2 font-semibold"
-                  style={{ fontSize: "var(--text-xs)" }}
-                >
-                  Invite Friends &rarr;
-                </Button>
-              </Collapse>
-
-              {/* Invited confirmation */}
-              {invitedNames.length > 0 && (
-                <Alert color="success" variant="ghost" className="mt-1 py-1 px-2" style={{ borderRadius: "var(--radius-md)" }}>
-                  <Alert.Content>
-                    <Typography style={{ fontSize: "var(--text-xs)" }}>Invited: {invitedNames.join(", ")}</Typography>
-                  </Alert.Content>
-                </Alert>
-              )}
-            </div>
-
-            <div className="flex flex-col space-y-3">
-              <Button
-                onClick={handleJoin}
-                disabled={!roomId}
-                variant="gradient"
-                color="primary"
-                isFullWidth
-                className="dc-btn-primary py-3.5 font-bold tracking-wide"
-                style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
-              >
-                {`Join Room${roomId ? ` \u00B7 ${roomId}` : ""}`}
-              </Button>
-            </div>
-
-            <div className="pt-2" style={{ borderTop: "var(--border-subtle)" }}>
-              <Button
-                variant="ghost"
-                isFullWidth
-                onClick={() => setIsInstructionsOpen(true)}
-                style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}
-              >
-                How to Play
-              </Button>
+  const playerCard = (
+    <section className="lobby-player" aria-label="Your profile">
+      <span className="dc-avatar dc-avatar--lg" aria-hidden="true">{playerName[0]?.toUpperCase() ?? "?"}</span>
+      <div className="lobby-player__body">
+        <span className="lobby-player__kicker">Playing as</span>
+        {isEditingName ? (
+          <div className="lobby-rename">
+            <label htmlFor="lobby-display-name" className="dc-sr-only">Display name</label>
+            <input
+              id="lobby-display-name"
+              ref={nameInputRef}
+              type="text"
+              className={`dc-input${nameError ? " dc-input--error" : ""}`}
+              maxLength={30}
+              value={nameDraft}
+              disabled={savingName}
+              onChange={(e) => { setNameDraft(e.target.value); setNameError(""); }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") { e.preventDefault(); saveName(); }
+                else if (e.key === "Escape") { e.preventDefault(); cancelEditName(); }
+              }}
+              aria-invalid={!!nameError}
+              aria-describedby={nameError ? "display-name-error" : undefined}
+            />
+            <div className="lobby-rename__row">
+              <button type="button" className="dc-btn dc-btn-primary" onClick={saveName} disabled={savingName} aria-label="Save display name">
+                {savingName ? "Saving" : "Save"}
+              </button>
+              <button type="button" className="dc-btn dc-btn-outline" onClick={cancelEditName} disabled={savingName} aria-label="Cancel renaming">
+                Cancel
+              </button>
             </div>
           </div>
-        </Card.Body>
-      </Card>
+        ) : (
+          <div className="lobby-player__name-row">
+            <span className="lobby-player__name">{playerName}</span>
+            {!isMockMode && user && (
+              <button ref={editButtonRef} type="button" className="dc-icon-btn" onClick={startEditName} aria-label="Edit display name">
+                <PencilIcon />
+              </button>
+            )}
+          </div>
+        )}
+        <div aria-live="polite" role="status">
+          {nameError && (
+            <span id="display-name-error" style={{ color: "var(--error)", fontSize: "var(--text-xs)" }}>{nameError}</span>
+          )}
+        </div>
+        {isGuest && <span className="dc-chip">Guest</span>}
+        {!wide && user?.friendCode && <span className="dc-chip dc-chip--mono">#{user.friendCode}</span>}
+      </div>
+      {!isMockMode && isGuest && (
+        <div className="lobby-player__actions">
+          <button type="button" className="dc-btn dc-btn-gold" onClick={() => navigate("/register")}>
+            Save account
+          </button>
+        </div>
+      )}
+      {isMockMode && <span className="dc-note">Use switcher (top right)</span>}
+    </section>
+  );
+
+  const startCard = (
+    <section className="lobby-panel lobby-start" aria-labelledby="start-title">
+      <div>
+        <h2 id="start-title" className="lobby-start__title">START A TABLE</h2>
+        <p className="lobby-start__lede" style={{ marginTop: 4 }}>
+          Open a room for 2 to 6 players and send the code to your friends.
+        </p>
+      </div>
+      <button type="button" className="dc-btn dc-btn-primary dc-btn--lg dc-btn--block dc-btn--new" onClick={handleNewRoom}>
+        NEW ROOM
+      </button>
+      <div className="dc-divider" aria-hidden="true">Or join with a code</div>
+      <div className="lobby-join">
+        <div className="lobby-code" data-focus={codeFocused}>
+          <label htmlFor="lobby-room-id" className="dc-sr-only">Room ID</label>
+          <input
+            id="lobby-room-id"
+            type="text"
+            className="lobby-code__input"
+            value={roomId}
+            maxLength={CODE_LENGTH}
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            onChange={(e) => {
+              setRoomId(e.target.value.toUpperCase().replace(/\s/g, "").slice(0, CODE_LENGTH));
+              setRoomError("");
+              setJoinError("");
+            }}
+            onFocus={() => setCodeFocused(true)}
+            onBlur={() => setCodeFocused(false)}
+            onKeyDown={(e) => { if (e.key === "Enter" && roomId) { e.preventDefault(); handleJoin(); } }}
+            aria-invalid={!!(roomError || joinError)}
+            aria-describedby={describedBy}
+          />
+          <div className="lobby-code__tiles" aria-hidden="true">
+            {Array.from({ length: CODE_LENGTH }, (_, i) => (
+              <span
+                key={i}
+                className="lobby-tile"
+                data-filled={i < roomId.length}
+                data-active={codeFocused && i === activeTile && roomId.length < CODE_LENGTH}
+              >
+                {roomId[i] ?? ""}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="lobby-join__row">
+          <button
+            type="button"
+            className="dc-btn dc-btn-outline dc-btn--md dc-btn-join"
+            onClick={handleJoin}
+            disabled={!roomId}
+          >
+            {`Join Room${roomId ? ` · ${roomId}` : ""}`}
+          </button>
+          {roomId && (
+            <button type="button" className="dc-icon-btn dc-icon-btn--ring" onClick={handleCopyRoomId} aria-label="Copy room code">
+              <Icon name={copied ? "check" : "copy"} size={18} />
+            </button>
+          )}
+        </div>
+        {roomError && <p id="room-error" role="alert" className="lobby-error">{roomError}</p>}
+        {joinError && <p id="join-error" role="alert" className="lobby-error">{joinError}</p>}
+        {copied && <p role="status" className="dc-note">Room code copied!</p>}
+      </div>
+    </section>
+  );
+
+  const rejoin = <ActiveGameBanner onRejoin={handleRejoin} />;
+  const verify = <VerifyEmailBanner />;
+
+  const friendsInline = !isMockMode && (
+    <section className="friends friends-inline" aria-label="Friends">
+      <div className="friends-inline__head">
+        <h2 className="friends-inline__title">FRIENDS</h2>
+      </div>
+      {isGuest ? (
+        <>
+          <p className="friends-hint">Save your account to add friends and invite them to a table.</p>
+          <button type="button" className="dc-btn dc-btn-gold" style={{ alignSelf: "flex-start" }} onClick={() => navigate("/register")}>
+            Save account
+          </button>
+        </>
+      ) : (
+        <FriendsContent data={friends} />
+      )}
+    </section>
+  );
+
+  const signOut = !isMockMode && (
+    <button type="button" className="dc-btn dc-btn-quiet" onClick={handleSignOut}>
+      Sign out
+    </button>
+  );
+
+  return (
+    <main className="dc-page lobby">
+      <header className="lobby__top">
+        {brand}
+        <div className="lobby__top-actions">
+          {wide && (
+            <button type="button" className="dc-btn dc-btn-outline" onClick={() => setIsInstructionsOpen(true)}>
+              How to Play
+            </button>
+          )}
+          {signOut}
+        </div>
+      </header>
+
+      {wide ? (
+        <div className="lobby__grid">
+          <div className="lobby__col lobby__col--main">
+            {startCard}
+            {rejoin}
+          </div>
+          <div className="lobby__col">
+            {playerCard}
+            {verify}
+            {friendsInline}
+          </div>
+        </div>
+      ) : (
+        <div className="lobby__stack">
+          {playerCard}
+          {verify}
+          {rejoin}
+          {startCard}
+          <div className="lobby__bottom">
+            {!isMockMode && (
+              <button
+                type="button"
+                className="lobby-bottom-btn"
+                onClick={() => (isGuest ? navigate("/register") : setIsFriendsOpen(true))}
+              >
+                <Icon name="users" size={20} />
+                Friends
+                {isGuest && <span className="dc-sr-only"> (save your account to add friends)</span>}
+                {!isGuest && pendingRequests > 0 && (
+                  <>
+                    <span className="lobby-badge" aria-hidden="true">{pendingRequests}</span>
+                    <span className="dc-sr-only"> ({pendingRequests} pending {pendingRequests === 1 ? "request" : "requests"})</span>
+                  </>
+                )}
+              </button>
+            )}
+            <button type="button" className="lobby-bottom-btn" onClick={() => setIsInstructionsOpen(true)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.01" />
+              </svg>
+              How to Play
+            </button>
+          </div>
+        </div>
+      )}
 
       <GameInstructionsModal
         isOpen={isInstructionsOpen}
         onClose={() => setIsInstructionsOpen(false)}
       />
 
-      <FriendsPanel
-        isOpen={isFriendsOpen}
-        onClose={() => setIsFriendsOpen(false)}
-        roomId={roomId || undefined}
-        onInviteSent={handleInviteSent}
-      />
+      {!wide && (
+        <FriendsPanel
+          isOpen={isFriendsOpen}
+          onClose={() => setIsFriendsOpen(false)}
+          data={friendsEnabled ? friends : undefined}
+        />
+      )}
 
       <InviteNotification onJoin={handleInviteJoin} />
     </main>

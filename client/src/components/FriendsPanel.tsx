@@ -1,9 +1,10 @@
 import "../pages/screens.css";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { Drawer, Tabs, Input, Button, IconButton, Typography, Spinner, Avatar, Badge, Chip, Alert, List } from "@material-tailwind/react";
+import { Drawer } from "@material-tailwind/react";
+import { Icon } from "./Icon";
 
-interface Friend {
+export interface Friend {
   id: string;
   friend_id: string;
   display_name: string;
@@ -11,7 +12,7 @@ interface Friend {
   isOnline: boolean;
 }
 
-interface FriendRequest {
+export interface FriendRequest {
   id: string;
   from_id: string;
   display_name: string;
@@ -23,37 +24,123 @@ interface FriendsPanelProps {
   onClose: () => void;
   roomId?: string;
   onInviteSent?: (friendId: string, friendName: string) => void;
+  /** Share data owned by a parent (the lobby keeps the pending-request count in sync). */
+  data?: FriendsData;
 }
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
-export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: FriendsPanelProps) {
-  const { token, user } = useAuth();
+// Avatar colours come from the power palette; names pick one by their first letter.
+const AVATAR_COLORS = ["--power-spy", "--power-skip", "--power-blind", "--power-zero", "--power-plain", "--power-peek"];
+const avatarColor = (name: string) => `var(${AVATAR_COLORS[(name.codePointAt(0) ?? 0) % AVATAR_COLORS.length]})`;
+const initialOf = (name: string) => (name[0] ?? "?").toUpperCase();
+
+export interface FriendsData {
+  friends: Friend[];
+  requests: FriendRequest[];
+  refresh: () => void;
+  addFriend: (code: string) => Promise<{ ok: boolean; error?: string }>;
+  respond: (id: string, status: "accepted" | "declined") => Promise<void>;
+}
+
+/** Friends and pending requests for the signed-in account, loaded while `enabled`. */
+export function useFriends(enabled: boolean): FriendsData {
+  const { token } = useAuth();
   const [friends, setFriends] = useState<Friend[]>([]);
   const [requests, setRequests] = useState<FriendRequest[]>([]);
-  const [addCode, setAddCode] = useState("");
-  const [addStatus, setAddStatus] = useState<"" | "loading" | "success" | "error">("");
-  const [addError, setAddError] = useState("");
 
-  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  const headers = useCallback(
+    () => ({ Authorization: `Bearer ${token}`, "Content-Type": "application/json" }),
+    [token]
+  );
 
   const fetchFriends = useCallback(async () => {
     if (!token) return;
-    const res = await fetch(`${API}/api/friends`, { headers });
-    if (res.ok) setFriends(await res.json());
-  }, [token]);
+    try {
+      const res = await fetch(`${API}/api/friends`, { headers: headers() });
+      if (res.ok) setFriends(await res.json());
+    } catch {
+      // offline: keep what we have
+    }
+  }, [token, headers]);
 
   const fetchRequests = useCallback(async () => {
     if (!token) return;
-    const res = await fetch(`${API}/api/friends/requests`, { headers });
-    if (res.ok) setRequests(await res.json());
-  }, [token]);
+    try {
+      const res = await fetch(`${API}/api/friends/requests`, { headers: headers() });
+      if (res.ok) setRequests(await res.json());
+    } catch {
+      // offline: keep what we have
+    }
+  }, [token, headers]);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  const refresh = useCallback(() => {
     fetchFriends();
     fetchRequests();
-  }, [isOpen, fetchFriends, fetchRequests]);
+  }, [fetchFriends, fetchRequests]);
+
+  useEffect(() => {
+    if (enabled) refresh();
+  }, [enabled, refresh]);
+
+  const addFriend = useCallback(
+    async (code: string) => {
+      const res = await fetch(`${API}/api/friends/add`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ friendCode: code }),
+      });
+      const data = await res.json();
+      return res.ok ? { ok: true } : { ok: false, error: data.error || "Failed to send request" };
+    },
+    [headers]
+  );
+
+  const respond = useCallback(
+    async (id: string, status: "accepted" | "declined") => {
+      await fetch(`${API}/api/friends/respond`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ id, status }),
+      });
+      fetchRequests();
+      if (status === "accepted") fetchFriends();
+    },
+    [headers, fetchRequests, fetchFriends]
+  );
+
+  return { friends, requests, refresh, addFriend, respond };
+}
+
+function Avatar({ name, size, online }: { name: string; size?: "sm"; online?: boolean }) {
+  return (
+    <span
+      className={`dc-avatar${size === "sm" ? " dc-avatar--sm" : ""}`}
+      style={{ backgroundColor: avatarColor(name) }}
+      aria-hidden="true"
+    >
+      {initialOf(name)}
+      {online !== undefined && <span className="dc-dot" data-online={online} />}
+    </span>
+  );
+}
+
+interface FriendsContentProps {
+  data: FriendsData;
+  roomId?: string;
+  onInviteSent?: (friendId: string, friendName: string) => void;
+}
+
+/** The friends UI without a frame: friend code, add by code, request card, tabs and rows. */
+export function FriendsContent({ data, roomId, onInviteSent }: FriendsContentProps) {
+  const { user } = useAuth();
+  const { friends, requests, addFriend, respond } = data;
+  const [tab, setTab] = useState<"friends" | "requests">("friends");
+  const [addCode, setAddCode] = useState("");
+  const [addStatus, setAddStatus] = useState<"" | "loading" | "success" | "error">("");
+  const [addError, setAddError] = useState("");
+  const [invited, setInvited] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
 
   async function handleAddFriend(e: React.FormEvent) {
     e.preventDefault();
@@ -61,30 +148,20 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
     if (!code) return;
     setAddStatus("loading");
     setAddError("");
-    const res = await fetch(`${API}/api/friends/add`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ friendCode: code }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setAddStatus("success");
-      setAddCode("");
-      setTimeout(() => setAddStatus(""), 2000);
-    } else {
+    try {
+      const result = await addFriend(code);
+      if (result.ok) {
+        setAddStatus("success");
+        setAddCode("");
+        setTimeout(() => setAddStatus(""), 2000);
+      } else {
+        setAddStatus("error");
+        setAddError(result.error ?? "Failed to send request");
+      }
+    } catch {
       setAddStatus("error");
-      setAddError(data.error || "Failed to send request");
+      setAddError("Failed to send request");
     }
-  }
-
-  async function handleRespond(id: string, status: "accepted" | "declined") {
-    await fetch(`${API}/api/friends/respond`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ id, status }),
-    });
-    fetchRequests();
-    if (status === "accepted") fetchFriends();
   }
 
   function handleInvite(friend: Friend) {
@@ -92,228 +169,167 @@ export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent }: 
     import("../socket").then(({ default: socket }) => {
       socket.emit("send-game-invite", { roomId, toUserId: friend.friend_id });
     });
+    setInvited((prev) => [...prev, friend.friend_id]);
     onInviteSent?.(friend.friend_id, friend.display_name);
   }
 
+  async function copyCode() {
+    if (!user?.friendCode) return;
+    try {
+      await navigator.clipboard.writeText(`#${user.friendCode}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard blocked: the code is on screen to read out
+    }
+  }
+
+  const firstRequest = requests[0];
+
+  const requestActions = (r: FriendRequest) => (
+    <>
+      <button
+        type="button"
+        className="dc-icon-btn dc-icon-btn--ring"
+        aria-label="Decline"
+        title={`Decline ${r.display_name}`}
+        onClick={() => respond(r.id, "declined")}
+      >
+        <Icon name="cross" size={18} />
+      </button>
+      <button type="button" className="dc-btn dc-btn-primary" onClick={() => respond(r.id, "accepted")}>
+        Accept
+      </button>
+    </>
+  );
+
+  return (
+    <div className="friends">
+      {user?.friendCode && (
+        <div className="friends-code">
+          <div>
+            <span className="friends-code__label">Your friend code</span>
+            <span className="friends-code__value">#{user.friendCode}</span>
+          </div>
+          <button type="button" className="dc-btn dc-btn-outline" onClick={copyCode}>
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+      )}
+
+      <form className="friends-add" onSubmit={handleAddFriend}>
+        <label htmlFor="friend-code-input" className="dc-sr-only">Friend code</label>
+        <input
+          id="friend-code-input"
+          type="text"
+          className={`dc-input font-mono${addStatus === "error" ? " dc-input--error" : ""}`}
+          value={addCode}
+          onChange={(e) => { setAddCode(e.target.value.toUpperCase()); setAddStatus(""); setAddError(""); }}
+          placeholder="Add by friend code"
+          autoComplete="off"
+        />
+        <button
+          type="submit"
+          className="dc-btn dc-btn-primary"
+          disabled={addStatus === "loading" || !addCode.trim()}
+          aria-label="Add friend"
+        >
+          {addStatus === "loading" ? "Sending…" : "Add"}
+        </button>
+      </form>
+      {addStatus === "error" && <p className="friends-status" data-kind="error" role="alert">{addError}</p>}
+      {addStatus === "success" && <p className="friends-status" data-kind="ok" role="status">Friend request sent!</p>}
+
+      {tab === "friends" && firstRequest && (
+        <div className="friends-request">
+          <Avatar name={firstRequest.display_name} size="sm" />
+          <span className="friends-request__text"><strong>{firstRequest.display_name}</strong> wants to be friends</span>
+          {requestActions(firstRequest)}
+        </div>
+      )}
+
+      <div className="friends-tabs" role="tablist" aria-label="Friends and requests">
+        <button
+          type="button" role="tab" id="friends-tab-friends" aria-selected={tab === "friends"} aria-controls="friends-panel"
+          className="dc-tab" onClick={() => setTab("friends")}
+        >
+          Friends · {friends.length}
+        </button>
+        <button
+          type="button" role="tab" id="friends-tab-requests" aria-selected={tab === "requests"} aria-controls="friends-panel"
+          className="dc-tab" onClick={() => setTab("requests")}
+        >
+          Requests · {requests.length}
+        </button>
+      </div>
+
+      <div id="friends-panel" role="tabpanel" aria-labelledby={`friends-tab-${tab}`}>
+        {tab === "friends" ? (
+          friends.length === 0 ? (
+            <p className="friends-empty">No friends yet. Add some!</p>
+          ) : (
+            <ul className="friends-list">
+              {friends.map((f) => (
+                <li key={f.friend_id} className="friends-row">
+                  <Avatar name={f.display_name} online={f.isOnline} />
+                  <div className="friends-row__body">
+                    <span className="friends-row__name">{f.display_name}</span>
+                    <span className="friends-row__status">{f.isOnline ? "Online" : "Offline"}</span>
+                  </div>
+                  {roomId &&
+                    (invited.includes(f.friend_id) ? (
+                      <span className="friends-invited"><Icon name="check" size={14} />Invited</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={`dc-btn ${f.isOnline ? "dc-btn-primary" : "dc-btn-outline"}`}
+                        onClick={() => handleInvite(f)}
+                      >
+                        Invite
+                      </button>
+                    ))}
+                </li>
+              ))}
+            </ul>
+          )
+        ) : requests.length === 0 ? (
+          <p className="friends-empty">No pending requests.</p>
+        ) : (
+          <ul className="friends-list">
+            {requests.map((r) => (
+              <li key={r.id} className="friends-row">
+                <Avatar name={r.display_name} />
+                <div className="friends-row__body">
+                  <span className="friends-row__name">{r.display_name}</span>
+                  <span className="friends-row__status">Wants to be friends</span>
+                </div>
+                {requestActions(r)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {!roomId && <p className="friends-hint">Invite friends once you're in a room.</p>}
+    </div>
+  );
+}
+
+export default function FriendsPanel({ isOpen, onClose, roomId, onInviteSent, data }: FriendsPanelProps) {
+  const own = useFriends(isOpen && !data);
+  const shared = data ?? own;
+
   return (
     <Drawer open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <Drawer.Overlay lockScroll className="dc-overlay backdrop-blur-sm">
-        <Drawer.Panel
-          placement="right"
-          className="border-l w-full h-full"
-          style={{
-            maxWidth: "var(--container-sm)",
-            backgroundColor: "var(--surface-container)",
-            boxShadow: "var(--elevation-3)",
-            borderColor: "var(--outline)",
-          }}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between p-4" style={{ borderBottom: "var(--border-subtle)" }}>
-            <div>
-              <Typography as="h2" className="dc-on font-bold" style={{ fontSize: "var(--text-lg)" }}>
-                Friends
-              </Typography>
-              {user?.friendCode && (
-                <Chip isPill size="sm" variant="ghost" color="primary" className="mt-0.5 inline-flex">
-                  <Chip.Label className="font-mono" style={{ fontSize: "var(--text-xs)" }}>#{user.friendCode}</Chip.Label>
-                </Chip>
-              )}
-            </div>
-            <Drawer.DismissTrigger
-              as={IconButton}
-              variant="ghost"
-              size="sm"
-              aria-label="Close"
-              style={{ color: "var(--on-surface-variant)" }}
-            >
-              &times;
+      <Drawer.Overlay lockScroll className="dc-overlay">
+        <Drawer.Panel placement="right" className="friends-drawer">
+          <div className="friends-drawer__head">
+            <h2 className="friends-drawer__title">Friends</h2>
+            <Drawer.DismissTrigger as="button" type="button" className="dc-icon-btn dc-icon-btn--solid" aria-label="Close">
+              <Icon name="cross" size={20} />
             </Drawer.DismissTrigger>
           </div>
-
-          {/* Tabs */}
-          <Tabs defaultValue="friends">
-            <Tabs.List className="flex bg-transparent" style={{ borderBottom: "var(--border-subtle)" }}>
-              <Tabs.Trigger value="friends" className="flex-1 py-2.5 font-semibold uppercase tracking-wider" style={{ fontSize: "var(--text-xs)" }}>
-                Friends
-              </Tabs.Trigger>
-              <Tabs.Trigger value="requests" className="flex-1 py-2.5 font-semibold uppercase tracking-wider" style={{ fontSize: "var(--text-xs)" }}>
-                <span className="relative">
-                  Requests
-                  {requests.length > 0 && (
-                    <Badge color="error" placement="top-end" className="absolute -top-2 -right-5">
-                      <Badge.Indicator className="min-w-[18px] h-[18px] flex items-center justify-center" style={{ fontSize: "10px" }}>
-                        {requests.length}
-                      </Badge.Indicator>
-                    </Badge>
-                  )}
-                </span>
-              </Tabs.Trigger>
-              <Tabs.Trigger value="add" className="flex-1 py-2.5 font-semibold uppercase tracking-wider" style={{ fontSize: "var(--text-xs)" }}>
-                Add
-              </Tabs.Trigger>
-              <Tabs.TriggerIndicator />
-            </Tabs.List>
-
-            {/* Friends list */}
-            <Tabs.Panel value="friends" className="p-4 max-h-[calc(100vh-180px)] overflow-y-auto">
-              {friends.length === 0 ? (
-                <Typography className="text-center py-4" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-                  No friends yet. Add some!
-                </Typography>
-              ) : (
-                <List className="p-0">
-                  {friends.map((f) => (
-                    <List.Item key={f.friend_id} ripple={false} className="py-2 px-1">
-                      <List.ItemStart className="mr-3">
-                        <Badge overlap="circular" color={f.isOnline ? "success" : "secondary"} placement="bottom-end">
-                          <Badge.Content>
-                            {f.avatar_url ? (
-                              <Avatar
-                                src={f.avatar_url}
-                                alt={f.display_name}
-                                size="sm"
-                              />
-                            ) : (
-                              <Avatar
-                                as="div"
-                                alt={f.display_name}
-                                size="sm"
-                                className="bg-surface-container-high text-on-surface-variant flex items-center justify-center rounded-full"
-                                style={{ fontSize: "var(--text-sm)" }}
-                              >
-                                {f.display_name[0].toUpperCase()}
-                              </Avatar>
-                            )}
-                          </Badge.Content>
-                          <Badge.Indicator className="w-2.5 h-2.5" />
-                        </Badge>
-                      </List.ItemStart>
-                      <div className="flex-1 min-w-0">
-                        <Typography className="dc-on" style={{ fontSize: "var(--text-sm)" }}>{f.display_name}</Typography>
-                        <Chip isPill size="sm" variant="ghost" color={f.isOnline ? "success" : "secondary"} className="mt-0.5 inline-flex">
-                          <Chip.Label style={{ fontSize: "10px" }}>{f.isOnline ? "Online" : "Offline"}</Chip.Label>
-                        </Chip>
-                      </div>
-                      {roomId && (
-                        <List.ItemEnd>
-                          <Button
-                            size="sm"
-                            variant={f.isOnline ? "gradient" : "outline"}
-                            color="primary"
-                            onClick={() => handleInvite(f)}
-                            className={`${f.isOnline ? "dc-btn-primary" : "dc-btn-outline"} font-semibold`}
-                            style={{ fontSize: "var(--text-xs)" }}
-                          >
-                            Invite
-                          </Button>
-                        </List.ItemEnd>
-                      )}
-                    </List.Item>
-                  ))}
-                </List>
-              )}
-            </Tabs.Panel>
-
-            {/* Friend requests */}
-            <Tabs.Panel value="requests" className="p-4 max-h-[calc(100vh-180px)] overflow-y-auto">
-              {requests.length === 0 ? (
-                <Typography className="text-center py-4" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-                  No pending requests.
-                </Typography>
-              ) : (
-                <List className="p-0">
-                  {requests.map((r) => (
-                    <List.Item key={r.id} ripple={false} className="py-2 px-1">
-                      <List.ItemStart className="mr-3">
-                        <Avatar
-                          as="div"
-                          alt={r.display_name}
-                          size="sm"
-                          className="bg-surface-container-high text-on-surface-variant flex items-center justify-center rounded-full"
-                          style={{ fontSize: "var(--text-sm)" }}
-                        >
-                          {r.display_name[0].toUpperCase()}
-                        </Avatar>
-                      </List.ItemStart>
-                      <Typography className="dc-on flex-1" style={{ fontSize: "var(--text-sm)" }}>{r.display_name}</Typography>
-                      <List.ItemEnd className="flex gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          color="success"
-                          onClick={() => handleRespond(r.id, "accepted")}
-                          className="dc-btn-outline font-semibold"
-                          style={{ fontSize: "var(--text-xs)" }}
-                        >
-                          Accept
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          color="error"
-                          onClick={() => handleRespond(r.id, "declined")}
-                          style={{ fontSize: "var(--text-xs)" }}
-                        >
-                          Decline
-                        </Button>
-                      </List.ItemEnd>
-                    </List.Item>
-                  ))}
-                </List>
-              )}
-            </Tabs.Panel>
-
-            {/* Add friend */}
-            <Tabs.Panel value="add" className="p-4 max-h-[calc(100vh-180px)] overflow-y-auto">
-              <form onSubmit={handleAddFriend} className="space-y-3">
-                <Typography as="label" htmlFor="friend-code-input" className="block" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
-                  Enter their friend code (shown on their profile):
-                </Typography>
-                <Input
-                  id="friend-code-input"
-                  type="text"
-                  value={addCode}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setAddCode(e.target.value.toUpperCase()); setAddStatus(""); setAddError(""); }}
-                  placeholder="#A1B2C3"
-                  isError={addStatus === "error"}
-                  color="primary"
-                  className="dc-input dark font-mono tracking-wider"
-                />
-                {addStatus === "error" && (
-                  <Alert color="error" variant="ghost" className="py-1.5 px-2" style={{ borderRadius: "var(--radius-md)" }}>
-                    <Alert.Content>
-                      <Typography role="alert" style={{ fontSize: "var(--text-xs)" }}>{addError}</Typography>
-                    </Alert.Content>
-                  </Alert>
-                )}
-                {addStatus === "success" && (
-                  <Alert color="success" variant="ghost" className="py-1.5 px-2" style={{ borderRadius: "var(--radius-md)" }}>
-                    <Alert.Content>
-                      <Typography style={{ fontSize: "var(--text-xs)" }}>Friend request sent!</Typography>
-                    </Alert.Content>
-                  </Alert>
-                )}
-                <Button
-                  type="submit"
-                  disabled={addStatus === "loading" || !addCode.trim()}
-                  variant="gradient"
-                  color="primary"
-                  isFullWidth
-                  className="dc-btn-primary font-bold"
-                  style={{ fontSize: "var(--text-sm)", borderRadius: "var(--radius-lg)" }}
-                >
-                  {addStatus === "loading" ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <Spinner className="w-4 h-4" /> Sending&hellip;
-                    </span>
-                  ) : (
-                    "Send Request"
-                  )}
-                </Button>
-              </form>
-            </Tabs.Panel>
-          </Tabs>
+          <FriendsContent data={shared} roomId={roomId} onInviteSent={onInviteSent} />
         </Drawer.Panel>
       </Drawer.Overlay>
     </Drawer>

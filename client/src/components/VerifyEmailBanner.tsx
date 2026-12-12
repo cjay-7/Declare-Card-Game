@@ -1,6 +1,5 @@
 import "../pages/screens.css";
 import { useState } from "react";
-import { Button, Typography } from "@material-tailwind/react";
 import { AuthError, useAuth } from "../contexts/AuthContext";
 
 // Shown to a saved (non-guest) account whose email address hasn't been confirmed yet.
@@ -26,31 +25,23 @@ export default function VerifyEmailBanner() {
   }
 
   return (
-    <div
-      role="status"
-      className="mb-4 flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-      style={{
-        backgroundColor: "var(--surface-container-high)",
-        borderRadius: "var(--radius-lg)",
-        color: "var(--on-surface)",
-      }}
-    >
-      <Typography style={{ fontSize: "var(--text-sm)" }}>
+    <div role="status" className="lobby-notice">
+      <p style={{ margin: 0 }}>
         {state === "sent" ? (
           <>We sent a link to <strong>{user.email}</strong>. It expires in 24 hours.</>
         ) : (
           <>Confirm <strong>{user.email}</strong> to protect your account.</>
         )}
-      </Typography>
+      </p>
       {state !== "sent" && (
-        <Button className="dc-btn-outline" variant="outline" color="primary" size="sm" disabled={state === "sending"} onClick={resend} style={{ fontSize: "var(--text-xs)" }}>
+        <button type="button" className="dc-btn dc-btn-gold" disabled={state === "sending"} onClick={resend}>
           {state === "sending" ? "Sending…" : "Send confirmation email"}
-        </Button>
+        </button>
       )}
       {error && (
-        <Typography role="alert" className="w-full" style={{ color: "var(--error)", fontSize: "var(--text-xs)" }}>
+        <p role="alert" style={{ margin: 0, width: "100%", color: "var(--error)", fontSize: "var(--text-xs)" }}>
           {error}
-        </Typography>
+        </p>
       )}
     </div>
   );

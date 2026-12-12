@@ -1,7 +1,7 @@
 import "./screens.css";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Button, Card, Spinner, Typography } from "@material-tailwind/react";
+import { Spinner } from "@material-tailwind/react";
 import { completeGoogleClaim, takeExpectedOAuthState } from "../utils/googleSignIn";
 
 // Readable text for the ?error= codes the server sends back from Google sign-in
@@ -85,56 +85,39 @@ export default function AuthCallback() {
 
   if (error || notice) {
     return (
-      <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
-        <Card
-          className="w-full dc-card text-center"
-          style={{
-            maxWidth: "var(--container-md)",
-          }}
-        >
-          <Card.Body className="px-6 sm:px-8 py-8 space-y-5">
-            <Typography as="h1" className="dc-heading" style={{ fontSize: "var(--text-xl)" }}>
-              {error ? "Couldn't sign you in" : "Signed in"}
-            </Typography>
-            <Typography role={error ? "alert" : "status"} style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-              {error ?? notice?.text}
-            </Typography>
-            {notice ? (
-              <Button
-                type="button"
-                variant="gradient"
-                color="primary"
-                isFullWidth
-                onClick={() => finishSignIn(notice.token)}
-                className="dc-btn-primary py-3 font-bold"
-                style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
-              >
-                Continue
-              </Button>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <Typography style={{ fontSize: "var(--text-sm)" }}>
-                  <Link to="/login" className="dc-link">
-                    Back to sign in
-                  </Link>
-                </Typography>
-                <Typography style={{ fontSize: "var(--text-sm)" }}>
-                  <Link to="/lobby" className="dc-link">
-                    Go to the lobby
-                  </Link>
-                </Typography>
-              </div>
-            )}
-          </Card.Body>
-        </Card>
+      <main className="dc-page dc-auth-page">
+        <div className="dc-card dc-card--center">
+          <h1 className="dc-title">{error ? "Couldn't sign you in" : "Signed in"}</h1>
+          <p className="dc-lede" role={error ? "alert" : "status"} style={{ fontSize: "var(--text-base)", lineHeight: 1.5 }}>
+            {error ?? notice?.text}
+          </p>
+          {notice ? (
+            <button type="button" onClick={() => finishSignIn(notice.token)} className="dc-btn dc-btn-primary dc-btn--lg dc-btn--block">
+              Continue
+            </button>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <p className="dc-lede">
+                <Link to="/login" className="dc-link">
+                  Back to sign in
+                </Link>
+              </p>
+              <p className="dc-lede">
+                <Link to="/lobby" className="dc-link">
+                  Go to the lobby
+                </Link>
+              </p>
+            </div>
+          )}
+        </div>
       </main>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-3">
+    <div className="dc-page flex flex-col items-center justify-center gap-3">
       <Spinner className="w-8 h-8" color="primary" />
-      <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>Signing you in&hellip;</Typography>
+      <p className="dc-lede">Signing you in&hellip;</p>
     </div>
   );
 }

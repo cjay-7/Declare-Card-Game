@@ -12,7 +12,7 @@ const PALETTE =
 // Ratchet: raw #RRGGBB literals plus Tailwind palette classes (hex + palette
 // combined) in components, pages and contexts. Counts may only go DOWN.
 export const MAX_RAW_COLORS: Record<string, number> = {
-  "client/src/components/FriendsPanel.tsx": 1,
+  "client/src/components/FriendsPanel.tsx": 0,
   "client/src/contexts/PlayerContext.tsx": 7,
   "client/src/components/Card.tsx": 5,
   "client/src/components/DebugStateDisplay.tsx": 3,

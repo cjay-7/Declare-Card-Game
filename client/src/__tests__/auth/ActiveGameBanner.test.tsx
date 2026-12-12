@@ -37,7 +37,7 @@ describe("ActiveGameBanner", () => {
     const onRejoin = vi.fn();
     render(<ActiveGameBanner onRejoin={onRejoin} />);
     fire("active-game", { roomId: "ABC123", playerName: "Ann", playerCount: 3 });
-    expect(screen.getByText("Game in progress")).toBeInTheDocument();
+    expect(screen.getByText("Your game is still running")).toBeInTheDocument();
     expect(screen.getByText("ABC123")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Rejoin game" }));
     expect(onRejoin).toHaveBeenCalledWith("ABC123", "Ann");
@@ -46,9 +46,9 @@ describe("ActiveGameBanner", () => {
   it("goes away when the server says there is no game", () => {
     render(<ActiveGameBanner onRejoin={vi.fn()} />);
     fire("active-game", { roomId: "ABC123", playerName: "Ann", playerCount: 2 });
-    expect(screen.getByText("Game in progress")).toBeInTheDocument();
+    expect(screen.getByText("Your game is still running")).toBeInTheDocument();
     fire("active-game", null);
-    expect(screen.queryByText("Game in progress")).not.toBeInTheDocument();
+    expect(screen.queryByText("Your game is still running")).not.toBeInTheDocument();
   });
 
   it("asks again after a reconnect and stops listening on unmount", () => {

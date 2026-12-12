@@ -60,9 +60,9 @@ describe("FriendsPanel (characterization)", () => {
     render(<FriendsPanel isOpen onClose={vi.fn()} />);
     expect(await screen.findByRole("heading", { name: "Friends" })).toBeInTheDocument();
     expect(screen.getByText("#ABC123")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Friends" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /^Friends/ })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Requests/ })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Add" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add friend" })).toBeInTheDocument();
   });
 
   it("lists friends with their online state", async () => {
@@ -95,11 +95,10 @@ describe("FriendsPanel (characterization)", () => {
   it("the Add section sends a friend request for the typed code (leading # stripped)", async () => {
     render(<FriendsPanel isOpen onClose={vi.fn()} />);
     await screen.findByText("Bob");
-    fireEvent.click(screen.getByRole("tab", { name: "Add" }));
     const input = await screen.findByLabelText(/friend code/i);
-    expect(screen.getByRole("button", { name: "Send Request" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Add friend" })).toBeDisabled();
     fireEvent.change(input, { target: { value: "#a1b2c3" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send Request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add friend" }));
     await waitFor(() => expect(callsTo("/api/friends/add")).toHaveLength(1));
     expect(JSON.parse(callsTo("/api/friends/add")[0][1].body)).toEqual({ friendCode: "A1B2C3" });
     expect(await screen.findByText("Friend request sent!")).toBeInTheDocument();
@@ -109,9 +108,8 @@ describe("FriendsPanel (characterization)", () => {
     addResponse = fail(404, { error: "No user with that code" });
     render(<FriendsPanel isOpen onClose={vi.fn()} />);
     await screen.findByText("Bob");
-    fireEvent.click(screen.getByRole("tab", { name: "Add" }));
     fireEvent.change(await screen.findByLabelText(/friend code/i), { target: { value: "ZZZ" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send Request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add friend" }));
     expect(await screen.findByText("No user with that code")).toBeInTheDocument();
   });
 

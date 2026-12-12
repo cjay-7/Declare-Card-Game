@@ -66,7 +66,7 @@ describe("Register page", () => {
     auth.user = guest;
     mount();
     expect(screen.getByRole("button", { name: "Save Account" })).toBeInTheDocument();
-    expect(screen.getByText(/Save your account to keep your profile and add friends/)).toBeInTheDocument();
+    expect(screen.getByText(/your scores and your friends on any device/)).toBeInTheDocument();
     expect(screen.getByLabelText(/display name/i)).toHaveValue("Guest 7");
     expect(screen.getByText("Not now, keep playing as a guest")).toBeInTheDocument();
   });

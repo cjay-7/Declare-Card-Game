@@ -1,7 +1,6 @@
 import "../pages/screens.css";
 import { useState, useEffect, useRef } from "react";
 import socket from "../socket";
-import { Button, Typography, Alert, Progress, Avatar } from "@material-tailwind/react";
 
 interface Invite {
   fromDisplayName: string;
@@ -59,72 +58,33 @@ export default function InviteNotification({ onJoin }: InviteNotificationProps) 
   const remaining = Math.max(0, 100 - (elapsed / DISMISS_MS) * 100);
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full px-4" style={{ maxWidth: "var(--container-sm)" }} role="alert">
-      <Alert
-        color="warning"
-        variant="outline"
-        className="p-4"
-        style={{
-          backgroundColor: "var(--surface-container)",
-          boxShadow: "0 6px 0 var(--surface-container-highest)",
-          borderColor: "var(--primary)",
-          borderWidth: 2,
-          borderRadius: "var(--radius-zone)",
-        }}
-      >
-        <div className="flex items-start gap-3">
-          <Alert.Icon className="mt-0.5">
-            <Avatar
-              as="div"
-              alt={invite.fromDisplayName}
-              size="sm"
-              className="dc-avatar font-bold flex items-center justify-center rounded-full"
-              style={{ fontSize: "var(--text-sm)" }}
-            >
-              {invite.fromDisplayName[0]?.toUpperCase() ?? "?"}
-            </Avatar>
-          </Alert.Icon>
-          <Alert.Content className="flex-1 min-w-0">
-            <Typography className="dc-on font-semibold" style={{ fontSize: "var(--text-sm)" }}>
-              {invite.fromDisplayName} invited you to a game!
-            </Typography>
-            <Typography className="mt-0.5" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
-              Room: {invite.roomId}
-            </Typography>
-          </Alert.Content>
-          <Alert.DismissTrigger
-            onClick={() => setInvite(null)}
-            aria-label="Dismiss invitation"
-            className="flex-shrink-0"
-            style={{ color: "var(--on-surface-variant)" }}
-          />
+    <div className="invite" role="alert">
+      <div className="invite__who">
+        <span className="invite__avatar" aria-hidden="true">{invite.fromDisplayName[0]?.toUpperCase() ?? "?"}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <span className="invite__title">{invite.fromDisplayName} invited you to play</span>
+          <span className="invite__room">Room {invite.roomId}</span>
         </div>
-        <div className="flex gap-2 mt-3">
-          <Button
-            variant="gradient"
-            color="primary"
-            className="dc-btn-primary flex-1 font-bold"
-            style={{ fontSize: "var(--text-sm)", borderRadius: "var(--radius-lg)" }}
-            onClick={() => {
-              onJoin(invite.roomId);
-              setInvite(null);
-            }}
-          >
-            Join Game
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setInvite(null)}
-            className="px-4"
-            style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}
-          >
-            Dismiss
-          </Button>
-        </div>
-        <Progress value={remaining} color="primary" size="sm" className="h-1 mt-3 opacity-60" style={{ borderRadius: "var(--radius-full)" }}>
-          <Progress.Bar />
-        </Progress>
-      </Alert>
+      </div>
+      <div className="invite__actions">
+        <button type="button" className="invite__btn invite__btn--no" onClick={() => setInvite(null)}>
+          Not now
+        </button>
+        <button
+          type="button"
+          className="invite__btn invite__btn--yes"
+          aria-label="Join Game"
+          onClick={() => {
+            onJoin(invite.roomId);
+            setInvite(null);
+          }}
+        >
+          JOIN
+        </button>
+      </div>
+      <div className="invite__bar" aria-hidden="true">
+        <div style={{ width: `${remaining}%` }} />
+      </div>
     </div>
   );
 }

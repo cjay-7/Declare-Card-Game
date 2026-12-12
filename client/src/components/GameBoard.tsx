@@ -20,6 +20,7 @@ import PowerPanel, { type PowerKind } from "./PowerPanel";
 import TurnBanner from "./TurnBanner";
 import YouLabel from "./YouLabel";
 import Wordmark from "./Wordmark";
+import WaitingRoom from "./WaitingRoom";
 import { Icon, type IconName } from "./Icon";
 import {
   blockSize,
@@ -634,123 +635,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   if (!gameStarted) {
     return (
-      <div className="min-h-screen p-6 text-on-surface" style={{ backgroundColor: "var(--page-background)" }}>
-        <div className="max-w-4xl mx-auto">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-3xl font-bold">Room: {initialRoomId}</h1>
-              <h2 className="text-lg">You: {initialPlayerName}</h2>
-              <div className="text-sm text-on-surface-variant mt-1">
-                Playing as:{" "}
-                {currentPlayerId === "player1" ? "Player 1" : "Player 2"}
-              </div>
-            </div>
-            <div>
-              {isHost &&
-                gameState?.players &&
-                gameState.players.length >= 2 && (
-                  <button
-                    onClick={handleStartGame}
-                    className="px-6 py-3 bg-success-strong rounded-lg hover:bg-success-strong-hover font-semibold"
-                  >
-                    Start Game
-                  </button>
-                )}
-              {!isHost && (
-                <div className="text-on-surface-variant text-sm">
-                  Waiting for host to start...
-                </div>
-              )}
-              {gameState?.players && gameState.players.length < 2 && (
-                <div className="text-warning text-sm">
-                  Need at least 2 players to start
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="p-6 rounded-lg text-center border border-outline" style={{ backgroundColor: "var(--page-background)" }}>
-            <h2 className="text-xl font-bold mb-2">
-              {isHost
-                ? "You are the host! Click 'Start Game' when ready!"
-                : "Waiting for host to start the game..."}
-            </h2>
-            <p className="text-on-surface mb-4">
-              Players: {gameState?.players.length || 0}/8
-            </p>
-
-            {/* Host indicator */}
-            {gameState?.players && gameState.players.length > 0 && (
-              <div className="mb-4">
-                <p className="text-sm text-warning">
-                  Host:{" "}
-                  {gameState.players.find((p) => p.isHost)?.name || "Unknown"}
-                </p>
-              </div>
-            )}
-
-            {gameState?.players && gameState.players.length > 0 && (
-              <div className="mt-4">
-                <h3 className="font-semibold mb-3">Players in Room:</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-md mx-auto">
-                  {gameState.players.map((player) => (
-                    <div
-                      key={player.id}
-                      className={`p-3 rounded-lg border ${player.id === currentSocketId ? "border-info-strong" : "border-outline"}`}
-                      style={{ backgroundColor: "var(--page-background)" }}
-                    >
-                      <div className="flex items-center justify-center gap-2">
-                        <div className="w-8 h-8 bg-surface-container rounded-full flex items-center justify-center">
-                          {player.name.charAt(0).toUpperCase()}
-                        </div>
-                        <span
-                          className={`font-medium ${
-                            player.isHost ? "text-warning" : "text-on-surface"
-                          }`}
-                        >
-                          {player.name}
-                          {player.isHost && (
-                            <>
-                              {" "}
-                              <Icon name="crown" size={14} title="Host" />
-                            </>
-                          )}
-                          {player.id === currentSocketId && " (You)"}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Instructions for 2-player mode */}
-            <div className="mt-6 p-4 rounded-lg border border-outline" style={{ backgroundColor: "var(--page-background)" }}>
-              <h3 className="text-sm font-bold text-info mb-2">
-                2-Player Mode Instructions
-              </h3>
-              <div className="text-xs text-info space-y-1">
-                <div>
-                  • Use the player switcher (top right) to alternate between
-                  players
-                </div>
-                <div>
-                  • Both players join the same room with different names
-                </div>
-                <div>
-                  • Switch perspectives when it's the other player's turn
-                </div>
-                <div>
-                  • Current player:{" "}
-                  <span className="font-bold">
-                    {currentPlayerId === "player1" ? "Player 1" : "Player 2"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <WaitingRoom
+        roomId={initialRoomId}
+        players={allPlayers}
+        myId={currentSocketId}
+        isHost={isHost}
+        onStart={handleStartGame}
+        menu={onLeave ? <TableMenu onLeave={onLeave} onHelp={onHelp} /> : undefined}
+      />
     );
   }
 

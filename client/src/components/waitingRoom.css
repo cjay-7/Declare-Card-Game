@@ -1,0 +1,131 @@
+/* Waiting room (design handoff v3). Tokens only; reuses .table-root / .table-topbar from table.css
+   and the .dc-btn family from pages/screens.css. */
+
+.wr { --wr-pad: 16px; }
+
+/* Phone: one column. Topbar (58px) | code | seat stage (flexes) | footer. */
+.wr__body {
+  position: absolute;
+  inset: 58px 0 0 0;
+  box-sizing: border-box;
+  padding: 0 var(--wr-pad) 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.wr-code { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.wr-code__label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--on-surface-muted); }
+.wr-code__value {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 12vw, 46px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  text-shadow: 3px 3px 0 var(--declare);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.wr-code__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.wr-btn { min-height: 44px; padding: 0 16px; text-decoration: none; }
+
+/* Seat stage: the circle is drawn by absolute positions from layoutTable. */
+.wr__stage { position: relative; flex: 1 1 0; min-height: 0; }
+.wr__circle { position: absolute; left: 0; pointer-events: none; }
+.wr-seats { list-style: none; margin: 0; padding: 0; }
+.wr-seat { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.wr-seat__block { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 3px; max-width: 100%; }
+.wr-seat__grid {
+  display: grid;
+  grid-template-columns: repeat(2, var(--wr-card-w));
+  grid-auto-rows: var(--wr-card-h);
+  gap: 4px;
+}
+.wr-seat__card {
+  border-radius: 6px;
+  box-sizing: border-box;
+  border: 2px solid var(--primary);
+  background-color: var(--surface-container-highest);
+}
+.wr-seat__block[data-filled="false"] .wr-seat__card {
+  border: 2px dashed var(--on-surface-muted);
+  background-color: transparent;
+}
+.wr-seat .name-plate { max-width: 100%; min-width: 0; }
+.wr-seat .name-plate__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wr-seat__open { font-size: 12px; font-weight: 700; line-height: 22px; color: var(--primary); white-space: nowrap; }
+
+.wr-count {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(--ink);
+  border: 2px solid var(--outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wr-count__text { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-surface-muted); text-align: center; }
+.wr-count__text strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 22px; letter-spacing: 0; line-height: 1.05; color: var(--on-surface); }
+
+.wr-foot { flex: none; display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.wr-foot__status { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--on-surface); }
+.wr-foot__note { margin: 0; font-size: var(--text-xs); color: var(--on-surface-muted); }
+.wr-foot__wait { margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: var(--text-base); font-weight: 700; color: var(--on-surface-variant); }
+.wr-start { min-height: 52px; font-size: 1.125rem; }
+
+/* Invite list: a sheet over the table on phones, a panel in the left column on wide screens. */
+.wr-invite__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--primary); }
+.wr-sheet {
+  position: absolute;
+  inset: 58px 0 0 0;
+  z-index: 40;
+  box-sizing: border-box;
+  padding: 12px var(--wr-pad) var(--wr-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: var(--surface-container);
+}
+.wr-sheet__head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.wr-sheet__body { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+
+@media (min-width: 768px) {
+  .wr { --wr-pad: 24px; }
+  .wr__body {
+    inset: 72px auto 0 0;
+    width: clamp(320px, 36%, 460px);
+    padding: 0 0 var(--wr-pad) var(--wr-pad);
+    gap: 14px;
+  }
+  /* The circle uses the whole right side, topbar included, exactly as the table does. */
+  .wr__stage { position: fixed; top: 0; bottom: 0; right: 0; left: clamp(320px, 36%, 460px); flex: none; }
+  .wr-code {
+    align-items: flex-start;
+    padding: 14px 18px;
+    border-radius: var(--radius-zone);
+    background-color: var(--zone);
+  }
+  .wr-code__value { text-align: left; }
+  .wr-code__row { justify-content: flex-start; }
+  .wr-invite {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: var(--radius-zone);
+    background-color: var(--zone);
+  }
+  .wr-invite__body { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .wr-foot { text-align: left; }
+  .wr-foot__wait { justify-content: flex-start; }
+}
+@media (min-width: 1280px) {
+  .wr { --wr-pad: 40px; }
+  .wr__body { inset-block-start: 80px; }
+}
+.wr-invite__save { align-self: flex-start; display: inline-block; }

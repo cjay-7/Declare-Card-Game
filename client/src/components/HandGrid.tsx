@@ -76,10 +76,6 @@ const HandGrid: React.FC<HandGridProps> = memo(({
   // Check if ANY player has eliminated this round (only one elimination per round total)
   const hasAlreadyEliminated = gameState?.eliminationUsedThisRound || false;
   
-  // Debug: Log elimination state
-  if (process.env.NODE_ENV === "development") {
-    console.log(`[HandGrid] eliminationUsedThisRound:`, gameState?.eliminationUsedThisRound, `hasAlreadyEliminated:`, hasAlreadyEliminated);
-  }
 
 
   const isEliminationSelectionActive =
@@ -87,59 +83,58 @@ const HandGrid: React.FC<HandGridProps> = memo(({
     eliminationCardSelection.eliminatedCardInfo?.eliminatingPlayerId ===
       socket.getId();
 
-  // FIXED: Better card click handling with proper debugging
+  // Who owns this hand, for the eliminate buttons' names ("your card 2", "Maya's card 3").
+  const ownerName = gameState?.players.find((p) => p.id === playerId)?.name;
+  const ownerPossessive = isCurrentPlayer
+    ? "your"
+    : ownerName
+    ? `${ownerName}'s`
+    : "opponent's";
+
+  // A card is a button (and in the tab order) only while clicking it does something.
+  // Mirrors the branches of handleCardClickWithValidation that act on a hand card.
+  const canActOnCards =
+    !revealAll &&
+    (!!canUsePowerOnThisHand ||
+      (!!drawnCard && isCurrentPlayer && !(activePower && usingPower)) ||
+      (!!isEliminationSelectionActive && isCurrentPlayer));
+
+  // Card click handling
   const handleCardClickWithValidation = (cardIndex: number) => {
     if (revealAll) return;
     const card = paddedCards[cardIndex];
 
-    console.log(
-      `[DEBUG] Card click - Index: ${cardIndex}, IsCurrentPlayer: ${isCurrentPlayer}, DrawnCard: ${
-        drawnCard ? drawnCard.rank : "none"
-      }, ActivePower: ${activePower || "none"}`
-    );
 
     // Check if trying to interact with eliminated card
     if (card === null) {
-      console.log(
-        `Cannot interact with eliminated card`
-      );
       return;
     }
 
     // Handle power usage FIRST (highest priority when power is being used)
     if (activePower && canUsePowerOnThisHand) {
-      console.log(
-        `[POWER] Using ${activePower} power on card at index ${cardIndex}`
-      );
       handleCardClick(playerId, cardIndex);
       return;
     }
 
     // Handle card replacement with drawn card (second priority)
     if (drawnCard && isCurrentPlayer && !(activePower && usingPower)) {
-      console.log(
-        `[REPLACE] Attempting to replace hand card ${card.rank} with drawn card ${drawnCard.rank}`
-      );
       handleSelectCard(card);
       return;
     }
 
     // Handle elimination card selection mode (third priority)
     if (isEliminationSelectionActive && isCurrentPlayer && card !== null) {
-      console.log(`Selecting card at index ${cardIndex} to give to opponent`);
       handleEliminationCardSelected(cardIndex);
       return;
     }
 
     // Handle regular card selection for current player
     if (isCurrentPlayer) {
-      console.log(`[SELECT] Regular card selection for card ${card.rank}`);
       handleSelectCard(card);
       return;
     }
 
     // Handle opponent card clicks
-    console.log(`[OPPONENT] Clicking opponent card at index ${cardIndex}`);
     handleCardClick(playerId, cardIndex);
   };
 
@@ -197,10 +192,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
             key={`eliminated-${index}`}
             className="hand-slot"
           >
-            <div
-              onClick={() => handleCardClickWithValidation(index)}
-              className="cursor-not-allowed"
-            >
+            <div className="cursor-not-allowed">
               <div className="uniform-card hand-slot__eliminated">
                 <span>Eliminated</span>
               </div>
@@ -221,14 +213,6 @@ const HandGrid: React.FC<HandGridProps> = memo(({
             (opponentRevealedCard?.playerId === playerId &&
               opponentRevealedCard?.cardIndex === index)); // Opponent card revealed by power
 
-        // Debug power reveal logic
-        if (isCurrentPlayer && temporaryRevealedCards.includes(index)) {
-          console.log(`[HANDGRID DEBUG] Card ${index} should be revealed by power:`, {
-            card: card?.rank,
-            temporaryRevealedCards,
-            shouldReveal
-          });
-        }
 
         // Check if this card matches the top discard card rank for elimination
         const topDiscardCard = gameState?.discardPile && gameState.discardPile.length > 0
@@ -258,16 +242,6 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           !eliminationCardSelection?.isActive &&
           card !== null;
         
-        // Debug: Log button visibility decision
-        if (process.env.NODE_ENV === "development" && hasDiscardCard && !drawnCard) {
-          console.log(`[HandGrid] Card ${card?.rank} - showEliminateButton:`, showEliminateButton, {
-            eliminationAlreadyUsed,
-            hasAlreadyEliminated,
-            activePower,
-            usingPower,
-            eliminationCardSelectionActive: eliminationCardSelection?.isActive
-          });
-        }
 
         // Debug elimination button logic for Cabo
         // if (topDiscardCard && card) {
@@ -310,9 +284,8 @@ const HandGrid: React.FC<HandGridProps> = memo(({
             className="hand-slot"
           >
             <div
-              onClick={() => handleCardClickWithValidation(index)}
               className={`
-                cursor-pointer transition-all duration-200 flex justify-center items-start
+                transition-all duration-200 flex justify-center items-start
                 ${showPowerGlow ? "animate-soft-pulse" : ""}
                 ${showReplaceGlow ? "animate-soft-pulse" : ""}
               `}
@@ -331,6 +304,9 @@ const HandGrid: React.FC<HandGridProps> = memo(({
                   showPowerGlow ||
                   isTemporarilyRevealedOpponentCard ||
                   showReplaceGlow
+                }
+                onClick={
+                  canActOnCards ? () => handleCardClickWithValidation(index) : undefined
                 }
                 animate={
                   (isCurrentPlayer && temporaryRevealedCards.includes(index)) ||
@@ -381,10 +357,10 @@ const HandGrid: React.FC<HandGridProps> = memo(({
                 }}
                 type="button"
                 className="hand-eliminate"
-                aria-label="Eliminate card"
+                aria-label={`Eliminate ${ownerPossessive} card ${index + 1}`}
                 title="Eliminate this card (risk penalty if wrong!)"
               >
-                <Icon name="cross" size={18} />
+                <Icon name="cross" size={14} />
               </button>
             )}
 

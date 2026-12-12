@@ -385,29 +385,44 @@
 .hand-badge--active { background: var(--primary); color: var(--on-primary); }
 .hand-badge--revealed { left: -6px; right: auto; background: var(--power-spy); color: var(--ink); }
 
-/* Eliminate: 44px target on the card corner */
+/* Eliminate: a 44px transparent hit area centred on the card corner; the visible disc is a 26px
+   ::before so it covers a corner of the card, not most of it. */
 .hand-eliminate {
   position: absolute;
-  top: -8px;
-  right: -8px;
+  top: -18px;
+  right: -18px;
   z-index: 4;
   width: 44px;
   height: 44px;
   min-width: 44px;
   min-height: 44px;
+  padding: 0;
+  border: 0;
   border-radius: 9999px;
-  border: 2px solid var(--cream);
-  background: var(--error-strong);
+  background: transparent;
   color: var(--cream);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+.hand-eliminate::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 9999px;
+  border: 2px solid var(--cream);
+  background: var(--error-strong);
   box-shadow: var(--elevation-2);
   transition: transform 150ms ease;
 }
-.hand-eliminate:hover { background: var(--error-strong-hover); transform: scale(1.06); }
-.hand-eliminate:active { transform: scale(0.95); }
+.hand-eliminate > * { position: relative; }
+.hand-eliminate:hover::before { background: var(--error-strong-hover); transform: scale(1.1); }
+.hand-eliminate:active::before { transform: scale(0.92); }
 
 /* ---- Piles ---- */
 

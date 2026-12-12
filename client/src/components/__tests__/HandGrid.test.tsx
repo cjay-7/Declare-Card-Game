@@ -89,7 +89,7 @@ describe("HandGrid Component", () => {
       );
 
       // Should render 3 cards (one is null)
-      expect(screen.getAllByRole("button")).toHaveLength(3);
+      expect(screen.getAllByRole("img")).toHaveLength(3);
     });
 
     it("should render empty slots for null cards", () => {
@@ -143,7 +143,7 @@ describe("HandGrid Component", () => {
         </TestWrapper>
       );
 
-      const firstCard = screen.getAllByRole("button")[0];
+      const firstCard = screen.getAllByRole("img")[0];
       fireEvent.click(firstCard);
 
       // Card should be clickable (no error thrown)
@@ -161,7 +161,7 @@ describe("HandGrid Component", () => {
         </TestWrapper>
       );
 
-      const firstCard = screen.getAllByRole("button")[0];
+      const firstCard = screen.getAllByRole("img")[0];
       fireEvent.click(firstCard);
 
       // Card should be clickable (no error thrown)
@@ -227,7 +227,7 @@ describe("HandGrid Component", () => {
       );
 
       // Should show power interaction hints
-      const cards = screen.getAllByRole("button");
+      const cards = screen.getAllByRole("img");
       expect(cards.length).toBeGreaterThan(0);
     });
   });
@@ -247,7 +247,7 @@ describe("HandGrid Component", () => {
         </TestWrapper>
       );
 
-      const cards = screen.getAllByRole("button");
+      const cards = screen.getAllByRole("img");
       
       // Cards should have proper labels
       cards.forEach(card => {
@@ -255,10 +255,10 @@ describe("HandGrid Component", () => {
       });
     });
 
-    // Known gap: the click handler sits on a wrapper div, so the Card inside it
-    // has tabindex=-1 and cannot be reached by keyboard. Remove `.fails` once
-    // the cards are focusable.
-    it.fails("should be keyboard accessible", () => {
+    // With nothing drawn, no power and no elimination in progress there is nothing to do with a
+    // hand card, so none is a button or in the tab order. The cases where a card IS actionable
+    // (swap the drawn card, peek, Q/K targets, give a card) are in __tests__/a11y/handKeyboard.test.tsx.
+    it("should keep cards out of the tab order when nothing can be done with them", () => {
       render(
         <TestWrapper>
           <HandGrid
@@ -269,11 +269,11 @@ describe("HandGrid Component", () => {
         </TestWrapper>
       );
 
-      const cards = screen.getAllByRole("button");
-      
-      // All cards should be focusable
+      expect(screen.queryAllByRole("button")).toHaveLength(0);
+      const cards = screen.getAllByRole("img");
+      expect(cards).toHaveLength(3);
       cards.forEach(card => {
-        expect(card).toHaveAttribute("tabIndex", "0");
+        expect(card).not.toHaveAttribute("tabindex");
       });
     });
   });
@@ -346,7 +346,7 @@ describe("HandGrid Component", () => {
       );
 
       // Should render without errors
-      expect(screen.getAllByRole("button")).toHaveLength(2);
+      expect(screen.getAllByRole("img")).toHaveLength(2);
     });
   });
 
@@ -377,7 +377,7 @@ describe("HandGrid Component", () => {
       );
 
       // Should still render correctly
-      expect(screen.getAllByRole("button")).toHaveLength(3);
+      expect(screen.getAllByRole("img")).toHaveLength(3);
     });
   });
 
@@ -397,7 +397,7 @@ describe("HandGrid Component", () => {
       );
 
       // Should render without context errors
-      expect(screen.getAllByRole("button")).toHaveLength(3);
+      expect(screen.getAllByRole("img")).toHaveLength(3);
     });
 
     it("should use UIStateContext for UI state", () => {
@@ -412,7 +412,7 @@ describe("HandGrid Component", () => {
       );
 
       // Should render without context errors
-      expect(screen.getAllByRole("button")).toHaveLength(3);
+      expect(screen.getAllByRole("img")).toHaveLength(3);
     });
   });
 });

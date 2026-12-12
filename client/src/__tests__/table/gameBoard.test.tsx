@@ -49,7 +49,7 @@ describe("(a) the deck is the only draw control; GameBoard owns the gate", () =>
         fireEvent.click(deck);
         expect(ctx.handleDrawCard).not.toHaveBeenCalled();
       }
-      expect(screen.getAllByRole("button", { name: /draw/i })).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: /^draw/i })).toHaveLength(1);
     });
   }
 });

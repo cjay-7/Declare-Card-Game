@@ -32,7 +32,7 @@ describe("Card Component", () => {
         />
       );
 
-      const card = screen.getByRole("button", { name: "Ace of hearts" });
+      const card = screen.getByRole("img", { name: "Ace of hearts" });
       expect(card).toHaveTextContent("A");
       expect(card).toHaveTextContent("1 PTS");
       expect(card.querySelector("[data-power]")).toHaveAttribute("data-power", "plain");
@@ -52,7 +52,7 @@ describe("Card Component", () => {
         );
 
         expect(
-          screen.getByRole("button", { name: `Ace of ${suit}` })
+          screen.getByRole("img", { name: `Ace of ${suit}` })
         ).toHaveTextContent(expectedGlyphs[index]);
         unmount();
       });
@@ -86,7 +86,7 @@ describe("Card Component", () => {
 
         const word: Partial<Record<CardRank, string>> = { A: "Ace", J: "Jack", Q: "Queen", K: "King" };
         expect(
-          screen.getByRole("button", { name: `${word[rank] ?? rank} of hearts` })
+          screen.getByRole("img", { name: `${word[rank] ?? rank} of hearts` })
         ).toHaveTextContent(rank);
         unmount();
       });
@@ -101,7 +101,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).toHaveClass("revealed-card-size");
       expect(cardElement).toHaveClass("revealed-card-border");
     });
@@ -123,15 +123,16 @@ describe("Card Component", () => {
    */
   describe("Unrevealed Card Rendering", () => {
     it("should render a face-down card", () => {
-      render(<Card isRevealed={false} />);
+      const { container } = render(<Card isRevealed={false} />);
 
       expect(
         screen.getByLabelText("Face-down card")
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole("img", { name: "Face-down card" })
-      ).toHaveAttribute("src", "/skins/declare/card-back.svg");
-      expect(screen.getByRole("button")).toHaveClass("uniform-card");
+      expect(container.querySelector("img")).toHaveAttribute(
+        "src",
+        "/skins/declare/card-back.svg"
+      );
+      expect(screen.getByRole("img", { name: "Face-down card" })).toHaveClass("uniform-card");
     });
 
     it("should not show suit or rank when not revealed", () => {
@@ -159,6 +160,7 @@ describe("Card Component", () => {
           rank="A"
           isRevealed={true}
           isSelected={true}
+          onClick={() => {}}
         />
       );
 
@@ -173,6 +175,7 @@ describe("Card Component", () => {
           rank="A"
           isRevealed={true}
           isSelected={false}
+          onClick={() => {}}
         />
       );
 
@@ -211,7 +214,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).toHaveClass("animate-soft-pulse");
     });
 
@@ -225,7 +228,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).not.toHaveClass("animate-soft-pulse");
     });
   });
@@ -244,7 +247,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).toHaveClass("animate-cardDraw");
     });
 
@@ -258,7 +261,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).toHaveClass("animate-cardDiscard");
     });
 
@@ -272,7 +275,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).toHaveClass("animate-cardFlip");
     });
 
@@ -286,7 +289,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).not.toHaveClass("animate-cardDraw");
       expect(cardElement).not.toHaveClass("animate-cardDiscard");
       expect(cardElement).not.toHaveClass("animate-cardFlip");
@@ -321,7 +324,7 @@ describe("Card Component", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       render(<Card isRevealed={true} />);
 
-      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+      expect(screen.queryByRole("img")).not.toBeInTheDocument();
       warn.mockRestore();
     });
 
@@ -356,8 +359,10 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
-      expect(cardElement).toHaveAttribute("tabIndex", "-1");
+      // Not a button, so not in the tab order either.
+      const cardElement = screen.getByRole("img");
+      expect(cardElement).not.toHaveAttribute("tabIndex");
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
     it("should indicate pressed state when selected", () => {
@@ -367,6 +372,7 @@ describe("Card Component", () => {
           rank="A"
           isRevealed={true}
           isSelected={true}
+          onClick={() => {}}
         />
       );
 
@@ -406,7 +412,7 @@ describe("Card Component", () => {
         />
       );
 
-      const cardElement = screen.getByRole("button");
+      const cardElement = screen.getByRole("img");
       expect(cardElement).not.toHaveClass("animate-soft-pulse");
     });
   });
@@ -417,7 +423,7 @@ describe("Card Component", () => {
    */
   describe("Card Face", () => {
     it("should expose one button and no extra image or label per card", () => {
-      render(<Card suit="hearts" rank="7" isRevealed={true} />);
+      render(<Card suit="hearts" rank="7" isRevealed={true} onClick={() => {}} />);
 
       expect(screen.getAllByRole("button")).toHaveLength(1);
       expect(screen.queryAllByRole("img")).toHaveLength(0);
@@ -432,21 +438,21 @@ describe("Card states", () => {
 
   it("selected draws the 3px marigold ring", () => {
     render(<Card suit="hearts" rank="7" isRevealed selected />);
-    expect(screen.getByRole("button").getAttribute("style")).toContain("0 0 0 3px var(--primary)");
+    expect(screen.getByRole("img").getAttribute("style")).toContain("0 0 0 3px var(--primary)");
   });
 
   it("exposes the selection / power ring as --card-ring-inline so the focus ring can wrap it", () => {
     const { unmount } = render(<Card suit="hearts" rank="7" isRevealed selected />);
-    expect(screen.getByRole("button").getAttribute("style")).toContain("--card-ring-inline: 0 0 0 3px var(--primary)");
+    expect(screen.getByRole("img").getAttribute("style")).toContain("--card-ring-inline: 0 0 0 3px var(--primary)");
     unmount();
     render(<Card suit="hearts" rank="7" isRevealed powerTarget="spy" />);
-    expect(screen.getByRole("button").getAttribute("style")).toContain("--card-ring-inline: 0 0 0 3px var(--power-spy)");
+    expect(screen.getByRole("img").getAttribute("style")).toContain("--card-ring-inline: 0 0 0 3px var(--power-spy)");
     // and the focus rule composes it rather than replacing it
     expect(cardCss).toMatch(/var\(--card-ring-inline/);
   });
 
   it("the older isSelected prop still selects", () => {
-    render(<Card suit="hearts" rank="7" isRevealed isSelected />);
+    render(<Card suit="hearts" rank="7" isRevealed isSelected onClick={() => {}} />);
     const card = screen.getByRole("button");
     expect(card).toHaveAttribute("data-selected", "true");
     expect(card).toHaveAttribute("aria-pressed", "true");
@@ -454,7 +460,7 @@ describe("Card states", () => {
 
   it("power target draws a 3px ring in that power's colour and describes the card with the label", () => {
     render(<Card suit="hearts" rank="7" isRevealed powerTarget="spy" />);
-    const card = screen.getByRole("button");
+    const card = screen.getByRole("img");
     expect(card.getAttribute("style")).toContain("0 0 0 3px var(--power-spy)");
     expect(card).toHaveAccessibleName("7 of hearts");
     expect(card).toHaveAccessibleDescription("Spy");
@@ -462,7 +468,7 @@ describe("Card states", () => {
 
   it("power target works on a face-down card", () => {
     render(<Card powerTarget="blind" />);
-    const card = screen.getByRole("button", { name: "Face-down card" });
+    const card = screen.getByRole("img", { name: "Face-down card" });
     expect(card).toHaveAttribute("data-power-target", "blind");
     expect(card.getAttribute("style")).toContain("var(--power-blind)");
   });
@@ -473,7 +479,7 @@ describe("Card states", () => {
         <Card suit="hearts" rank="7" isRevealed powerTarget="peek" />
       </SkinProvider>
     );
-    const card = screen.getByRole("button");
+    const card = screen.getByRole("img");
     expect(card.getAttribute("style") ?? "").not.toContain("--power-peek");
     expect(card).not.toHaveAttribute("aria-describedby");
   });
@@ -490,9 +496,9 @@ describe("Card states", () => {
 
   it("marks a card being revealed so reduced motion can show a static cue", () => {
     const { unmount } = render(<Card suit="hearts" rank="7" isRevealed animate="reveal" />);
-    expect(screen.getByRole("button")).toHaveAttribute("data-reveal", "true");
+    expect(screen.getByRole("img")).toHaveAttribute("data-reveal", "true");
     unmount();
     render(<Card suit="hearts" rank="7" isRevealed />);
-    expect(screen.getByRole("button")).not.toHaveAttribute("data-reveal");
+    expect(screen.getByRole("img")).not.toHaveAttribute("data-reveal");
   });
 });

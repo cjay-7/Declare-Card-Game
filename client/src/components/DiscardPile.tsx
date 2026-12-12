@@ -44,6 +44,9 @@ const DiscardPile: React.FC<DiscardPileProps> = ({
           rank={topCard.rank}
           isRevealed={true}
           onClick={onDiscardClick}
+          describe={
+            isClickable ? (name) => `Discard drawn card (top: ${name})` : undefined
+          }
         />
       ) : (
         <div

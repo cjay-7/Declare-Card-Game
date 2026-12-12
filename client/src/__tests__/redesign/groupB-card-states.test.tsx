@@ -21,7 +21,7 @@ const LABELS: Record<Kind, string> = {
 
 describe("Card selected state (new)", () => {
   it("selected -> aria-pressed true and data-selected true", () => {
-    render(<Card suit="hearts" rank="7" isRevealed selected />);
+    render(<Card suit="hearts" rank="7" isRevealed selected onClick={() => {}} />);
     const card = screen.getByRole("button");
     expect(card).toHaveAttribute("aria-pressed", "true");
     expect(card).toHaveAttribute("data-selected", "true");
@@ -29,13 +29,13 @@ describe("Card selected state (new)", () => {
 
   it("not selected -> no data-selected and aria-pressed is false/absent", () => {
     render(<Card suit="hearts" rank="7" isRevealed />);
-    const card = screen.getByRole("button");
+    const card = screen.getByRole("img");
     expect(card).not.toHaveAttribute("data-selected", "true");
     expect(card.getAttribute("aria-pressed") ?? "false").toBe("false");
   });
 
   it("selected also applies to face-down cards", () => {
-    render(<Card selected />);
+    render(<Card selected onClick={() => {}} />);
     const card = screen.getByRole("button");
     expect(card).toHaveAttribute("aria-pressed", "true");
     expect(card).toHaveAttribute("data-selected", "true");
@@ -46,7 +46,7 @@ describe("Card powerTarget (new)", () => {
   for (const kind of Object.keys(LABELS) as Kind[]) {
     it(`powerTarget="${kind}" sets data-power-target and shows "${LABELS[kind]}"`, () => {
       render(<Card suit="hearts" rank="7" isRevealed powerTarget={kind} />);
-      const card = screen.getByRole("button");
+      const card = screen.getByRole("img");
       expect(card).toHaveAttribute("data-power-target", kind);
       expect(within(card).getByText(LABELS[kind])).toBeVisible();
     });
@@ -54,7 +54,7 @@ describe("Card powerTarget (new)", () => {
 
   it("without powerTarget there is no attribute and no label", () => {
     render(<Card suit="hearts" rank="7" isRevealed />);
-    const card = screen.getByRole("button");
+    const card = screen.getByRole("img");
     expect(card).not.toHaveAttribute("data-power-target");
     for (const label of Object.values(LABELS)) {
       expect(within(card).queryByText(label)).toBeNull();
@@ -67,7 +67,7 @@ describe("Card powerTarget (new)", () => {
         <Card suit="hearts" rank="7" isRevealed powerTarget="peek" />
       </SkinProvider>
     );
-    const card = screen.getByRole("button");
+    const card = screen.getByRole("img");
     expect(within(card).queryByText("Peek")).toBeNull();
   });
 
@@ -77,14 +77,14 @@ describe("Card powerTarget (new)", () => {
         <Card suit="hearts" rank="7" isRevealed powerTarget="peek" />
       </SkinProvider>
     );
-    expect(within(screen.getByRole("button")).getByText("Peek")).toBeVisible();
+    expect(within(screen.getByRole("img")).getByText("Peek")).toBeVisible();
   });
 });
 
 describe("Card accessible names (contract)", () => {
   it("revealed card is named with rank and suit in words", () => {
     render(<Card suit="hearts" rank="K" isRevealed />);
-    expect(screen.getByRole("button", { name: "King of hearts" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "King of hearts" })).toBeInTheDocument();
   });
 
   it("spells out other ranks (Ace, Queen, Jack, 10)", () => {
@@ -96,13 +96,13 @@ describe("Card accessible names (contract)", () => {
     ];
     for (const [rank, name] of cases) {
       const { unmount } = render(<Card suit="spades" rank={rank} isRevealed />);
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+      expect(screen.getByRole("img", { name })).toBeInTheDocument();
       unmount();
     }
   });
 
   it("face-down card is named exactly 'Face-down card'", () => {
     render(<Card isRevealed={false} />);
-    expect(screen.getByRole("button", { name: "Face-down card" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Face-down card" })).toBeInTheDocument();
   });
 });

@@ -14,6 +14,12 @@
 # feature (it must drop the local drawn card / King dialog after a timer auto
 # action). gameLogic.ts and socket.ts stay strictly protected. Anything else
 # under server/, and those game-logic files, fails. Exit 1 lists every hit.
+#
+# The user approved card redaction and server quirk fixes on 2026-12-12: per-recipient
+# game state (no secret card faces, no deck, drawnCard only to the drawer), random card ids,
+# and three turn-flow fixes (double draw, eliminations clearing a pending power, a discard
+# racing the auto-discard). Those touch server/index.js, server/test/ and GameContext.tsx,
+# all already allowed above; gameLogic.ts and socket.ts were not needed and stay protected.
 set -euo pipefail
 
 base="${1:-feat/redesign-integration}"
@@ -52,14 +58,14 @@ if [ -n "$hits" ]; then
 fi
 
 if [ -n "$allowed" ]; then
-  echo "guard: allowed changes (approved: 6-player table cap; turn timers 2026-12-12):"
+  echo "guard: allowed changes (approved: 6-player table cap; turn timers, card redaction and server quirk fixes 2026-12-12):"
   printf '%s' "$allowed" | sed 's/^/  /'
 fi
 
 # server/index.js: report the size of the change (no hunk limit since the turn timers).
 if git diff --name-only "$base"...HEAD -- "$allowed_index" | grep -q .; then
   hunks="$(git diff -U0 "$base"...HEAD -- "$allowed_index" | grep -c '^@@' || true)"
-  echo "guard: server/index.js diff has $hunks hunk(s) (table cap + turn timers)"
+  echo "guard: server/index.js diff has $hunks hunk(s) (table cap + turn timers + card redaction + quirk fixes)"
 fi
 
 echo "guard ok: no unapproved server or game-logic changes"

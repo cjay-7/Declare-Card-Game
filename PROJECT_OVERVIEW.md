@@ -23,12 +23,13 @@ Players aim to form a valid declaration (set or sequence) with their 4 cards whi
 
 ### Special Card Powers
 - **A, 2-6**: Matching discard window (other players can eliminate matching cards)
-- **7, 8**: Peek at your own cards
-- **9, 10**: Peek at opponent's cards
+- **7, 8**: Peek at one of your own cards
+- **9, 10**: Peek at one card of another player
 - **J (Jack)**: Skip next player's turn
-- **Q (Queen)**: Look at one of your own cards
-- **K (King)**: Look at two opponent cards and optionally swap them
-- **K of Hearts/Diamonds**: Value = 0 (best cards)
+- **Q (Queen)**: Blind swap of any two cards (neither is seen)
+- **K (King)**: Both cards are previewed to the King's owner, who may then confirm or cancel the swap
+- Powers only fire when a card is discarded straight from the draw; a card discarded from the hand has no power
+- **K of Hearts/Diamonds**: Value = 0 (best cards); **K of Spades/Clubs**: Value = 13
 
 ---
 
@@ -74,8 +75,9 @@ App.tsx (Main Component)
 - `swap-card`: Swap card with opponent
 - `declare`: Player declares (ends game)
 - `eliminate-card`: Eliminate matching card
-- `view-opponent-card`: Use King power
-- `view-own-card`: Use Queen power
+- `use-power-swap`: Use Queen power (blind swap) or start King power (preview)
+- `confirm-king-power-swap` / `cancel-king-power-swap`: Finish or abandon a King swap after the preview
+- `skip-power`: Decline a power
 - `use-power-on-own-card`: Use 7/8 power
 - `use-power-on-opponent-card`: Use 9/10 power
 - `complete-elimination-card-give`: Complete elimination card transfer
@@ -149,9 +151,9 @@ App.tsx (Main Component)
    ↓
 4. Special Powers Resolve (if activated)
    ├─ 7/8: Peek at own card
-   ├─ 9/10: Peek at opponent card
-   ├─ Q: Look at own card
-   ├─ K: Look at 2 opponent cards (optional swap)
+   ├─ 9/10: Peek at another player's card
+   ├─ Q: Blind swap of two cards
+   ├─ K: Preview two cards, then confirm or cancel the swap
    └─ J: Skip next player
    ↓
 5. Move to Next Player

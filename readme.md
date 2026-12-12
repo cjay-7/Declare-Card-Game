@@ -1,5 +1,7 @@
 # Declare Card Game - Project Architecture
 
+A table holds 2 to 6 players.
+
 ## Tech Stack
 
 - **Frontend**: React with TypeScript

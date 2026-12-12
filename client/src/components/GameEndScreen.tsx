@@ -152,7 +152,9 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
       <div className="end-meta">
       <button type="button" onClick={() => setShowBreakdown(true)} className="end-link">
         <span className="end-link__long">How were points calculated?</span>
-        <span className="end-link__short" aria-hidden="true">How points work</span>
+        {/* Only one label is displayed at a time (gameEnd.css); display:none also drops the
+            other from the accessibility tree, so the spoken name always matches what is shown. */}
+        <span className="end-link__short">How points work</span>
       </button>
 
       {user?.isGuest && guestGames !== undefined && shouldShowPrompt(guestGames) && !savePromptDismissed && (

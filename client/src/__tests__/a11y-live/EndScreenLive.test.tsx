@@ -90,3 +90,22 @@ describe("disabled buttons dim", () => {
     expect(css).not.toMatch(/opacity\s*:\s*1\s*!important/);
   });
 });
+
+describe("points link: the accessible name matches the visible label (WCAG 2.5.3)", () => {
+  it("does not hide the short phone label from screen readers", () => {
+    render(
+      <MemoryRouter>
+        <GameEndScreen onPlayAgain={() => {}} onReturnToLobby={() => {}} />
+      </MemoryRouter>
+    );
+    const short = screen.getByText("How points work");
+    expect(short).not.toHaveAttribute("aria-hidden");
+    expect(screen.getByText("How were points calculated?")).not.toHaveAttribute("aria-hidden");
+  });
+
+  it("shows exactly one of the two labels at any width, via display:none (removed from the accessibility tree)", () => {
+    const css = read("components/gameEnd.css");
+    expect(css).toMatch(/\.end-link__short\s*\{\s*display:\s*none;/);
+    expect(css).toMatch(/\.end-link__long\s*\{\s*display:\s*none;/);
+  });
+});

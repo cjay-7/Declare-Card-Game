@@ -5,6 +5,7 @@ import cors from "cors";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import os from "os";
+import { randomBytes } from "crypto";
 import {
   createDeck,
   shuffleDeck,
@@ -99,6 +100,15 @@ const turnTimers = {};
 const roomIds = new WeakMap();
 // room -> number of turn changes, so a new turn always gets a fresh timer
 const turnCounts = new WeakMap();
+// room -> Map(seat key -> id of the card the keep clock just discarded for that seat), so a
+// discard click that raced the auto-discard is ignored instead of answered with an error
+const autoDiscards = new WeakMap();
+
+// Card ids are random and opaque: an id must never tell anyone which card it is. New ids are
+// given at every deal and to every card the discard pile returns to the deck (those cards were
+// face up, so their old ids are known to everyone).
+const newCardId = () => randomBytes(9).toString("base64url");
+const withFreshIds = (cards) => cards.map((c) => ({ ...c, id: newCardId(), isRevealed: false }));
 
 // Grace periods so a reload / brief network drop doesn't cost a player their seat
 const WAITING_GRACE_MS = 60 * 1000; // lobby: keep seat this long after disconnect
@@ -207,7 +217,7 @@ const onTurnTimerExpired = (roomId, key) => {
   } else {
     expirePowerFor(room, player);
   }
-  io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+  emitGameState(roomId);
 };
 
 // Draw for `player` (deck reshuffle included). Sends the card to that player's socket only.
@@ -217,7 +227,7 @@ const drawCardFor = (room, player, { auto = false } = {}) => {
     // If deck is empty, shuffle discard pile except the top card
     if (room.discardPile.length > 1) {
       const topCard = room.discardPile.pop();
-      room.deck = shuffleDeck(room.discardPile);
+      room.deck = withFreshIds(shuffleDeck(room.discardPile));
       room.discardPile = [topCard];
     } else {
       return false;
@@ -225,6 +235,7 @@ const drawCardFor = (room, player, { auto = false } = {}) => {
   }
 
   const drawnCard = room.deck.pop();
+  autoDiscards.get(room)?.delete(playerKey(player));
 
   // Store the drawn card in the room (for potential discard)
   room.drawnCard = drawnCard;
@@ -268,6 +279,10 @@ const discardDrawnCardFor = (roomId, room, player, { auto = false } = {}) => {
 
   // Add card to discard pile
   room.discardPile.push(discardedCard);
+  if (auto) {
+    if (!autoDiscards.has(room)) autoDiscards.set(room, new Map());
+    autoDiscards.get(room).set(playerKey(player), discardedCard.id);
+  }
 
   // Record this action
   room.lastAction = {
@@ -320,8 +335,8 @@ const expirePowerFor = (room, player) => {
 const broadcastRoom = (roomId) => {
   const room = rooms[roomId];
   if (!room) return;
-  io.to(roomId).emit("update-players", room.players);
-  io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+  emitPlayers(roomId, room);
+  emitGameState(roomId, room);
 };
 
 // Called by routes/profile.js after a display-name change: refresh the name on the user's
@@ -357,6 +372,7 @@ const clearTransientGameState = (room) => {
     }
   }
   room.players.forEach((pl) => kingPreviews.delete(pl));
+  autoDiscards.delete(room);
 };
 
 const resetRoomToLobby = (room) => {
@@ -481,6 +497,109 @@ const prepareGameStateForEmit = (room) => {
   }
   
   return state;
+};
+
+// ---- What each recipient may see ----
+// Face down for the recipient: no rank, suit or value; only a position and the opaque id.
+const hiddenCard = (card) => (card ? { id: card.id, position: card.position, isRevealed: false } : card);
+
+// A hand as `viewerId` may see it. Everything is face up once the round has ended (scoring and
+// the end screen need it). Before that, a seat sees only its own two starting cards (3 and 4)
+// and only until the first card of the round is drawn, the same rule the client renders.
+// Peeks, King previews and the drawn card never enter the shared state: they travel in one-off
+// events to the one socket allowed to see them.
+const handFor = (room, player, viewerId) =>
+  (player.hand || []).map((card, index) => {
+    if (!card) return card;
+    if (room.gameStatus === "ended") return { ...card };
+    if (player.id === viewerId && !room.firstCardDrawn && (index === 2 || index === 3)) return { ...card };
+    return hiddenCard(card);
+  });
+
+const playersFor = (room, viewerId) =>
+  room.players.map((p) => ({
+    ...p,
+    hand: handFor(room, p, viewerId),
+    knownCards: p.id === viewerId ? [...(p.knownCards || [])] : [],
+  }));
+
+// The shared state for one recipient. deck stays an (empty) array so older clients that read
+// deck.length keep working; deckCount carries the size.
+const stateFor = (room, base, viewerId) => ({
+  ...base,
+  deck: [],
+  deckCount: room.deck.length,
+  drawnCard: room.drawnCard && room.drawnCardPlayer === viewerId ? room.drawnCard : null,
+  players: playersFor(room, viewerId),
+});
+
+// Every socket currently in the Socket.IO room (seated players, plus any other socket in the
+// room, which is not seated and so sees every hand face down).
+const roomSocketIds = (roomId) => [...(io.sockets.adapter.rooms.get(roomId) || [])];
+
+// One game-state-update per socket, each redacted for that socket. The base state (and with it
+// the turn timer sync) is built once per state change, not once per recipient.
+const emitGameState = (roomId, room = rooms[roomId]) => {
+  if (!room) return;
+  const base = prepareGameStateForEmit(room);
+  for (const sid of roomSocketIds(roomId)) io.to(sid).emit("game-state-update", stateFor(room, base, sid));
+};
+
+const emitPlayers = (roomId, room = rooms[roomId]) => {
+  if (!room) return;
+  for (const sid of roomSocketIds(roomId)) io.to(sid).emit("update-players", playersFor(room, sid));
+};
+
+// ---- Test-only hooks ----
+// Registered only when NODE_ENV=test AND DECLARE_TEST_HOOKS=1 (the server test suite sets both),
+// never in production. They let a test read the unredacted room and arrange cards so that
+// redaction and power tests are deterministic.
+const TEST_HOOKS = process.env.NODE_ENV === "test" && process.env.DECLARE_TEST_HOOKS === "1";
+
+const registerTestHooks = (socket) => {
+  const reply = (ack, value) => typeof ack === "function" && ack(value);
+  socket.on("test:room", ({ roomId }, ack) => {
+    const r = Object.hasOwn(rooms, roomId) ? rooms[roomId] : null;
+    reply(ack, r && JSON.parse(JSON.stringify({
+      deck: r.deck,
+      discardPile: r.discardPile,
+      drawnCard: r.drawnCard,
+      drawnCardPlayer: r.drawnCardPlayer,
+      players: r.players,
+    })));
+  });
+  // Moves the first card of `rank` (and `suit`, if given) found in the deck, or else in a hand,
+  // into `to` ({ deckTop: true } or { player, index }), swapping it with the card already there.
+  socket.on("test:place", ({ roomId, rank, suit, to }, ack) => {
+    const r = Object.hasOwn(rooms, roomId) ? rooms[roomId] : null;
+    if (!r || !to) return reply(ack, { ok: false, error: "no room" });
+    const slots = [
+      ...r.deck.map((_, i) => [r.deck, i]),
+      ...r.players.flatMap((p) => p.hand.map((_, i) => [p.hand, i])),
+    ];
+    const dest = to.deckTop ? [r.deck, r.deck.length - 1] : [r.players[to.player]?.hand, to.index];
+    if (!dest[0] || !dest[0][dest[1]]) return reply(ack, { ok: false, error: "no destination" });
+    const src = slots.find(
+      ([arr, i]) => arr[i] && arr[i].rank === rank && (!suit || arr[i].suit === suit) && !(arr === dest[0] && i === dest[1])
+    );
+    if (!src) {
+      const here = dest[0][dest[1]];
+      return reply(ack, here.rank === rank && (!suit || here.suit === suit) ? { ok: true } : { ok: false, error: "not found" });
+    }
+    const a = src[0][src[1]];
+    const b = dest[0][dest[1]];
+    src[0][src[1]] = { ...b, position: a.position };
+    dest[0][dest[1]] = { ...a, position: b.position };
+    reply(ack, { ok: true });
+  });
+  // Moves all but the top `keep` deck cards under the discard pile.
+  socket.on("test:drain-deck", ({ roomId, keep = 0 }, ack) => {
+    const r = Object.hasOwn(rooms, roomId) ? rooms[roomId] : null;
+    if (!r) return reply(ack, { ok: false });
+    const moved = r.deck.splice(0, Math.max(0, r.deck.length - keep));
+    r.discardPile.unshift(...moved);
+    reply(ack, { ok: true });
+  });
 };
 
 // Helper function to get current player
@@ -705,15 +824,12 @@ io.on("connection", (socket) => {
     // Store reference to roomId on socket for disconnect handling
     socket.roomId = roomId;
 
-    // Send updated player list to all clients in the room
+    // Send the player list and the game state to everyone in the room, each redacted for its recipient
     const playersList = rooms[roomId].players;
     console.log(`📤 Emitting update-players to room ${roomId} with ${playersList.length} players:`, playersList.map(p => ({ id: p.id, name: p.name })));
-    io.to(roomId).emit("update-players", playersList);
-
-    // Send game state update
-    const gameState = prepareGameStateForEmit(rooms[roomId]);
-    console.log(`📤 Emitting game-state-update to room ${roomId} with ${gameState.players?.length || 0} players`);
-    io.to(roomId).emit("game-state-update", gameState);
+    emitPlayers(roomId);
+    console.log(`📤 Emitting game-state-update to room ${roomId} with ${playersList.length} players`);
+    emitGameState(roomId);
   });
 
   // Handle starting the game
@@ -735,8 +851,8 @@ io.on("connection", (socket) => {
 
     clearTransientGameState(room);
 
-    // Create and shuffle the deck
-    const deck = shuffleDeck(createDeck());
+    // Create and shuffle the deck; ids are random so they say nothing about the card
+    const deck = withFreshIds(shuffleDeck(createDeck()));
 
     // Deal cards to players
     const { playerHands, remainingDeck } = dealCards(deck, room.players.length);
@@ -762,7 +878,7 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("start-game");
 
     // Send updated game state to all players
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
   });
 
   // Handle returning to lobby: the host any time, any seated player once the game has ended
@@ -782,8 +898,8 @@ io.on("connection", (socket) => {
     });
 
     console.log(`Game reset to lobby in room: ${roomId}`);
-    io.to(roomId).emit("update-players", room.players);
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitPlayers(roomId);
+    emitGameState(roomId);
   });
 
   // Resolve the acting player from the SOCKET, never from client-supplied ids.
@@ -811,6 +927,8 @@ io.on("connection", (socket) => {
     });
   };
 
+  if (TEST_HOOKS) registerTestHooks(socket);
+
   // Handle drawing a card
   onSeated("draw-card", ({ roomId, playerId }) => {
     const room = rooms[roomId];
@@ -823,6 +941,12 @@ io.on("connection", (socket) => {
       return;
     }
 
+    // One drawn card at a time: drawing again would drop the held card from the game
+    if (room.drawnCard) {
+      socket.emit("error", { message: "You already drew a card: keep it or discard it first" });
+      return;
+    }
+
     // Eliminations do NOT prevent drawing - they are independent of turns
     if (!drawCardFor(room, currentPlayer)) {
       socket.emit("error", { message: "No cards left to draw" });
@@ -830,7 +954,7 @@ io.on("connection", (socket) => {
     }
 
     // Update game state for all players
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
   });
 
   // Handle replacing a hand card with drawn card
@@ -949,13 +1073,26 @@ io.on("connection", (socket) => {
     console.log(`✅ Replace complete. Discard pile now has ${room.discardPile.length} cards. Top card: ${room.discardPile[room.discardPile.length - 1]?.rank}${room.discardPile[room.discardPile.length - 1]?.suit}`);
 
     // Update game state for all players
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
     console.log(`📤 Emitted game-state-update to room ${roomId}`);
   });
 
   // Handle discarding a drawn card (not yet in hand)
-  onSeated("discard-drawn-card", ({ roomId, playerId, cardId }) => {
+  onSeated("discard-drawn-card", ({ roomId, playerId, cardId }, { seat }) => {
     console.log(`📥 RECEIVED discard-drawn-card event - roomId: ${roomId}, playerId: ${playerId}, cardId: ${cardId}`);
+
+    // The keep clock already discarded this very card for this player (their click crossed the
+    // auto-discard): nothing left to do, so no error and no state change.
+    const lateRoom = rooms[roomId];
+    if (
+      lateRoom &&
+      cardId !== undefined &&
+      autoDiscards.get(lateRoom)?.get(playerKey(seat)) === cardId &&
+      lateRoom.drawnCard?.id !== cardId
+    ) {
+      console.log(`ℹ️ Ignoring late discard of ${cardId}: already auto-discarded`);
+      return;
+    }
 
     const room = rooms[roomId];
     if (!room) {
@@ -1003,7 +1140,7 @@ io.on("connection", (socket) => {
     console.log(`✅ Discard complete. Discard pile now has ${room.discardPile.length} cards. Top card: ${room.discardPile[room.discardPile.length - 1]?.rank}${room.discardPile[room.discardPile.length - 1]?.suit}`);
 
     // Update game state for all players
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
     console.log(`📤 Emitted game-state-update to room ${roomId}`);
   });
 
@@ -1207,7 +1344,7 @@ io.on("connection", (socket) => {
     });
 
     // Update game state for all players
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
     
     console.log(`📤 Emitted game-ended and game-state-update to room ${roomId}`);
   });
@@ -1266,7 +1403,7 @@ io.on("connection", (socket) => {
     moveToNextPlayer(room);
 
     // Update game state
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
   });
 
   // Handle activating a power (player chooses to use it)
@@ -1297,7 +1434,7 @@ io.on("connection", (socket) => {
     player.usingPower = true;
 
     // Update game state
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
   });
 
   // Handle skipping a power (player chooses not to use it)
@@ -1332,7 +1469,7 @@ io.on("connection", (socket) => {
     moveToNextPlayer(room);
 
     // Update game state
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
   });
 
   // Handle using power on opponent card (9, 10 powers)
@@ -1392,7 +1529,7 @@ io.on("connection", (socket) => {
       moveToNextPlayer(room);
 
       // Update game state
-      io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+      emitGameState(roomId);
     }
   );
 
@@ -1521,16 +1658,15 @@ io.on("connection", (socket) => {
           powerUserId: playerId,
           powerUserName: player.name,
           power: "Q",
+          // No ranks: a Q swap is unseen, and a K's preview went to its holder only
           swapDetails: {
             player1Name,
             player2Name,
-            card1Rank: card2.rank,
-            card2Rank: card1.rank,
           },
         });
 
         // Update game state
-        io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+        emitGameState(roomId);
       }
     }
   );
@@ -1625,16 +1761,15 @@ io.on("connection", (socket) => {
         powerUserId: playerId,
         powerUserName: player.name,
         power: "K",
+        // No ranks: the King's holder saw them in the preview, nobody else may
         swapDetails: {
           player1Name,
           player2Name,
-          card1Rank: card2.rank,
-          card2Rank: card1.rank,
         },
       });
 
       // Update game state
-      io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+      emitGameState(roomId);
     }
   );
 
@@ -1669,7 +1804,7 @@ io.on("connection", (socket) => {
     moveToNextPlayer(room);
 
     // Update game state
-    io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+    emitGameState(roomId);
     console.log(`📤 Emitted game-state-update after King power cancellation`);
   });
 
@@ -1708,8 +1843,8 @@ io.on("connection", (socket) => {
       }
 
       // Update players in room
-      io.to(roomId).emit("update-players", rooms[roomId].players);
-      io.to(roomId).emit("game-state-update", prepareGameStateForEmit(rooms[roomId]));
+      emitPlayers(roomId);
+      emitGameState(roomId);
     }
 
     // Leave the socket room
@@ -1816,15 +1951,7 @@ io.on("connection", (socket) => {
       });
 
       // Send immediate state update to hide elimination buttons for all players
-      // Use helper to ensure field is always included
-      const stateToEmit = prepareGameStateForEmit(room);
-      console.log(`📤 Prepared state:`, {
-        eliminationUsedThisRound: stateToEmit.eliminationUsedThisRound,
-        type: typeof stateToEmit.eliminationUsedThisRound,
-        hasProperty: 'eliminationUsedThisRound' in stateToEmit,
-        allKeys: Object.keys(stateToEmit)
-      });
-      io.to(roomId).emit("game-state-update", stateToEmit);
+      emitGameState(roomId);
       console.log(`📤 Emitted immediate game-state-update after elimination`);
 
       // Only require card selection if eliminating ANOTHER player's card
@@ -1843,7 +1970,7 @@ io.on("connection", (socket) => {
               delete pendingEliminations[roomId];
               eliminationLocks[roomId] = false;
               console.log(`⏱️ Elimination give timed out in room ${roomId} - lock released`);
-              io.to(roomId).emit("game-state-update", prepareGameStateForEmit(rooms[roomId]));
+              emitGameState(roomId);
             }
           }, 60 * 1000),
         };
@@ -1876,20 +2003,8 @@ io.on("connection", (socket) => {
           }
         });
 
-        // Preserve power if eliminated card matches the power rank
-        const eliminatingPlayer = room.players[eliminatingPlayerIndex];
-        if (eliminatingPlayer.activePower && eliminatedCard.rank === eliminatingPlayer.activePower) {
-          console.log(
-            `🔋 Preserving ${eliminatingPlayer.activePower} power for ${eliminatingPlayer.name} - eliminated card matches power rank`
-          );
-        } else if (eliminatingPlayer.activePower) {
-          // Clear power if it doesn't match
-          console.log(
-            `🧹 Clearing ${eliminatingPlayer.activePower} power for ${eliminatingPlayer.name} - eliminated card (${eliminatedCard.rank}) doesn't match`
-          );
-          eliminatingPlayer.activePower = null;
-          eliminatingPlayer.usingPower = false;
-        }
+        // An elimination never touches a pending power: only using it, skipping it or the
+        // power clock running out ends it (clearing it here left the turn stuck in a new draw phase)
 
         // Eliminations are independent of turns - they do NOT affect turn progression
         // Player can still draw normally on their turn regardless of elimination
@@ -1915,7 +2030,7 @@ io.on("connection", (socket) => {
       };
 
       // Update game state for all players - ensure eliminationUsedThisRound is included
-      io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+      emitGameState(roomId);
     } else {
       // Invalid elimination - apply penalty
       console.log("❌ Invalid elimination - applying penalty");
@@ -1927,9 +2042,10 @@ io.on("connection", (socket) => {
         // Add penalty card to eliminating player's hand
         room.players[eliminatingPlayerIndex].hand.push(penaltyCard);
 
+        // Dealt face down: everyone (the penalised player too) sees only that a card arrived
         io.to(roomId).emit("penalty-card", {
           playerId,
-          penaltyCard,
+          penaltyCard: hiddenCard(penaltyCard),
           reason: "Invalid elimination attempt",
         });
       }
@@ -1946,7 +2062,7 @@ io.on("connection", (socket) => {
       };
 
       // Update game state for all players - ensure eliminationUsedThisRound is included
-      io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+      emitGameState(roomId);
     }
   });
 
@@ -1974,7 +2090,6 @@ io.on("connection", (socket) => {
       const eliminatingPlayerId = eliminatingPlayer.id;
       // Everything below comes from the server record, never from the client payload
       const targetCardIndex = pending.cardIndex;
-      const eliminatedCard = pending.card;
 
       if (
         !Number.isInteger(selectedCardIndex) ||
@@ -2016,25 +2131,8 @@ io.on("connection", (socket) => {
         }
       });
 
-      // Clear any active powers, BUT preserve power if eliminated card matches the power rank
-      room.players.forEach((player) => {
-        if (player.activePower) {
-          // Check if this is the eliminating player and if the eliminated card matches their power
-          const isEliminatingPlayer = player.id === eliminatingPlayerId;
-          const eliminatedCardMatchesPower = eliminatedCard && eliminatedCard.rank === player.activePower;
-          
-          if (isEliminatingPlayer && eliminatedCardMatchesPower) {
-            // Preserve the power - the eliminated card matches the power rank
-            console.log(
-              `🔋 Preserving ${player.activePower} power for ${player.name} - eliminated card matches power rank`
-            );
-          } else {
-            // Clear the power normally
-            player.activePower = null;
-            player.usingPower = false;
-          }
-        }
-      });
+      // The current player's pending power is left alone: an elimination (and its card give)
+      // never ends it; only using it, skipping it or the power clock running out does
 
       // Release elimination lock
       eliminationLocks[roomId] = false;
@@ -2053,7 +2151,7 @@ io.on("connection", (socket) => {
         message: "Elimination card transfer completed",
       };
 
-      io.to(roomId).emit("game-state-update", prepareGameStateForEmit(room));
+      emitGameState(roomId);
     }
   );
 

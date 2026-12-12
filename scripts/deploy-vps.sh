@@ -24,12 +24,21 @@ URL="https://$DOMAIN"
 SSH=(ssh -i "$KEY" -o BatchMode=yes "$HOST")
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+# Node needs a few seconds to connect to the database before it listens, and Nginx
+# answers 502 until then, so poll for up to ~30 s before calling a release broken.
 health() {
-  local page api
-  page=$(curl -s -o /dev/null -w "%{http_code}" "$URL/")
-  api=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/auth/me")
-  echo "  page $page, api $api (want 200, 401)"
-  [ "$page" = 200 ] && [ "$api" = 401 ]
+  local page api i
+  for i in $(seq 1 15); do
+    page=$(curl -s -o /dev/null -w "%{http_code}" "$URL/")
+    api=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/auth/me")
+    if [ "$page" = 200 ] && [ "$api" = 401 ]; then
+      echo "  page $page, api $api (healthy after ~$((i * 2)) s)"
+      return 0
+    fi
+    sleep 2
+  done
+  echo "  page $page, api $api (want 200, 401) after 30 s"
+  return 1
 }
 
 remote_switch() { # $1 = sha to make live
@@ -38,7 +47,7 @@ remote_switch() { # $1 = sha to make live
     ln -sfn /opt/declare/releases/$1 /opt/declare/current
     ln -sfn /var/www/declare/$1 /var/www/declare/current
     systemctl restart declare
-    sleep 3
+    sleep 1
     systemctl is-active --quiet declare"
 }
 

@@ -57,20 +57,22 @@ export const blockSize = (w: number) => ({ w: 2 * w + 4 + 6, h: 2 * cardH(w) + 4
 export const deckBlockSize = (dw: number) => ({ w: 2 * dw + 12, h: cardH(dw) + 20 + 30 });
 
 /** Viewport → tuning. Landscape tablets/desktops "flank": neighbours sit beside your hand. */
-export function viewParams(W: number, H: number) {
+export function viewParams(W: number, H: number, ownCols = 2) {
   const landscape = W >= 768 && W > H * 1.1;
   const youW = landscape
     ? Math.min(120, Math.max(60, Math.round(H * 0.11)))
     : Math.min(96, Math.max(60, Math.round(W * 0.18)));
   const pad = W < 768 ? 8 : W < 1280 ? 24 : 40;
   const top = W < 768 ? 66 : 80;                          // below the top bar
-  return { W, H, youW, pad, top, flank: landscape };
+  return { W, H, youW, pad, top, flank: landscape, ownCols: Math.max(2, Math.round(ownCols)) };
 }
 type View = ReturnType<typeof viewParams>;
 
 export function zoneRect(v: View): Rect {
   const h = 2 * cardH(v.youW) + 8 + 24 + 4;               // 2 rows + gap + padding + border
-  const w = v.flank ? 2 * v.youW + 8 + 80 + 80 + 20 + 20 + 4 : v.W - 32; // label 80 + Declare 80
+  // Local: penalty cards add columns (ownCols) and the panel widens to keep them full size.
+  const handW = v.ownCols * v.youW + (v.ownCols - 1) * 8;
+  const w = v.flank ? handW + 80 + 80 + 20 + 20 + 4 : v.W - 32; // label 80 + Declare 80
   return { x: v.W / 2 - w / 2, y: v.H - 16 - h, w, h };
 }
 
@@ -198,6 +200,26 @@ function tryPlace(n: number, w: number, v: View, o: PlaceOpts = STRICT): TableLa
 export interface LayoutOptions {
   /** Last-resort card floor (D4). Default MIN_CARD; only lower it where cards are not tapped. */
   minCard?: number;
+  /** Columns in your hand (2 + one per two penalty cards). Landscape panels widen to fit. */
+  ownCols?: number;
+}
+
+/** Side column of your panel kept for the label and the Declare button (its "sm" size is 56px). */
+export const OWN_SIDE_MIN = 56;
+
+/**
+ * Your hand with `cols` columns: card width and gap. Full size (youCardW, 8px gap) when the hand
+ * fits in the panel between the label and Declare (landscape panels widen for it); otherwise just
+ * small enough to fit (phones, where the panel is already full width), tightening the gap to 4px
+ * before going under MIN_CARD. Panel layout: border 4 + two 20px gaps + two side columns.
+ */
+export function ownCardWidth(r: TableLayout, cols: number): { w: number; gap: number } {
+  const c = Math.max(2, Math.round(cols));
+  const room = r.zone.w - 4 - 40 - 2 * OWN_SIDE_MIN;
+  const at = (gap: number) => Math.min(r.youCardW, Math.floor((room - (c - 1) * gap) / c));
+  const w8 = at(8);
+  if (w8 >= MIN_CARD) return { w: w8, gap: 8 };
+  return { w: Math.max(MIN_CARD, at(4)), gap: 4 };
 }
 
 /** Largest w in [floor, v.youW] that places with `o`, or null. Widths at or below `beat` are skipped. */
@@ -272,7 +294,7 @@ function tapSearch(n: number, v: View, pile: number): TableLayout | null {
 /** Any player count (7-8 are best effort: no fit is promised). */
 export function layoutTableAnyCount(W: number, H: number, n: number, opts: LayoutOptions = {}): TableLayout {
   const players = Math.max(2, Math.round(n));
-  const v = viewParams(W, H);
+  const v = viewParams(W, H, opts.ownCols);
   const base = strict(players, v) ?? relaxedSearch(players, v, MIN_CARD);
   if (base) return base.cardW >= TAP ? base : tapSearch(players, v, base.deck.cardW) ?? base;
   const floor = Math.min(MIN_CARD, opts.minCard ?? MIN_CARD);

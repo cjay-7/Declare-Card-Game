@@ -8,6 +8,7 @@ import {
   cardH,
   overlaps,
   viewParams,
+  ownCardWidth,
   MIN_CARD,
   TAP,
   type Rect,
@@ -207,5 +208,54 @@ describe("local deviations only apply where the handoff formula does not fit", (
     const r = layoutTableAnyCount(200, 200, 8);
     expect(r.fit).toBe("overflow");
     expect(r.seats).toHaveLength(7);
+  });
+});
+
+// Penalty cards: your hand stays two rows and opens columns on the right. Your panel grows
+// to fit them at full size where it can (landscape); on phones it is already full width, so
+// the cards shrink just enough to fit between the label and Declare.
+describe("your panel grows with penalty columns (ownCols)", () => {
+  for (const [W, H] of VIEWPORTS) {
+    for (let n = 2; n <= 6; n++) {
+      for (const cols of [3, 4]) {
+        it(`${W}x${H} n=${n} cols=${cols}: still fits with no overlap`, () => {
+          const r = layoutTable(W, H, n, { ownCols: cols });
+          const { seats, deck, zone } = rectsOf(r);
+          const all = [...seats, deck, zone];
+          expect(r.fit).not.toBe("overflow");
+          for (const rect of all) {
+            expect(rect.x).toBeGreaterThanOrEqual(0);
+            expect(rect.x + rect.w).toBeLessThanOrEqual(W);
+            expect(rect.y + rect.h).toBeLessThanOrEqual(H - 15);
+          }
+          for (let i = 0; i < all.length; i++)
+            for (let j = i + 1; j < all.length; j++) expect(overlaps(all[i], all[j])).toBe(false);
+          // the hand fits inside the panel, with room for the label and Declare
+          const { w, gap } = ownCardWidth(r, cols);
+          expect(w).toBeGreaterThanOrEqual(MIN_CARD);
+          expect(w).toBeLessThanOrEqual(r.youCardW);
+          expect(cols * w + (cols - 1) * gap + 40 + 2 * 56 + 4).toBeLessThanOrEqual(zone.w + 0.5);
+        });
+      }
+    }
+  }
+
+  it("landscape: the panel widens by one card + gap per extra column, cards keep full size", () => {
+    const two = layoutTable(1440, 900, 4);
+    const three = layoutTable(1440, 900, 4, { ownCols: 3 });
+    expect(three.zone.w).toBeCloseTo(two.zone.w + three.youCardW + 8, 0);
+    expect(ownCardWidth(three, 3)).toEqual({ w: three.youCardW, gap: 8 });
+  });
+
+  it("phone: the panel cannot widen, so the cards shrink to fit", () => {
+    const r = layoutTable(390, 844, 2, { ownCols: 3 });
+    expect(r.zone.w).toBe(layoutTable(390, 844, 2).zone.w);
+    expect(ownCardWidth(r, 3).w).toBeLessThan(r.youCardW);
+  });
+
+  it("two columns: nothing changes", () => {
+    expect(layoutTable(1280, 720, 4, { ownCols: 2 })).toEqual(layoutTable(1280, 720, 4));
+    const r = layoutTable(390, 844, 3);
+    expect(ownCardWidth(r, 2)).toEqual({ w: r.youCardW, gap: 8 });
   });
 });

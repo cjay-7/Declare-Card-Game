@@ -197,7 +197,7 @@ Declare supports **2 to 6 players**; the server refuses a seventh (`This table i
 
 All sizes come from one pure function, `layoutTable(width, height, players)` in `client/src/utils/tableLayout.ts`. `GameBoard.tsx` measures the board (ResizeObserver, falling back to the window size) and calls it on every resize; there are no breakpoints in the table itself. It returns the opponent card width, your card width, every seat centre, the pile position and your hand panel rect.
 
-- **Every hand is always two rows.** The first four cards form the 2×2 grid; penalty cards add columns on the right and the cards shrink to keep the same footprint. Only its size changes.
+- **Every hand is always two rows.** The first four cards form the 2×2 grid; penalty cards add columns on the right. Opponents' hands shrink their cards to keep the seat's footprint. **Your own panel grows instead**: in landscape it widens by one card + gap per column so your cards keep full size (`tableLayout` `ownCols`); on phones the panel is already full width, so your cards shrink just enough to fit between the label and Declare (`ownCardWidth`: side columns >= 56px, gap 8px, tightened to 4px before cards go under 40px).
 - **Cards are as big as the screen allows.** Opponent card width is the largest that fits without overlap (blocks keep an 8px gap), capped at your own card width, floor 40px (`MIN_CARD`), and lifted to 44px (`TAP`) wherever your own hand can give the room.
 - **Narrow / portrait screens:** your hand panel spans the full width at the bottom; opponents fill the area above.
 - **Landscape tablets & desktops** (`W >= 768` and `W > 1.1 * H`): your hand panel is centred at the bottom and your two neighbours sit *beside* it (`flank`), like a real table.

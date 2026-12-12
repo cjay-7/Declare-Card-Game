@@ -112,6 +112,25 @@ describe("HandGrid Component", () => {
       expect(slots[2].style.gridColumn).toBe("1");
     });
 
+    it("your hand grows (keeps full-size cards); an opponent's shrinks inside its seat", () => {
+      const five: (CardType | null)[] = [
+        ...mockCards,
+        { id: "card-5", suit: "clubs", rank: "3", value: 3, isRevealed: false, position: 4 },
+      ];
+      const { rerender } = render(
+        <TestWrapper>
+          <HandGrid cards={five} playerId="player1" isCurrentPlayer={true} grow />
+        </TestWrapper>
+      );
+      expect(screen.getByRole("group", { name: "Your cards" })).toHaveAttribute("data-grow");
+      rerender(
+        <TestWrapper>
+          <HandGrid cards={five} playerId="player2" isCurrentPlayer={false} label="Bot's cards" />
+        </TestWrapper>
+      );
+      expect(screen.getByRole("group", { name: "Bot's cards" })).not.toHaveAttribute("data-grow");
+    });
+
     it("should render empty slots for null cards", () => {
       render(
         <TestWrapper>

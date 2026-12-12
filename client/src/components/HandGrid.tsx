@@ -21,6 +21,8 @@ interface HandGridProps {
   revealAll?: boolean;
   /** Accessible name of the hand ("Your cards", "Maya's cards"). */
   label?: string;
+  /** Your own hand: extra columns keep the cards' size (the panel widens) instead of shrinking. */
+  grow?: boolean;
 }
 
 
@@ -39,6 +41,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
   onCancelDeclaration,
   revealAll = false,
   label,
+  grow = false,
 }) => {
   // Use GameContext for all state to ensure proper synchronization
   const {
@@ -164,6 +167,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
       aria-label={label ?? (isCurrentPlayer ? "Your cards" : "Cards")}
       className="hand-grid grid grid-cols-2 relative"
       data-extra-cols={handColumns(paddedCards.length) > 2 ? "" : undefined}
+      data-grow={grow ? "" : undefined}
       style={{ ["--hand-cols" as string]: String(handColumns(paddedCards.length)) }}
     >
 

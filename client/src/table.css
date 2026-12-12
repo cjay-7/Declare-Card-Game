@@ -335,14 +335,19 @@
    cols * slot + (cols - 1) * gap = 2 * card + gap  =>  slot = (2 * card - (cols - 2) * gap) / cols.
    GameBoard passes the base size as --hand-card-w (same px as --card-w) so a slot can set its
    own --card-w without referring to --card-w: no custom-property cycle in any engine. */
-.hand-grid.grid-cols-2[data-extra-cols] {
+.hand-grid.grid-cols-2[data-extra-cols]:not([data-grow]) {
   grid-template-columns: repeat(
     var(--hand-cols),
     calc((2 * var(--hand-card-w) - (var(--hand-cols) - 2) * var(--hand-gap)) / var(--hand-cols))
   );
 }
-.hand-grid.grid-cols-2[data-extra-cols] > .hand-slot {
+.hand-grid.grid-cols-2[data-extra-cols]:not([data-grow]) > .hand-slot {
   --card-w: calc((2 * var(--hand-card-w) - (var(--hand-cols) - 2) * var(--hand-gap)) / var(--hand-cols));
+}
+/* Your own hand (data-grow): the panel widens instead (tableLayout ownCols / ownCardWidth), so
+   extra columns keep the card size GameBoard computed. */
+.hand-grid.grid-cols-2[data-extra-cols][data-grow] {
+  grid-template-columns: repeat(var(--hand-cols), var(--card-w));
 }
 .hand-slot {
   position: relative;

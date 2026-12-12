@@ -32,11 +32,13 @@ import {
   deckBlockSize,
   freeSpan,
   layoutTableAnyCount,
+  ownCardWidth,
   viewParams,
   TAP,
   type Rect,
   type TableLayout,
 } from "../utils/tableLayout";
+import { handColumns } from "../utils/handGrid";
 import "../table.css";
 
 interface GameBoardProps {
@@ -49,9 +51,8 @@ interface GameBoardProps {
 
 type GamePlayer = NonNullable<ReturnType<typeof useGameContext>["gameState"]>["players"][number];
 
-/** Gap between the cards of an opponent's hand and of yours (tableLayout: blockSize / zoneRect). */
+/** Gap between the cards of an opponent's hand (tableLayout: blockSize). Yours: ownCardWidth. */
 const SEAT_HAND_GAP = 4;
-const OWN_HAND_GAP = 8;
 /** Round over: hands are display only, so the card floor may drop below the 40px tap size. */
 const ENDED_MIN_CARD = 20;
 /** Round over on tablets and desktops: results in a side panel this wide (at most 38% of the width). */
@@ -522,6 +523,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   // Get current player's hand from game state
   const myHand = myPlayer?.hand || [];
+  // Columns of your hand: 2, plus one per two penalty cards (they open columns on the right).
+  const ownCols = handColumns(myHand.length);
 
   // Get top card from discard pile
   const topDiscardCard = gameState?.discardPile.length
@@ -598,7 +601,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     if (endMode !== "sheet") return 0;
     const H = viewport.h;
     const fits = (bh: number) =>
-      layoutTableAnyCount(viewport.w, bh, playerCount, { minCard: ENDED_MIN_CARD }).fit !== "overflow";
+      layoutTableAnyCount(viewport.w, bh, playerCount, { minCard: ENDED_MIN_CARD, ownCols }).fit !== "overflow";
     let lo = H - Math.round(H * 0.6); // largest sheet
     if (fits(lo)) return H - lo;
     let hi = H - Math.round(H * 0.35); // smallest sheet
@@ -609,13 +612,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       else lo = mid;
     }
     return H - hi;
-  }, [endMode, viewport.w, viewport.h, playerCount]);
+  }, [endMode, viewport.w, viewport.h, playerCount, ownCols]);
   const sheetH = endMode === "sheet" ? Math.min(endH, sheetCap) : 0;
   const boardW = viewport.w - endPanelW;
   const boardH = viewport.h - sheetH;
   const layout: TableLayout = useMemo(
-    () => layoutTableAnyCount(boardW, boardH, playerCount, gameEnded ? { minCard: ENDED_MIN_CARD } : {}),
-    [boardW, boardH, playerCount, gameEnded]
+    () => layoutTableAnyCount(boardW, boardH, playerCount, gameEnded ? { minCard: ENDED_MIN_CARD, ownCols } : { ownCols }),
+    [boardW, boardH, playerCount, gameEnded, ownCols]
   );
   const block = blockSize(layout.cardW);
   const seatRects: Rect[] = layout.seats.map((s) => ({
@@ -640,7 +643,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     ])
   );
   const zone = layout.zone;
-  const ownHandW = 2 * layout.youCardW + OWN_HAND_GAP;
+  // Penalty columns: landscape panels widened for them; on phones the cards shrink to fit.
+  const own = ownCardWidth(layout, ownCols);
+  const ownHandW = ownCols * own.w + (ownCols - 1) * own.gap;
   // Side columns of your panel (label | hand | Declare): 20px gaps, 2px borders.
   const sideCol = (zone.w - 4 - ownHandW - 40) / 2;
   const declareSize = sideCol >= 80 ? "lg" : sideCol >= 64 ? "md" : "sm";
@@ -770,9 +775,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             top: px(zone.y),
             width: px(zone.w),
             height: px(zone.h),
-            ["--card-w" as string]: px(layout.youCardW),
-            ["--hand-gap" as string]: `${OWN_HAND_GAP}px`,
-            ["--hand-card-w" as string]: px(layout.youCardW),
+            ["--card-w" as string]: px(own.w),
+            ["--hand-gap" as string]: `${own.gap}px`,
+            ["--hand-card-w" as string]: px(own.w),
           }}
         >
           <div className="own-panel__label">
@@ -791,6 +796,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 onCancelDeclaration={() => setShowDeclareModal(false)}
                 revealAll={gameEnded}
                 label="Your cards"
+                grow
               />
             )}
           </div>

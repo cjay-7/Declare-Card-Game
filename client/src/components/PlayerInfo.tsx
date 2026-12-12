@@ -10,6 +10,8 @@ interface PlayerInfoProps {
   isCurrentPlayer: boolean;
   /** Render the plate rotated for side seats: "down" reads top-to-bottom, "up" bottom-to-top */
   vertical?: "down" | "up";
+  /** Round over: the revealed hand total shown on the plate. */
+  handTotal?: number;
 }
 
 /**
@@ -23,6 +25,7 @@ const PlayerInfo: React.FC<PlayerInfoProps> = ({
   isCurrentTurn,
   isCurrentPlayer,
   vertical,
+  handTotal,
 }) => (
   <div
     className="player-info"
@@ -37,7 +40,7 @@ const PlayerInfo: React.FC<PlayerInfoProps> = ({
         : undefined
     }
   >
-    <NamePlate name={name} playerId={playerId ?? name} isActive={isCurrentTurn} />
+    <NamePlate name={name} playerId={playerId ?? name} isActive={isCurrentTurn} handTotal={handTotal} />
   </div>
 );
 

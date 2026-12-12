@@ -19,9 +19,11 @@ export interface NamePlateProps {
   name: string;
   playerId: string;
   isActive: boolean;
+  /** Round over: the revealed hand's total, shown as 'Name · 23'. */
+  handTotal?: number;
 }
 
-export const NamePlate: React.FC<NamePlateProps> = ({ name, playerId, isActive }) => {
+export const NamePlate: React.FC<NamePlateProps> = ({ name, playerId, isActive, handTotal }) => {
   const accent = accentIndex(playerId);
   return (
     <div className="name-plate" aria-current={isActive ? "true" : undefined}>
@@ -34,6 +36,12 @@ export const NamePlate: React.FC<NamePlateProps> = ({ name, playerId, isActive }
         {name.charAt(0).toUpperCase()}
       </span>
       <span className="name-plate__name">{name}</span>
+      {handTotal !== undefined && (
+        <span className="name-plate__hand" data-testid="name-plate-hand">
+          {" · "}
+          {handTotal}
+        </span>
+      )}
     </div>
   );
 };

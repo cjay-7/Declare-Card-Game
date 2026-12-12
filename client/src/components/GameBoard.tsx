@@ -20,6 +20,7 @@ import PowerPanel, { type PowerKind } from "./PowerPanel";
 import TurnBanner from "./TurnBanner";
 import YouLabel from "./YouLabel";
 import Wordmark from "./Wordmark";
+import { useRoundResults } from "../utils/useRoundResults";
 import { Icon, type IconName } from "./Icon";
 import {
   blockSize,
@@ -106,7 +107,11 @@ const SeatBlock: React.FC<{
   revealAll: boolean;
   rect: Rect;
   cardW: number;
-}> = ({ player, isTheirTurn, revealAll, rect, cardW }) => (
+}> = ({ player, isTheirTurn, revealAll, rect, cardW }) => {
+  // Round over: the revealed hand's total goes on the plate ("Name · 23")
+  const results = useRoundResults();
+  const handTotal = revealAll ? results?.players.find((p) => p.id === player.id)?.roundScore : undefined;
+  return (
   <div
     className="seat-block"
     data-seat-block=""
@@ -138,9 +143,11 @@ const SeatBlock: React.FC<{
       isHost={player.isHost || false}
       isCurrentTurn={isTheirTurn}
       isCurrentPlayer={false}
+      handTotal={handTotal}
     />
   </div>
-);
+  );
+};
 
 const RANK_WORD: Record<string, string> = { A: "an Ace", "8": "an 8", J: "a Jack", Q: "a Queen", K: "a King" };
 const POWER_ICON: Record<PowerColorKey, IconName> = {

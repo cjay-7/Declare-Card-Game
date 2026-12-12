@@ -21,6 +21,13 @@
  *   D4 last resort: the floor drops to `minCard` (option, default MIN_CARD) instead of
  *      making the page taller. Callers pass a lower floor only where cards are not
  *      tapped (round over). 7-8 players use layoutTableAnyCount (best effort, no promise).
+ *   D5 phone pass (portrait, W < 768, fit "phone"): even when the strict search fits, the
+ *      piles may leave the centre line, and shrink in 4px steps but never below the strict
+ *      result's pile card, if that gives the opponents bigger cards. Your hand is unchanged.
+ *      E.g. 360x740 n=6 43 -> 47px, 360x640 n=4 47 -> 49px.
+ *   D6 tap size: when the result's opponent cards are under TAP (44px, the tap-target rule),
+ *      your hand shrinks in 2px steps (never below TAP) until theirs and the pile reach TAP,
+ *      keeping the pile at least as big as before. E.g. 360x640 n=5/6 41 -> 44px (you 59).
  * Every result also reports `fit` so callers and tests can tell which pass produced it.
  */
 
@@ -34,12 +41,14 @@ export interface TableLayout {
   zone: Rect;             // your hand panel
   flank: boolean;         // true: neighbours sit beside your panel (wide screens)
   /** Local: which pass produced this layout (see LOCAL DEVIATIONS). "overflow" = does not fit. */
-  fit: "strict" | "relaxed" | "overflow";
+  fit: "strict" | "phone" | "relaxed" | "overflow";
 }
 
 export const cardH = (w: number) => (w * 26) / 18;       // card aspect 18:26
 export const GAP = 8;                                     // min space between blocks
-export const MIN_CARD = 40;                               // never smaller (tap target ≥ 40×58)
+export const MIN_CARD = 40;                               // never smaller (40×58)
+/** Tap-target size (DESIGN.md "Targets >= 44px"): D6 lifts opponent cards to it where it can. */
+export const TAP = 44;
 
 /** Opponent block = 2x2 grid (+3px glow padding each side) + 6px gap + 22px name plate. */
 export const blockSize = (w: number) => ({ w: 2 * w + 4 + 6, h: 2 * cardH(w) + 4 + 6 + 6 + 22 });
@@ -91,8 +100,28 @@ interface PlaceOpts {
   deckAnyX: boolean;
   /** Snap a row of seats up into the row above when they clear it sideways (D2). */
   compactRows: boolean;
+  /** Try smaller pile cards (down to deckMin) when the preferred size has no free spot (D5). */
+  deckShrink?: boolean;
 }
 const STRICT: PlaceOpts = { deckMin: 54, deckAnyX: false, compactRows: false };
+
+/** D1 pile centres on a 4px grid, nearest to the table centre first (cached: the search asks often). */
+const spotCache = new Map<string, Array<[number, number]>>();
+function deckSpots(W: number, pad: number, top: number, bottom: number, mid: number, bw: number, bh: number) {
+  const key = [W, pad, top, bottom, mid, bw, bh].join("|");
+  let spots = spotCache.get(key);
+  if (!spots) {
+    const cands: Array<[number, number, number]> = [];
+    for (let cy = Math.ceil(top + bh / 2); cy <= bottom - bh / 2; cy += 4)
+      for (let cx = Math.ceil(pad + bw / 2); cx <= W - pad - bw / 2; cx += 4)
+        cands.push([cx, cy, Math.hypot(cx - W / 2, cy - mid)]);
+    cands.sort((a, c) => a[2] - c[2]);
+    spots = cands.map(([cx, cy]) => [cx, cy] as [number, number]);
+    if (spotCache.size > 64) spotCache.clear();
+    spotCache.set(key, spots);
+  }
+  return spots;
+}
 
 function tryPlace(n: number, w: number, v: View, o: PlaceOpts = STRICT): TableLayout | null {
   const { W, H, pad, top } = v;
@@ -153,14 +182,15 @@ function tryPlace(n: number, w: number, v: View, o: PlaceOpts = STRICT): TableLa
   }
 
   // D1: any free spot, nearest to the table centre (seats + zone already fit each other).
-  const cands: Array<[number, number, number]> = [];
-  for (let cy = Math.ceil(top + dBlockH / 2); cy <= bottom - dBlockH / 2; cy += 4)
-    for (let cx = Math.ceil(pad + dBlockW / 2); cx <= W - pad - dBlockW / 2; cx += 4)
-      cands.push([cx, cy, Math.hypot(cx - W / 2, cy - mid)]);
-  cands.sort((a, c) => a[2] - c[2]);
-  for (const [cx, cy] of cands) {
-    const deckRect = { x: cx - dBlockW / 2, y: cy - dBlockH / 2, w: dBlockW, h: dBlockH };
-    if (inBounds(deckRect) && rects.every(r => !overlaps(r, deckRect))) return result(cx, cy);
+  // D5: with deckShrink, smaller pile cards (4px steps, down to deckMin) are tried in turn.
+  for (let pw = dw; pw >= o.deckMin; pw -= 4) {
+    const { w: pBlockW, h: pBlockH } = deckBlockSize(pw);
+    for (const [cx, cy] of deckSpots(W, pad, top, bottom, mid, pBlockW, pBlockH)) {
+      const deckRect = { x: cx - pBlockW / 2, y: cy - pBlockH / 2, w: pBlockW, h: pBlockH };
+      if (inBounds(deckRect) && rects.every(r => !overlaps(r, deckRect)))
+        return { ...result(cx, cy), deck: { cx, cy, cardW: pw } };
+    }
+    if (!o.deckShrink) break;
   }
   return null;
 }
@@ -202,14 +232,49 @@ function relaxedSearch(n: number, v: View, floor: number, balance = false): Tabl
   return found;
 }
 
+/**
+ * The handoff's own search alone (no local deviations): null where it finds nothing at
+ * >= MIN_CARD. Exported so the tests can pin the handoff reference outputs.
+ */
+export function handoffLayout(W: number, H: number, n: number): TableLayout | null {
+  return bestWidth(Math.max(2, Math.round(n)), viewParams(W, H), STRICT, MIN_CARD);
+}
+
+/** The handoff search, plus (D5) the phone pass when it gives the opponents bigger cards. */
+function strict(n: number, v: View): TableLayout | null {
+  const s = bestWidth(n, v, STRICT, MIN_CARD);
+  if (!s || v.flank || v.W >= 768) return s;
+  let best: TableLayout | null = null;
+  for (const compactRows of [false, true]) {
+    const o: PlaceOpts = { deckMin: s.deck.cardW, deckAnyX: true, compactRows, deckShrink: true };
+    const r = bestWidth(n, v, o, MIN_CARD, Math.max(s.cardW, best?.cardW ?? 0));
+    if (r) best = r;
+  }
+  return best ? { ...best, fit: "phone" } : s;
+}
+
+/**
+ * D6: opponent cards under TAP px: your hand shrinks (2px steps, never below TAP) until the
+ * opponents' cards and the pile card reach TAP, the tap-target size. Null when it cannot.
+ */
+function tapSearch(n: number, v: View, pile: number): TableLayout | null {
+  const deckMin = Math.max(TAP, pile);
+  for (let youW = v.youW - 2; youW >= TAP; youW -= 2) {
+    const vv = { ...v, youW };
+    for (const compactRows of [false, true]) {
+      const r = bestWidth(n, vv, { deckMin, deckAnyX: true, compactRows, deckShrink: true }, TAP);
+      if (r) return { ...r, fit: "relaxed" };
+    }
+  }
+  return null;
+}
+
 /** Any player count (7-8 are best effort: no fit is promised). */
 export function layoutTableAnyCount(W: number, H: number, n: number, opts: LayoutOptions = {}): TableLayout {
   const players = Math.max(2, Math.round(n));
   const v = viewParams(W, H);
-  const strict = bestWidth(players, v, STRICT, MIN_CARD);
-  if (strict) return strict;
-  const relaxed = relaxedSearch(players, v, MIN_CARD);
-  if (relaxed) return relaxed;
+  const base = strict(players, v) ?? relaxedSearch(players, v, MIN_CARD);
+  if (base) return base.cardW >= TAP ? base : tapSearch(players, v, base.deck.cardW) ?? base;
   const floor = Math.min(MIN_CARD, opts.minCard ?? MIN_CARD);
   if (floor < MIN_CARD) {
     const low = relaxedSearch(players, v, floor, true);
@@ -235,8 +300,9 @@ export function layoutTable(W: number, H: number, n: number, opts: LayoutOptions
   return layoutTableAnyCount(W, H, n, opts);
 }
 
-/* Reference results from this exact code (opponent card width, px, for n = 2..6; "you" = your card width).
- * Use them as unit-test expectations:
+/* Reference results of the handoff search (handoffLayout; opponent card width, px, for n = 2..6;
+ * "you" = your card width). layoutTable returns the same except where D5 / D6 enlarge phone
+ * cards: 360x740 -> 65 65 49 47 47 (tableLayout.test.ts PHONE_REFERENCE).
  *   390x844   phone:            70 70 54 54 54   you 70
  *   360x740   small phone:      65 65 47 47 43   you 65
  *   820x1180  tablet portrait:  96 96 96 96 90   you 96

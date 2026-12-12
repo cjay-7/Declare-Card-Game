@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 
@@ -43,6 +43,11 @@ beforeEach(() => {
   onJoinRoom.mockReset();
   onLogout.mockReset();
   setPlayerName.mockReset();
+  // the lobby loads the friends list / pending requests for a saved account
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => [] }) as Response));
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("Lobby (characterization)", () => {
@@ -77,12 +82,13 @@ describe("Lobby (characterization)", () => {
     expect(screen.getByText("GAME")).toBeInTheDocument();
   });
 
-  it("the random-room control fills the room id field with a code", () => {
+  it("New room makes a six-character code and joins it straight away", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Generate random room ID" }));
-    expect((screen.getByLabelText("Room ID") as HTMLInputElement).value).toMatch(/^[A-Z0-9]{1,6}$/);
-    expect((screen.getByLabelText("Room ID") as HTMLInputElement).value).not.toBe("");
-    expect(screen.getByRole("button", { name: /Join Room/ })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "NEW ROOM" }));
+    expect(onJoinRoom).toHaveBeenCalledTimes(1);
+    expect(onJoinRoom.mock.calls[0][0]).toMatch(/^[A-Z0-9]{6}$/);
+    expect(onJoinRoom.mock.calls[0][1]).toBe("Rae");
+    expect(screen.getByText("GAME")).toBeInTheDocument();
   });
 
   it("offers a copy control only once there is a room code", () => {

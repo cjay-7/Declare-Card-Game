@@ -1,6 +1,5 @@
 import "../pages/screens.css";
 import { useEffect, useState } from "react";
-import { Button, Typography } from "@material-tailwind/react";
 import socket from "../socket";
 
 interface ActiveGame {
@@ -35,33 +34,21 @@ export default function ActiveGameBanner({ onRejoin }: Props) {
   if (!game) return null;
 
   return (
-    <div
-      role="status"
-      className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-      style={{
-        backgroundColor: "var(--surface-container-high)",
-        borderRadius: "var(--radius-lg)",
-        borderLeft: "4px solid var(--primary)",
-        color: "var(--on-surface)",
-      }}
-    >
-      <div>
-        <Typography className="font-semibold" style={{ fontSize: "var(--text-sm)" }}>
-          Game in progress
-        </Typography>
-        <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
+    <div role="status" className="lobby-rejoin">
+      <div className="lobby-rejoin__text">
+        <span className="lobby-rejoin__title">Your game is still running</span>
+        <span className="lobby-rejoin__meta">
           Room <span className="font-mono">{game.roomId}</span> &middot; {game.playerCount} players &middot; you're {game.playerName}
-        </Typography>
+        </span>
       </div>
-      <Button className="dc-btn-primary"
-        variant="gradient"
-        color="primary"
-        size="sm"
+      <button
+        type="button"
+        className="dc-btn dc-btn-declare dc-btn--display"
+        aria-label="Rejoin game"
         onClick={() => onRejoin(game.roomId, game.playerName)}
-        style={{ fontSize: "var(--text-sm)" }}
       >
-        Rejoin game
-      </Button>
+        REJOIN
+      </button>
     </div>
   );
 }

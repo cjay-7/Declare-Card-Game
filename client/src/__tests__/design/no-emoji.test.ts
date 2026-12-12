@@ -34,7 +34,7 @@ export const MAX_EMOJI: Record<string, number> = {
   "client/src/components/Lobby.tsx": 0,
   "client/src/components/PlayerInfo.tsx": 0,
   "client/src/components/PlayerList.tsx": 0,
-  "client/src/components/ScoreBreakdownDialog.tsx": 4,
+  "client/src/components/ScoreBreakdownDialog.tsx": 0,
   "client/src/contexts/GameContext.tsx": 4,
   "client/src/contexts/PlayerContext.tsx": 1,
   "client/src/utils/DualPlayerMockSocket.ts": 39,

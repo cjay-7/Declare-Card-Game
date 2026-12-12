@@ -19,7 +19,7 @@ interface DeckProps {
    * omitted, the deck is drawable whenever it has a callback and no drawn card.
    */
   canDraw?: boolean;
-  /** Show the TAP TO DRAW caption while drawable (ladder rung: short screens drop it, the glow stays). */
+  /** Show the TAP TO DRAW caption while drawable (default on; the table always has room for it). */
   showCaption?: boolean;
 }
 

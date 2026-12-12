@@ -9,7 +9,7 @@ const META: Record<PowerKind, { label: string; icon: IconName }> = {
   spy: { label: "Spy", icon: "target" },
   skip: { label: "Skip", icon: "skip" },
   blind: { label: "Blind swap", icon: "swap" },
-  seen: { label: "Seen swap", icon: "eye" },
+  seen: { label: "Seen swap", icon: "crown" },
   zero: { label: "Zero", icon: "check" },
 };
 

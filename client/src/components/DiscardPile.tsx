@@ -24,7 +24,7 @@ interface DiscardPileProps {
   topCard: CardType | null;
   count: number;
   onDiscardClick?: () => void;
-  /** DISCARD caption under the pile (ladder rung: short screens drop it). */
+  /** DISCARD caption under the pile (default on). */
   showLabel?: boolean;
 }
 

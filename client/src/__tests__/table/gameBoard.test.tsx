@@ -56,6 +56,7 @@ describe("(a) the deck is the only draw control; GameBoard owns the gate", () =>
 
 describe("(b) own row: YOU label, hand, Declare in DOM order", () => {
   it("YOU comes before my hand and Declare after it", () => {
+    setScenario({ isPlayerTurn: false });
     mount();
     const you = screen.getByText("YOU");
     const myHand = screen.getByRole("group", { name: "Your cards" });
@@ -63,6 +64,15 @@ describe("(b) own row: YOU label, hand, Declare in DOM order", () => {
     expect(before(you, myHand)).toBe(true);
     expect(before(myHand, declare)).toBe(true);
     expect(screen.getByText("4 cards")).toBeInTheDocument();
+  });
+
+  it("on my turn the label reads YOUR TURN (not YOU) and keeps the card count", () => {
+    mount();
+    const banner = screen.getByText("YOUR TURN");
+    expect(before(banner, screen.getByRole("group", { name: "Your cards" }))).toBe(true);
+    expect(screen.queryByText("YOU")).toBeNull();
+    expect(screen.getByText("4 cards")).toBeInTheDocument();
+    expect(screen.queryByText(/of 4 known/)).toBeNull();
   });
 
   it("Declare runs the existing declare flow", () => {
@@ -92,10 +102,11 @@ describe("(c) YOUR TURN banner", () => {
     mount();
     expect(screen.getByText("YOUR TURN")).toHaveAttribute("role", "status");
   });
-  it("is absent on someone else's turn", () => {
+  it("is empty on someone else's turn, but the status element stays mounted", () => {
     setScenario({ isPlayerTurn: false });
     mount();
     expect(screen.queryByText("YOUR TURN")).toBeNull();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });
 
@@ -188,20 +199,21 @@ describe("(g) discard pile label", () => {
 
 describe("event chip from the existing lastAction state", () => {
   it("names who acted and carries an icon", () => {
-    setScenario({ players: 3, isPlayerTurn: false, lastAction: { type: "draw", playerId: "op1", timestamp: 1 } });
+    setScenario({ players: 3, isPlayerTurn: true, lastAction: { type: "draw", playerId: "op2", timestamp: 1 } });
     mount();
-    const chip = screen.getByText("Opp1 drew a card").closest("[data-event-chip]");
+    const chip = screen.getByText("Opp2 drew a card").closest("[data-event-chip]");
     expect(chip).not.toBeNull();
     expect(chip!.querySelector("svg")).not.toBeNull();
   });
   it("a discard is tinted by the discarded card's power", () => {
     setScenario({
+      players: 3,
       isPlayerTurn: false,
       topDiscard: card("t", "Q", "clubs"),
-      lastAction: { type: "discard-drawn", playerId: "op1", timestamp: 1 },
+      lastAction: { type: "discard-drawn", playerId: "op2", timestamp: 1 },
     });
     mount();
-    const chip = screen.getByText(/Opp1 discarded a Queen/).closest("[data-event-chip]");
+    const chip = screen.getByText(/Opp2 discarded a Queen/).closest("[data-event-chip]");
     expect(chip).toHaveAttribute("data-power", "blind");
   });
 });

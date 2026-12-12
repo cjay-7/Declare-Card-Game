@@ -560,7 +560,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   // Round over: results in a side panel (>= 768px wide) or a bottom sheet; hands use the rest.
   const endMode: "side" | "sheet" | null = gameEnded ? (viewport.w >= 768 ? "side" : "sheet") : null;
   const endPanelW = endMode === "side" ? Math.min(END_PANEL_W, Math.round(viewport.w * 0.38)) : 0;
-  const sheetH = endMode === "sheet" ? Math.min(endH, Math.round(viewport.h * 0.6)) : 0;
+  // The sheet may take up to 60% of the height, but never so much that the
+  // hands stop fitting at the round-over floor: then it shrinks (down to 35%)
+  // and scrolls inside. 6 players on a 390x844 phone need a ~388px board.
+  const sheetCap = useMemo(() => {
+    if (endMode !== "sheet") return 0;
+    const H = viewport.h;
+    const fits = (bh: number) =>
+      layoutTableAnyCount(viewport.w, bh, playerCount, { minCard: ENDED_MIN_CARD }).fit !== "overflow";
+    let lo = H - Math.round(H * 0.6); // largest sheet
+    if (fits(lo)) return H - lo;
+    let hi = H - Math.round(H * 0.35); // smallest sheet
+    if (!fits(hi)) return H - hi;
+    while (hi - lo > 4) {
+      const mid = Math.round((lo + hi) / 2);
+      if (fits(mid)) hi = mid;
+      else lo = mid;
+    }
+    return H - hi;
+  }, [endMode, viewport.w, viewport.h, playerCount]);
+  const sheetH = endMode === "sheet" ? Math.min(endH, sheetCap) : 0;
   const boardW = viewport.w - endPanelW;
   const boardH = viewport.h - sheetH;
   const layout: TableLayout = useMemo(
@@ -849,7 +868,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       {/* Round over: results beside the table (side panel) or under it (bottom sheet) */}
       {gameEnded && (
-        <div ref={setEndEl} className="table-end" data-mode={endMode ?? undefined} style={endMode === "side" ? { width: px(endPanelW) } : undefined}>
+        <div ref={setEndEl} className="table-end" data-mode={endMode ?? undefined} style={endMode === "side" ? { width: px(endPanelW) } : endMode === "sheet" ? { maxHeight: px(sheetCap) } : undefined}>
           <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
         </div>
       )}

@@ -194,6 +194,25 @@ describe("round over", () => {
     expect(screen.queryByRole("button", { name: "Draw a card" })).toBeNull();
   });
 
+  it("phone with 6 players: the sheet shrinks so the hands still fit at the round-over floor", () => {
+    setViewport(390, 844);
+    setScenario({ players: 6, gameStatus: "ended" });
+    const { container } = mount();
+    const cap = num(container.querySelector<HTMLElement>(".table-end")!.style.maxHeight);
+    // 60% of 844 would leave a 338px board, where 6 players overflow even at 20px cards.
+    expect(layoutTable(390, 844 - Math.round(844 * 0.6), 6, { minCard: 20 }).fit).toBe("overflow");
+    expect(cap).toBeLessThan(Math.round(844 * 0.6));
+    expect(cap).toBeGreaterThanOrEqual(Math.round(844 * 0.35));
+    expect(layoutTable(390, 844 - cap, 6, { minCard: 20 }).fit).not.toBe("overflow");
+  });
+
+  it("phone with 4 players: the sheet keeps its 60% cap", () => {
+    setViewport(390, 844);
+    setScenario({ players: 4, gameStatus: "ended" });
+    const { container } = mount();
+    expect(num(container.querySelector<HTMLElement>(".table-end")!.style.maxHeight)).toBe(Math.round(844 * 0.6));
+  });
+
   it("tablet/desktop: results in a side panel; hands are laid out in the remaining width", () => {
     setViewport(1440, 900);
     setScenario({ players: 5, gameStatus: "ended" });

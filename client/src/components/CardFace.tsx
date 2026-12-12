@@ -78,8 +78,10 @@ export function pointsFor(rank: CardRank, suit: CardSuit): number {
 
 /**
  * Face-up card art. Sized in em: the root's font-size is the card width / 18, so
- * it scales with --card-w. Under 120px wide (a container query in index.css)
- * the power label and points pill are hidden and the rank grows.
+ * it scales with --card-w. The frame is coloured by suit (ink for clubs/spades, suit-red
+ * for hearts/diamonds) and the suit glyph is bare, the same size as the rank. Under 120px
+ * wide (a container query in index.css) every part stays and the sizes switch to the
+ * compact set.
  * It is decorative: the Card wrapper carries the accessible name.
  */
 const CardFace: React.FC<Pick<CardFaceProps, "suit" | "rank">> = ({ suit, rank }) => {
@@ -87,7 +89,13 @@ const CardFace: React.FC<Pick<CardFaceProps, "suit" | "rank">> = ({ suit, rank }
   const isRedSuit = suit === "hearts" || suit === "diamonds";
 
   return (
-    <div className="card-face" data-power={kind} aria-hidden="true">
+    <div
+      className="card-face"
+      data-power={kind}
+      data-frame={isRedSuit ? "red" : "ink"}
+      style={{ ["--card-frame" as string]: isRedSuit ? "var(--suit-red)" : "var(--ink)" }}
+      aria-hidden="true"
+    >
       <div className="card-face__field" style={{ background: `var(--power-${kind})` }}>
         <div className="card-face__top">
           <span className="card-face__rank font-display">{rank}</span>

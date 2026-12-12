@@ -1,6 +1,8 @@
 import { render } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import CardFace, { powerKind, pointsFor, type PowerKind } from "../CardFace";
 import type { CardRank, CardSuit } from "../Card";
 
@@ -77,5 +79,78 @@ describe("CardFace", () => {
   it("is hidden from assistive tech (the wrapper carries the name)", () => {
     const { container } = render(<CardFace suit="spades" rank="K" />);
     expect(container.querySelector("[data-power]")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  describe("v3 face", () => {
+    const css = readFileSync(resolve(__dirname, "../../index.css"), "utf8");
+    const compactBlock = (() => {
+      const start = css.indexOf("@container (max-width: 7.5rem)");
+      expect(start).toBeGreaterThan(-1);
+      let depth = 0;
+      for (let i = css.indexOf("{", start); i < css.length; i++) {
+        if (css[i] === "{") depth++;
+        if (css[i] === "}" && --depth === 0) return css.slice(start, i + 1);
+      }
+      return "";
+    })();
+
+    it("frames the card by suit: ink for clubs/spades, suit-red for hearts/diamonds", () => {
+      const expected: Record<CardSuit, [string, string]> = {
+        clubs: ["ink", "var(--ink)"],
+        spades: ["ink", "var(--ink)"],
+        hearts: ["red", "var(--suit-red)"],
+        diamonds: ["red", "var(--suit-red)"],
+      };
+      for (const suit of SUITS) {
+        const { container, unmount } = render(<CardFace suit={suit} rank="7" />);
+        const face = container.querySelector<HTMLElement>("[data-power]")!;
+        expect(face).toHaveAttribute("data-frame", expected[suit][0]);
+        expect(face.style.getPropertyValue("--card-frame")).toBe(expected[suit][1]);
+        unmount();
+      }
+      expect(css).toMatch(/\.card-face\s*\{[^}]*background:\s*var\(--card-frame[,)]/);
+    });
+
+    it("draws the suit as a bare glyph in the suit colour, sized exactly like the rank", () => {
+      for (const suit of SUITS) {
+        const { container, unmount } = render(<CardFace suit={suit} rank="Q" />);
+        const glyph = container.querySelector<HTMLElement>(".card-face__suit")!;
+        const red = suit === "hearts" || suit === "diamonds";
+        expect(glyph.style.color).toBe(red ? "var(--suit-red)" : "var(--suit-black)");
+        expect(glyph.className).not.toMatch(/circle|rounded|border|bg-/);
+        unmount();
+      }
+      const own = css.match(/\.card-face__suit\s*\{([^}]*)\}/);
+      if (own) expect(own[1]).not.toMatch(/border|background|(^|[\s;])(width|height)\s*:/);
+      // one shared rule gives rank and suit the same font-size
+      expect(css).toMatch(
+        /\.card-face__rank,\s*\.card-face__suit\s*\{[^}]*font-size:\s*var\(--card-rank-size\)/,
+      );
+      // compact only changes the shared variable, never one of the two
+      expect(compactBlock).not.toMatch(/\.card-face__suit\s*\{[^}]*font-size/);
+      expect(compactBlock).not.toMatch(/\.card-face__rank\s*\{[^}]*font-size/);
+      expect(compactBlock).toMatch(/--card-rank-size:\s*3\.6em/);
+    });
+
+    it("shows label and points on every card, and compact never hides them", () => {
+      for (const suit of SUITS) {
+        for (const rank of RANKS) {
+          const { container, unmount } = render(<CardFace suit={suit} rank={rank} />);
+          expect(container.querySelector(".card-face__label")).toHaveTextContent(/\S/);
+          expect(container.querySelector(".card-face__pts")).toHaveTextContent(/PTS$/);
+          unmount();
+        }
+      }
+      expect(compactBlock).not.toMatch(/display:\s*none/);
+      expect(compactBlock).not.toMatch(/visibility:\s*hidden|clip:|sr-only/);
+      expect(compactBlock).toMatch(/\.card-face__label\s*\{[^}]*font-size:\s*1\.6em/);
+      expect(compactBlock).toMatch(/\.card-face__pts\s*\{[^}]*font-size:\s*1\.5em/);
+      expect(compactBlock).toMatch(/\.card-face__art\s*\{[^}]*9\.5em/);
+      expect(compactBlock).toMatch(/\.card-face__numeral\s*\{[^}]*6em/);
+    });
+
+    it("keeps label on one line at 0.08em tracking", () => {
+      expect(css).toMatch(/\.card-face__label\s*\{[^}]*letter-spacing:\s*0\.08em[^}]*white-space:\s*nowrap/);
+    });
   });
 });

@@ -11,6 +11,8 @@ import "./gameEnd.css";
 interface GameEndScreenProps {
   onPlayAgain: () => void;
   onReturnToLobby: () => void;
+  /** Only the host can start the next round (the server ignores start-game from anyone else). */
+  isHost?: boolean;
 }
 
 // Same accent as the seat NamePlate (kept in step by hand: plain, peek, spy, skip, blind, seen, zero)
@@ -32,7 +34,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
  * Result panel shown in the middle of the board (where the deck and discard
  * pile were) once the game is over. The hands around it are revealed.
  */
-const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLobby }) => {
+const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLobby, isHost = true }) => {
   const { gameState, myPlayer } = useGameContext();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -69,6 +71,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
   const me = results.players.find((p) => p.id === myPlayer?.id);
   const iWon = !!me?.isWinner;
   const nobodyWon = results.winnerIds.length === 0;
+  const hostName = gameState.players.find((p) => p.isHost)?.name ?? "the host";
   const winnerNames = results.players.filter((p) => p.isWinner).map((p) => p.name);
 
   let title: React.ReactNode;
@@ -93,10 +96,10 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
   }
 
   return (
-    <div className="end-panel" aria-live="polite">
+    <div className="end-panel">
       <div className="end-panel__head">
         <div className="end-panel__titles">
-          <h2 className="end-panel__title" data-outcome={nobodyWon ? "none" : iWon ? "won" : "lost"}>
+          <h2 className="end-panel__title" aria-live="polite" data-outcome={nobodyWon ? "none" : iWon ? "won" : "lost"}>
             {title}
           </h2>
           <p className="end-panel__subline">{subline}</p>
@@ -146,8 +149,10 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
         ))}
       </ul>
 
+      <div className="end-meta">
       <button type="button" onClick={() => setShowBreakdown(true)} className="end-link">
-        How were points calculated?
+        <span className="end-link__long">How were points calculated?</span>
+        <span className="end-link__short" aria-hidden="true">How points work</span>
       </button>
 
       {user?.isGuest && guestGames !== undefined && shouldShowPrompt(guestGames) && !savePromptDismissed && (
@@ -155,7 +160,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
           <span>Save your account to keep your profile and add friends.</span>
           <span className="end-banner__actions">
             <button type="button" onClick={() => navigate("/register")} className="end-banner__save">
-              Save
+              Save<span className="end-banner__more"> your account</span>
             </button>
             <button
               type="button"
@@ -168,14 +173,19 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
           </span>
         </div>
       )}
+      </div>
 
       <div className="end-actions">
         <button type="button" onClick={onReturnToLobby} className="end-btn" data-variant="secondary">
           Return to lobby
         </button>
-        <button type="button" onClick={onPlayAgain} className="end-btn" data-variant="primary">
-          Play again
-        </button>
+        {isHost ? (
+          <button type="button" onClick={onPlayAgain} className="end-btn" data-variant="primary">
+            Play again
+          </button>
+        ) : (
+          <p className="end-wait">Waiting for {hostName} to play again</p>
+        )}
       </div>
 
       {showBreakdown && (

@@ -419,12 +419,12 @@ textarea {
   color: var(--on-surface);
 }
 
-/* Disabled buttons stay legible: muted surface, not faded brand color */
-button:disabled,
-button[disabled] {
+/* Disabled buttons stay legible: muted surface, not faded brand color.
+   .declare-button and .dc-btn own their disabled look (dimmed, see actions.css / screens.css). */
+button:disabled:not(.declare-button):not(.dc-btn),
+button[disabled]:not(.declare-button):not(.dc-btn) {
   background: var(--surface-container-highest) !important;
   color: var(--on-surface-variant) !important;
-  opacity: 1 !important;
   cursor: not-allowed;
 }
 

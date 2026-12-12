@@ -45,6 +45,7 @@ const ICONS = {
     path("M17 6h3v1a3 3 0 0 1-3 3"),
   ],
   info: [circle(12, 12, 10), path("M12 16v-4"), path("M12 8h.01")],
+  help: [circle(12, 12, 10), path("M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"), path("M12 17.5h.01")],
   warning: [
     path("M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"),
     path("M12 9v4"),

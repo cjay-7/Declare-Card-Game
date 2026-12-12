@@ -1,6 +1,6 @@
 // Updated App.tsx with auth routing
-import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -24,6 +24,9 @@ import { Spinner, IconButton, Tooltip, Chip, Button, Typography } from "@materia
 
 const SESSION_KEY = "declareSession";
 
+// Exact text the server sends when a 7th player tries to join a full table
+const TABLE_FULL_MESSAGE = "This table is full (6 players max)";
+
 // The room we were in, so a reload drops us back into it instead of the lobby
 const loadSavedSession = (): { roomId: string; playerName: string } | null => {
   if (socket.getMode() !== "real") return null;
@@ -38,6 +41,8 @@ const loadSavedSession = (): { roomId: string; playerName: string } | null => {
 
 function GameApp() {
   const { user, token, loading, logout } = useAuth();
+  const navigate = useNavigate();
+  const onGameScreen = useLocation().pathname === "/game";
   const [saved] = useState(loadSavedSession);
   const [joinedRoom, setJoinedRoom] = useState(!!saved);
   const [roomInfo, setRoomInfo] = useState(saved ?? { roomId: "", playerName: "" });
@@ -104,6 +109,35 @@ function GameApp() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // The server turns a 7th player away after the lobby has already opened the board: go back to
+  // the lobby, which shows the reason next to the room code. The room state is only cleared once
+  // the location has left /game; clearing it first would let the /game route redirect to /lobby
+  // on its own and drop the message.
+  const rejectedRef = useRef(false);
+  useEffect(() => {
+    const onError = (data: { message?: string } | undefined) => {
+      if (data?.message !== TABLE_FULL_MESSAGE) return;
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch {
+        // ignore
+      }
+      rejectedRef.current = true;
+      navigate("/lobby", { replace: true, state: { joinError: TABLE_FULL_MESSAGE } });
+    };
+    socket.on("error", onError);
+    return () => {
+      socket.off("error", onError);
+    };
+  }, [navigate]);
+  useEffect(() => {
+    if (!onGameScreen && rejectedRef.current) {
+      rejectedRef.current = false;
+      setJoinedRoom(false);
+      setRoomInfo({ roomId: "", playerName: "" });
+    }
+  }, [onGameScreen]);
 
   const handleJoinRoom = (roomId: string, playerName: string) => {
     // In mock mode, modify player name to include player number
@@ -236,6 +270,7 @@ function GameApp() {
                       initialRoomId={roomInfo.roomId}
                       initialPlayerName={roomInfo.playerName}
                       onLeave={handleLeaveRoom}
+                      onHelp={() => setShowInstructions(true)}
                     />
                   ) : (
                     <Navigate to={user ? "/lobby" : "/login"} replace />
@@ -250,7 +285,8 @@ function GameApp() {
             {/* Test Control Panel - toggle with Alt+T */}
             {showTestPanel && <TestControlPanel />}
 
-            {/* Help button with Tooltip */}
+            {/* Help button with Tooltip. On the table it lives in the Menu (it covered a seat). */}
+            {!onGameScreen && (
             <Tooltip placement="top">
               <Tooltip.Trigger
                 as={IconButton}
@@ -288,9 +324,10 @@ function GameApp() {
                 Game Instructions (Alt+H)
               </Tooltip.Content>
             </Tooltip>
+            )}
 
             {/* Test panel toggle button (dev builds only) */}
-            {import.meta.env.DEV && (
+            {import.meta.env.DEV && !onGameScreen && (
             <Button
               variant="ghost"
               size="sm"

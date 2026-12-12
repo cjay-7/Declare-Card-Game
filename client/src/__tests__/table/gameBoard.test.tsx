@@ -161,6 +161,23 @@ describe("(e) top bar: wordmark, room code, Menu with Leave room", () => {
     expect(onLeave).not.toHaveBeenCalled();
   });
 
+  it("Menu has How to play when onHelp is given, and it opens the help", () => {
+    const onHelp = vi.fn();
+    render(<GameBoard initialRoomId="ROOM42" initialPlayerName="Me" onLeave={() => {}} onHelp={onHelp} />);
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["How to play", "Leave room"]);
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "How to play" }));
+    expect(onHelp).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("without onHelp the menu holds only Leave room", () => {
+    mount(() => {});
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(within(screen.getByRole("menu")).getAllByRole("menuitem")).toHaveLength(1);
+  });
+
   it("Escape closes the menu", () => {
     mount(() => {});
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));

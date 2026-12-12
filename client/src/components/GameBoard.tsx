@@ -35,6 +35,8 @@ interface GameBoardProps {
   initialRoomId: string;
   initialPlayerName: string;
   onLeave?: () => void;
+  /** Opens the How to play modal (the floating help button is hidden on the table). */
+  onHelp?: () => void;
 }
 
 type GamePlayer = NonNullable<ReturnType<typeof useGameContext>["gameState"]>["players"][number];
@@ -254,7 +256,7 @@ const Chip: React.FC<ChipModel & { kind: "hint" | "event" | "turn" }> = ({ text,
 );
 
 /** Top bar menu: a 44px button; its menu holds Leave room (same confirm as the old pill). */
-const TableMenu: React.FC<{ onLeave: () => void }> = ({ onLeave }) => {
+const TableMenu: React.FC<{ onLeave: () => void; onHelp?: () => void }> = ({ onLeave, onHelp }) => {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -304,8 +306,23 @@ const TableMenu: React.FC<{ onLeave: () => void }> = ({ onLeave }) => {
             }
           }}
         >
+          {onHelp && (
+            <button
+              ref={firstItemRef}
+              type="button"
+              role="menuitem"
+              className="table-menu__item"
+              onClick={() => {
+                setOpen(false);
+                onHelp();
+              }}
+            >
+              <Icon name="help" size={18} />
+              How to play
+            </button>
+          )}
           <button
-            ref={firstItemRef}
+            ref={onHelp ? undefined : firstItemRef}
             type="button"
             role="menuitem"
             className="table-menu__item"
@@ -328,6 +345,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   initialRoomId,
   initialPlayerName,
   onLeave,
+  onHelp,
 }) => {
   const {
     setPlayerName,
@@ -754,7 +772,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         <Wordmark size="sm" showMark={false} />
         <div className="table-topbar__right">
           <span className="table-topbar__room">Room {initialRoomId}</span>
-          {onLeave && <TableMenu onLeave={onLeave} />}
+          {onLeave && <TableMenu onLeave={onLeave} onHelp={onHelp} />}
         </div>
       </header>
 

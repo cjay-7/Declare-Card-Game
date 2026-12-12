@@ -106,6 +106,52 @@ describe("App route guards", () => {
     expect(window.location.pathname).toBe("/lobby");
   });
 
+  describe("the table", () => {
+    const seat = () => localStorage.setItem("declareSession", JSON.stringify({ roomId: "FULL1", playerName: "Me" }));
+    const errorHandler = () => {
+      const call = socketMock.on.mock.calls.find((c) => c[0] === "error");
+      expect(call).toBeTruthy();
+      return call![1] as (data?: { message?: string }) => void;
+    };
+
+    it("a 'table is full' rejection sends the player back to /lobby and forgets the saved room", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(200, { user: guestUser, token: "g" }));
+      seat();
+      await mountAt("/game");
+      expect(screen.getByText("GAME PAGE")).toBeInTheDocument();
+      await act(async () => {
+        errorHandler()({ message: "This table is full (6 players max)" });
+      });
+      expect(window.location.pathname).toBe("/lobby");
+      expect(window.history.state?.usr?.joinError).toBe("This table is full (6 players max)");
+      expect(localStorage.getItem("declareSession")).toBeNull();
+    });
+
+    it("other server errors leave the player at the table", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(200, { user: guestUser, token: "g" }));
+      seat();
+      await mountAt("/game");
+      await act(async () => {
+        errorHandler()({ message: "Game already in progress" });
+      });
+      expect(window.location.pathname).toBe("/game");
+      expect(localStorage.getItem("declareSession")).not.toBeNull();
+    });
+
+    it("the floating help button is shown in the lobby but hidden on the table", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(200, { user: guestUser, token: "g" }));
+      await mountAt("/lobby");
+      expect(screen.getByRole("button", { name: "Game Instructions (Alt+H)" })).toBeInTheDocument();
+    });
+
+    it("no floating help button on /game (it lives in the table Menu)", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(200, { user: guestUser, token: "g" }));
+      seat();
+      await mountAt("/game");
+      expect(screen.queryByRole("button", { name: "Game Instructions (Alt+H)" })).toBeNull();
+    });
+  });
+
   it("/auth/callback does not mint a guest when there is no token", async () => {
     await mountAt("/auth/callback?error=access_denied");
     expect(fetchMock).not.toHaveBeenCalled();

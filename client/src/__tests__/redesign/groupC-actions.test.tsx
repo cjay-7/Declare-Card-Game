@@ -78,6 +78,19 @@ describe("PowerPanel", () => {
     expect(onUse).toHaveBeenCalledTimes(1);
   });
 
+  it("seen swap and peek use different icons; the button name stays Use power", () => {
+    const icon = (power: "peek" | "seen") => {
+      const { container, unmount } = render(
+        <PowerPanel power={power} rank={power === "peek" ? "7" : "K"} onUse={() => {}} onSkip={() => {}} />
+      );
+      const svg = container.querySelector(".power-panel__head svg")!.innerHTML;
+      expect(screen.getByRole("button", { name: "Use power" })).toBeInTheDocument();
+      unmount();
+      return svg;
+    };
+    expect(icon("seen")).not.toBe(icon("peek"));
+  });
+
   it("the skip-power panel still has exactly one Skip button", () => {
     render(<PowerPanel power="skip" rank="J" onUse={() => {}} onSkip={() => {}} />);
     expect(screen.getAllByRole("button", { name: "Skip" })).toHaveLength(1);
@@ -94,10 +107,21 @@ describe("TurnBanner", () => {
     expect(screen.getByRole("status")).toHaveTextContent("YOUR TURN");
   });
 
-  it("renders nothing otherwise", () => {
-    const { container } = render(<TurnBanner isMyTurn={false} />);
-    expect(container).toBeEmptyDOMElement();
-    expect(screen.queryByRole("status")).toBeNull();
+  it("keeps the status element mounted and empty otherwise", () => {
+    render(<TurnBanner isMyTurn={false} />);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("only the text changes when the turn arrives (same live-region node)", () => {
+    const { rerender } = render(<TurnBanner isMyTurn={false} />);
+    const before = screen.getByRole("status");
+    rerender(<TurnBanner isMyTurn />);
+    const after = screen.getByRole("status");
+    expect(after).toBe(before);
+    expect(after).toHaveTextContent("YOUR TURN");
+    rerender(<TurnBanner isMyTurn={false} />);
+    expect(screen.getByRole("status")).toBe(before);
+    expect(before).toBeEmptyDOMElement();
   });
 });
 
@@ -115,6 +139,12 @@ describe("YouLabel", () => {
   it("uses the singular for one card", () => {
     render(<YouLabel cardCount={1} />);
     expect(screen.getByText("1 card")).toBeInTheDocument();
+  });
+
+  it("showYou=false keeps only the count (the board shows YOUR TURN instead)", () => {
+    render(<YouLabel cardCount={3} showYou={false} />);
+    expect(screen.queryByText("YOU")).toBeNull();
+    expect(screen.getByText("3 cards")).toBeInTheDocument();
   });
 
   it("compact hides the count", () => {

@@ -1,11 +1,11 @@
 // client/src/components/GameBoard.tsx - the game table
 //
-// Layout (plan R3): the board is a CSS grid whose tracks are fr or fixed chrome,
-// never sized by the cards. Each seat zone MEASURES its hand slot
-// (useFitCardWidth) and writes the solved card width as --card-w on it, so no
-// card is clipped and nothing scrolls. Seating comes from seatPlan(); chrome is
-// dropped rung by rung by tableLadder() as the viewport runs out of room.
-import React, { useCallback, useEffect, useRef, useState } from "react";
+// Layout (design handoff v2): the board is measured (ResizeObserver, window size as the
+// fallback) and handed to layoutTable(width, height, players) on every resize. Players sit
+// on a circle with you at the bottom: each opponent block is absolutely positioned at its
+// seat centre, the draw + discard piles at deck.cx/cy, your panel at `zone`. There are no
+// breakpoints and no zone grid; the formula picks the largest card that fits.
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import socket from "../socket";
 import { useGameContext } from "../contexts/GameContext";
 import Deck from "./Deck";
@@ -21,15 +21,14 @@ import TurnBanner from "./TurnBanner";
 import YouLabel from "./YouLabel";
 import Wordmark from "./Wordmark";
 import { Icon, type IconName } from "./Icon";
-import { CARD_ASPECT, seatModeForWidth, seatPlan, useFitCardWidth } from "../layout";
 import {
-  LADDER,
-  pileCardWidth,
-  tableGeometry,
-  tableLadder,
-  type DeclareSize,
-  type Ladder,
-} from "../layout/tableLadder";
+  blockSize,
+  deckBlockSize,
+  freeSpan,
+  layoutTableAnyCount,
+  type Rect,
+  type TableLayout,
+} from "../utils/tableLayout";
 import "../table.css";
 
 interface GameBoardProps {
@@ -38,142 +37,108 @@ interface GameBoardProps {
   onLeave?: () => void;
 }
 
-/** Gap between the cards of a hand, as a fraction of the card width (table.css: .hand-grid). */
-const HAND_GAP_RATIO = 0.12;
-/** Gap between the two piles, as a fraction of the card width (table.css: .table-piles). */
-const PILE_GAP_RATIO = 0.14;
-/** Height of a pile caption incl. its margin (table.css: .pile-caption) plus the glow padding. */
-const PILE_CHROME_H = 20 + 8;
-/** Horizontal glow padding of the piles row (table.css: .table-piles padding). */
-const PILE_CHROME_W = 8;
-
-const HAND_FIT = { cols: 2, rows: 2, gapRatio: HAND_GAP_RATIO, fixedW: 0, fixedH: 0, aspect: CARD_ASPECT };
-
 type GamePlayer = NonNullable<ReturnType<typeof useGameContext>["gameState"]>["players"][number];
 
-/** Viewport size; phone-sized when there is no window (SSR, tests without layout). */
-function useViewport(): { w: number; h: number } {
-  const read = () =>
-    typeof window === "undefined"
-      ? { w: 390, h: 844 }
-      : { w: window.innerWidth || 390, h: window.innerHeight || 844 };
-  const [vp, setVp] = useState(read);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onResize = () => setVp(read());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return vp;
+/** Gap between the cards of an opponent's hand and of yours (tableLayout: blockSize / zoneRect). */
+const SEAT_HAND_GAP = 4;
+const OWN_HAND_GAP = 8;
+/** Round over: hands are display only, so the card floor may drop below the 40px tap size. */
+const ENDED_MIN_CARD = 20;
+/** Round over on tablets and desktops: results in a side panel this wide (at most 38% of the width). */
+const END_PANEL_W = 440;
+
+/** Size of the board element; the window size until it has been measured (tests, first paint). */
+function useBoardSize(el: HTMLElement | null): { w: number; h: number } {
+  const read = (): { w: number; h: number } => ({
+    w: Math.floor(el?.clientWidth || (typeof window === "undefined" ? 0 : window.innerWidth) || 390),
+    h: Math.floor(el?.clientHeight || (typeof window === "undefined" ? 0 : window.innerHeight) || 844),
+  });
+  const [size, setSize] = useState(read);
+  useLayoutEffect(() => {
+    const update = () =>
+      setSize((prev) => {
+        const next = read();
+        return next.w === prev.w && next.h === prev.h ? prev : next;
+      });
+    update();
+    window.addEventListener("resize", update);
+    let ro: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(update);
+      ro.observe(el);
+    }
+    return () => {
+      window.removeEventListener("resize", update);
+      ro?.disconnect();
+    };
+    // read() only depends on el
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [el]);
+  return size;
 }
 
-/** An opponent's zone: measured hand slot plus a NamePlate. */
-const SeatZone: React.FC<{
+/** Height of an element (0 until measured). */
+function useHeight(el: HTMLElement | null): number {
+  const [h, setH] = useState(0);
+  useLayoutEffect(() => {
+    if (!el) {
+      setH(0);
+      return;
+    }
+    const update = () => setH(Math.ceil(el.getBoundingClientRect().height));
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return h;
+}
+
+const px = (n: number) => `${Math.round(n * 100) / 100}px`;
+
+/** An opponent's block: 2x2 hand (glow ring on their turn) and NamePlate, centred on its seat. */
+const SeatBlock: React.FC<{
   player: GamePlayer;
   isTheirTurn: boolean;
   revealAll: boolean;
-  area?: string;
-  plateBeside?: boolean;
-  /** Shared opponent card width; the zone's own fit is used until it is known. */
-  cardW: number | null;
-  onFit: (id: string, width: number | null) => void;
-}> = ({ player, isTheirTurn, revealAll, area, plateBeside, cardW, onFit }) => {
-  const slotRef = useRef<HTMLDivElement>(null);
-  const fit = useFitCardWidth(slotRef, HAND_FIT);
-  const measured = fit.box ? fit.width : null;
-  useEffect(() => {
-    onFit(player.id, measured);
-  }, [player.id, measured, onFit]);
-  useEffect(() => () => onFit(player.id, null), [player.id, onFit]);
-  const width = cardW !== null ? Math.min(cardW, fit.width) : fit.width;
-
-  return (
-    <div
-      className="seat-zone rounded-2xl overflow-hidden"
-      data-active={isTheirTurn ? "true" : undefined}
-      data-plate={plateBeside ? "side" : undefined}
-      style={area ? { gridArea: area } : undefined}
-    >
-      <div
-        ref={slotRef}
-        className="seat-zone__hand"
-        style={{ ["--card-w" as string]: `${width}px` }}
-      >
-        {player.hand.length > 0 && (
-          <HandGrid
-            cards={player.hand}
-            playerId={player.id}
-            isCurrentPlayer={false}
-            isPlayerTurn={false}
-            revealAll={revealAll}
-            label={`${player.name}'s cards`}
-          />
-        )}
-      </div>
-      <PlayerInfo
-        name={player.name}
-        playerId={player.id}
-        isHost={player.isHost || false}
-        isCurrentTurn={isTheirTurn}
-        isCurrentPlayer={false}
-      />
+  rect: Rect;
+  cardW: number;
+}> = ({ player, isTheirTurn, revealAll, rect, cardW }) => (
+  <div
+    className="seat-block"
+    data-seat-block=""
+    data-active={isTheirTurn ? "true" : undefined}
+    style={{
+      left: px(rect.x),
+      top: px(rect.y),
+      width: px(rect.w),
+      height: px(rect.h),
+      ["--card-w" as string]: px(cardW),
+      ["--hand-gap" as string]: `${SEAT_HAND_GAP}px`,
+    }}
+  >
+    <div className="seat-block__hand">
+      {player.hand.length > 0 && (
+        <HandGrid
+          cards={player.hand}
+          playerId={player.id}
+          isCurrentPlayer={false}
+          isPlayerTurn={false}
+          revealAll={revealAll}
+          label={`${player.name}'s cards`}
+        />
+      )}
     </div>
-  );
-};
-
-/** The local player's row: YOU label, hand, Declare (in this DOM order). */
-const OwnZone: React.FC<{
-  isActive: boolean;
-  cardCount: number;
-  youCompact: boolean;
-  declareSize: DeclareSize;
-  showDeclare: boolean;
-  canDeclare: boolean;
-  onDeclare: () => void;
-  onFit: (width: number | null) => void;
-  children: React.ReactNode;
-}> = ({ isActive, cardCount, youCompact, declareSize, showDeclare, canDeclare, onDeclare, onFit, children }) => {
-  const slotRef = useRef<HTMLDivElement>(null);
-  const fit = useFitCardWidth(slotRef, HAND_FIT);
-  const measured = fit.box ? fit.width : null;
-  useEffect(() => onFit(measured), [measured, onFit]);
-  return (
-    <div
-      className="seat-zone seat-zone--own rounded-2xl overflow-hidden"
-      data-active={isActive ? "true" : undefined}
-      style={{ gridArea: "own" }}
-    >
-      <YouLabel cardCount={cardCount} compact={youCompact} />
-      <div ref={slotRef} className="seat-zone__hand" style={{ ["--card-w" as string]: `${fit.width}px` }}>
-        {children}
-      </div>
-      {showDeclare && <DeclareButton onDeclare={onDeclare} disabled={!canDeclare} size={declareSize} />}
-    </div>
-  );
-};
-
-/** Draw pile + discard pile, sized to the centre cell and capped by the hand cards (ladder rung 8). */
-const TablePiles: React.FC<{
-  handW: number | null;
-  showCaptions: boolean;
-  children: React.ReactNode;
-}> = ({ handW, showCaptions, children }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const fit = useFitCardWidth(ref, {
-    cols: 2,
-    rows: 1,
-    gapRatio: PILE_GAP_RATIO,
-    fixedW: PILE_CHROME_W,
-    fixedH: showCaptions ? PILE_CHROME_H : 8,
-    aspect: CARD_ASPECT,
-  });
-  const width = pileCardWidth(fit.width, handW);
-  return (
-    <div ref={ref} className="table-piles" style={{ ["--card-w" as string]: `${width}px` }}>
-      {children}
-    </div>
-  );
-};
+    <PlayerInfo
+      name={player.name}
+      playerId={player.id}
+      isHost={player.isHost || false}
+      isCurrentTurn={isTheirTurn}
+      isCurrentPlayer={false}
+    />
+  </div>
+);
 
 const RANK_WORD: Record<string, string> = { A: "an Ace", "8": "an 8", J: "a Jack", Q: "a Queen", K: "a King" };
 const POWER_ICON: Record<PowerColorKey, IconName> = {
@@ -182,7 +147,7 @@ const POWER_ICON: Record<PowerColorKey, IconName> = {
   spy: "target",
   skip: "skip",
   blind: "swap",
-  seen: "eye",
+  seen: "crown",
   zero: "check",
 };
 
@@ -232,8 +197,54 @@ function eventChip(
   }
 }
 
-const Chip: React.FC<ChipModel & { event?: boolean }> = ({ text, power, icon, event }) => (
-  <span className="table-chip" data-power={power} data-event-chip={event ? "true" : undefined}>
+/** The one-line instruction for the step in progress on my turn (power in use, or a drawn card). */
+function stepHint(args: {
+  activePower?: string | null;
+  usingPower?: boolean;
+  drawnCard?: unknown;
+  selectedPower?: string | null;
+  swapCount: number;
+}): ChipModel | null {
+  const { activePower, usingPower, drawnCard, selectedPower, swapCount } = args;
+  if (activePower && usingPower) {
+    const power = powerColorKey(activePower);
+    const icon = POWER_ICON[power];
+    switch (activePower) {
+      case "7":
+      case "8":
+        return { text: "Tap one of your cards to peek at it", power, icon };
+      case "9":
+      case "10":
+        return { text: "Tap another player's card to peek at it", power, icon };
+      case "Q":
+        return { text: `Tap two cards to swap them unseen (${swapCount}/2 selected)`, power, icon };
+      case "K":
+        return {
+          text: `Tap two cards to swap; both are visible to ALL players (${swapCount}/2 selected)`,
+          power: "seen",
+          icon: "warning",
+        };
+      default:
+        return { text: `Use your ${activePower} power`, power, icon };
+    }
+  }
+  if (drawnCard) {
+    return {
+      text: "Tap a hand card to swap, or tap the discard pile",
+      power: selectedPower ? powerColorKey(selectedPower) : "plain",
+      icon: "swap",
+    };
+  }
+  return null;
+}
+
+const Chip: React.FC<ChipModel & { kind: "hint" | "event" | "turn" }> = ({ text, power, icon, kind }) => (
+  <span
+    className="table-chip"
+    data-power={power}
+    data-chip={kind}
+    data-event-chip={kind === "event" ? "true" : undefined}
+  >
     <Icon name={icon} size={14} />
     <span className="table-chip__text">{text}</span>
   </span>
@@ -327,7 +338,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     handleDiscardDrawnCard,
     drawnCard,
     selectedPower,
-    powerInstructions,
     showDeclareModal,
     setShowDeclareModal,
     canDiscardDrawnCard,
@@ -511,52 +521,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       ? [...allPlayers.slice(myIndex + 1), ...allPlayers.slice(0, myIndex)]
       : allPlayers.filter((p) => p.id !== myPlayer?.id);
 
-  // ---- Layout inputs: viewport -> seat mode, geometry and ladder rungs ----
-  const viewport = useViewport();
-  const playerCount = opponents.length + 1;
-  const ladder: Ladder = tableLadder({ width: viewport.w, height: viewport.h, players: playerCount });
-  const geometry = tableGeometry(viewport.w, viewport.h);
-  // Game over on a portrait phone: the result panel needs the full width, so everyone sits on top.
-  // (Landscape keeps the side seats: the panel is no shorter when wider, and the sides use spare width.)
-  const seatMode = gameEnded && geometry === "portrait" ? "tiny" : seatModeForWidth(viewport.w);
-  const plan = seatPlan(playerCount, seatMode);
-  const topOpponents = plan.top.map((i) => opponents[i]).filter(Boolean);
-  const leftOpponent = plan.left.length ? opponents[plan.left[0]] ?? null : null;
-  const rightOpponent = plan.right.length ? opponents[plan.right[0]] ?? null : null;
-  // Game over: never wrap (the result panel already takes the height a second row would need).
-  const wrapTop = ladder.wrapTop && !gameEnded && topOpponents.length > 2;
-  const topRows = wrapTop ? 2 : 1;
-  const topCols = Math.max(1, Math.ceil(topOpponents.length / topRows));
-  // Name plate beside the hand (not above it) when a top zone is wide and short: a lone top seat,
-  // or game over with room per zone, so the short top row spends its height on cards.
-  const plateBesideTop =
-    topOpponents.length === 1 ||
-    (gameEnded && viewport.w / Math.max(1, topCols) >= LADDER.ENDED_PLATE_BESIDE_MIN_ZONE_W);
-  const layout = leftOpponent
-    ? geometry === "landscape"
-      ? "landscape-sides"
-      : "portrait-sides"
-    : "stack";
-
-  // ---- Measured card widths: every opponent shares the smallest fit; the own hand has its own ----
-  const [oppFits, setOppFits] = useState<Record<string, number>>({});
-  const onOppFit = useCallback((id: string, width: number | null) => {
-    setOppFits((prev) => {
-      if (width === null) {
-        if (!(id in prev)) return prev;
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      }
-      return prev[id] === width ? prev : { ...prev, [id]: width };
-    });
-  }, []);
-  const measuredOpp = opponents.map((o) => oppFits[o.id]).filter((w): w is number => w !== undefined);
-  const oppCardW = measuredOpp.length ? Math.min(...measuredOpp) : null;
-  const [ownCardW, setOwnCardW] = useState<number | null>(null);
-
   // ---- Turn state ----
   const turnPlayerId = gameState?.players[gameState.currentPlayerIndex]?.id;
+  const turnOpponent = !gameEnded ? opponents.find((o) => o.id === turnPlayerId) ?? null : null;
   const activePower = myPlayer?.activePower;
   const usingPower = myPlayer?.usingPower;
   // The draw gate stays here: my turn, nothing drawn yet, no power waiting.
@@ -567,61 +534,63 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const powerAvailable = !gameEnded && isPlayerTurn && !!activePower && !usingPower;
   const powerKind = activePower ? powerColorKey(activePower) : "plain";
 
-  // Hint for the step in progress (drawn card / power in use), shown in the banner line.
-  const hint: ChipModel | null = gameEnded
+  // One chip line under the piles: the step hint on my turn wins (it must stay visible at
+  // every height), then "{name} is choosing..." for the active opponent, then the last event.
+  const hint = gameEnded || !isPlayerTurn
     ? null
-    : activePower && usingPower && isPlayerTurn
-      ? {
-          // The context's instructions already carry the Q/K "n/2 selected" count.
-          text:
-            powerInstructions ||
-            `Use your ${activePower} power` +
-              (["Q", "K"].includes(activePower) ? ` (${swapSelections.length}/2)` : ""),
-          power: powerKind,
-          icon: POWER_ICON[powerKind],
-        }
-      : drawnCard && isPlayerTurn
-        ? {
-            text: "Tap a hand card to swap, or tap the discard pile",
-            power: selectedPower ? powerColorKey(selectedPower) : "plain",
-            icon: "swap",
-          }
+    : stepHint({ activePower, usingPower, drawnCard, selectedPower, swapCount: swapSelections.length });
+  const event = gameEnded ? null : eventChip(lastAction, allPlayers, myPlayer?.id, topDiscardCard);
+  const chip: (ChipModel & { kind: "hint" | "event" | "turn" }) | null = hint
+    ? { ...hint, kind: "hint" }
+    : turnOpponent && (!event || !lastAction || lastAction.playerId === turnOpponent.id)
+      ? { text: `${turnOpponent.name} is choosing…`, power: "plain", icon: "hourglass", kind: "turn" }
+      : event
+        ? { ...event, kind: "event" }
         : null;
-  const event = gameEnded
-    ? null
-    : eventChip(lastAction, allPlayers, myPlayer?.id, topDiscardCard);
 
-  const renderMyHand = () => {
-    if (!myHand.length) return null;
-
-    // Return our HandGrid component for player cards
-    return (
-      <HandGrid
-        cards={myHand}
-        playerId={myPlayer?.id || ""}
-        isCurrentPlayer={true}
-        isPlayerTurn={isPlayerTurn}
-        isDeclarationMode={showDeclareModal}
-        onConfirmDeclaration={handleConfirmDeclare}
-        onCancelDeclaration={() => setShowDeclareModal(false)}
-        revealAll={gameEnded}
-        label="Your cards"
-      />
-    );
-  };
-
-  const renderSeat = (opp: GamePlayer, area?: string, plateBeside = false) => (
-    <SeatZone
-      key={opp.id}
-      player={opp}
-      isTheirTurn={!gameEnded && turnPlayerId === opp.id}
-      revealAll={gameEnded}
-      area={area}
-      plateBeside={plateBeside}
-      cardW={oppCardW}
-      onFit={onOppFit}
-    />
+  // ---- Layout: measure the board, then seat everyone with the formula ----
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
+  const [endEl, setEndEl] = useState<HTMLDivElement | null>(null);
+  const viewport = useBoardSize(rootEl);
+  const endH = useHeight(endEl);
+  const playerCount = Math.max(2, opponents.length + 1);
+  // Round over: results in a side panel (>= 768px wide) or a bottom sheet; hands use the rest.
+  const endMode: "side" | "sheet" | null = gameEnded ? (viewport.w >= 768 ? "side" : "sheet") : null;
+  const endPanelW = endMode === "side" ? Math.min(END_PANEL_W, Math.round(viewport.w * 0.38)) : 0;
+  const sheetH = endMode === "sheet" ? Math.min(endH, Math.round(viewport.h * 0.6)) : 0;
+  const boardW = viewport.w - endPanelW;
+  const boardH = viewport.h - sheetH;
+  const layout: TableLayout = useMemo(
+    () => layoutTableAnyCount(boardW, boardH, playerCount, gameEnded ? { minCard: ENDED_MIN_CARD } : {}),
+    [boardW, boardH, playerCount, gameEnded]
   );
+  const block = blockSize(layout.cardW);
+  const seatRects: Rect[] = layout.seats.map((s) => ({
+    x: s.cx - block.w / 2,
+    y: s.cy - block.h / 2,
+    w: block.w,
+    h: block.h,
+  }));
+  const deckBox = deckBlockSize(layout.deck.cardW);
+  const deckRect: Rect = {
+    x: layout.deck.cx - deckBox.w / 2,
+    y: layout.deck.cy - deckBox.h / 2,
+    w: deckBox.w,
+    h: deckBox.h,
+  };
+  // The chip may be wider than the piles, as far as the seats beside it allow.
+  const chipMaxW = Math.min(
+    520,
+    freeSpan(layout.deck.cx, deckRect.y + deckRect.h - 30, deckRect.y + deckRect.h, boardW, 8, [
+      ...seatRects,
+      layout.zone,
+    ])
+  );
+  const zone = layout.zone;
+  const ownHandW = 2 * layout.youCardW + OWN_HAND_GAP;
+  // Side columns of your panel (label | hand | Declare): 20px gaps, 2px borders.
+  const sideCol = (zone.w - 4 - ownHandW - 40) / 2;
+  const declareSize = sideCol >= 80 ? "lg" : sideCol >= 64 ? "md" : "sm";
 
   if (!gameStarted) {
     return (
@@ -746,16 +715,20 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   }
 
   // Debug logging for game end state
-  console.log(`[${currentPlayerId}] GameBoard render - gameState:`, gameState);
   console.log(`[${currentPlayerId}] GameBoard render - gameStatus:`, gameState?.gameStatus);
-  console.log(`[${currentPlayerId}] GameBoard render - gameEnded:`, gameEnded);
 
   const discardTarget = drawnCard && isPlayerTurn ? handleDiscardDrawnCard : undefined;
 
   return (
-    <div className="table-root">
+    <div
+      ref={setRootEl}
+      className="table-root"
+      data-flank={layout.flank ? "true" : undefined}
+      data-fit={layout.fit}
+      data-ended={gameEnded ? endMode ?? "true" : undefined}
+    >
       {/* Top bar: wordmark, room code, menu (Leave room lives in the menu) */}
-      <header className="table-topbar">
+      <header className="table-topbar" style={{ right: px(endPanelW) }}>
         <Wordmark size="sm" showMark={false} />
         <div className="table-topbar__right">
           <span className="table-topbar__room">Room {initialRoomId}</span>
@@ -763,53 +736,45 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </header>
 
-      <div
-        className="table-board"
-        data-layout={layout}
-        data-sides={leftOpponent ? (rightOpponent ? "both" : "left") : undefined}
-        data-wrap={wrapTop ? "true" : undefined}
-        data-ended={gameEnded ? "true" : undefined}
-      >
-        {/* SIDE SEATS */}
-        {leftOpponent && renderSeat(leftOpponent, "left")}
-        {rightOpponent && renderSeat(rightOpponent, "right")}
-
-        {/* TOP SEAT(S) */}
-        {topOpponents.length > 0 ? (
-          <div
-            className="table-top"
-            style={{
-              ["--top-cols" as string]: topCols,
-              ["--top-rows" as string]: topRows,
-            }}
-          >
-            {topOpponents.map((opp) => renderSeat(opp, undefined, plateBesideTop))}
-          </div>
-        ) : (
+      <div className="table-board" style={{ width: px(boardW), height: px(boardH) }}>
+        {/* Opponents, in turn order after me: seats[0] sits on my left */}
+        {opponents.map((opp, i) =>
+          seatRects[i] ? (
+            <SeatBlock
+              key={opp.id}
+              player={opp}
+              isTheirTurn={!gameEnded && turnPlayerId === opp.id}
+              revealAll={gameEnded}
+              rect={seatRects[i]}
+              cardW={layout.cardW}
+            />
+          ) : null
+        )}
+        {opponents.length === 0 && (
           <div className="table-waiting">
             <div className="text-lg">Waiting for another player...</div>
             <div className="text-sm">Share room ID: {initialRoomId}</div>
           </div>
         )}
 
-        {/* CENTRE: piles, or the result panel once the round is over */}
-        {gameEnded ? (
-          <div className="table-center table-center--ended">
-            <div className="table-center__end">
-              <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
-            </div>
-          </div>
-        ) : (
-          <div className="table-center">
-            <TablePiles
-              handW={oppCardW ?? ownCardW}
-              showCaptions={ladder.showDrawCaption || ladder.showDiscardLabel}
-            >
+        {/* Draw + discard, centred on the formula's deck point, with the one-line chip under them */}
+        {!gameEnded && (
+          <div
+            className="table-deck"
+            data-deck-block=""
+            style={{
+              left: px(deckRect.x),
+              top: px(deckRect.y),
+              width: px(deckRect.w),
+              height: px(deckRect.h),
+              ["--card-w" as string]: px(layout.deck.cardW),
+            }}
+          >
+            <div className="table-piles">
               <Deck
                 cardsRemaining={deckSize}
                 onDeckClick={canDraw ? handleDrawCard : undefined}
                 canDraw={canDraw}
-                showCaption={ladder.showDrawCaption}
                 drawnCard={drawnCard}
                 onDrawnCardSwipe={isPlayerTurn && canDiscardDrawnCard ? handleDiscardDrawnCard : undefined}
                 canDiscardDrawnCard={canDiscardDrawnCard}
@@ -819,50 +784,72 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 topCard={topDiscardCard}
                 count={gameState?.discardPile.length || 0}
                 onDiscardClick={discardTarget}
-                showLabel={ladder.showDiscardLabel}
               />
-            </TablePiles>
+            </div>
+            <div className="table-chipline" style={{ width: px(Math.max(deckRect.w, chipMaxW)) }}>
+              {chip && <Chip {...chip} />}
+            </div>
           </div>
         )}
 
-        {/* STATUS: YOUR TURN / step hint, event chip, and the power-available panel */}
-        {!gameEnded && (
-          <div className="table-status" data-banner={ladder.banner}>
-            {ladder.banner !== "none" && (
-              <div className="table-status__line">
-                {hint ? <Chip {...hint} /> : <TurnBanner isMyTurn={isPlayerTurn} />}
-              </div>
-            )}
-            {ladder.showChip && (
-              <div className="table-status__chipline">{event && <Chip {...event} event />}</div>
-            )}
-            {powerAvailable && activePower && (
-              <div className="table-status__power">
-                <PowerPanel
-                  power={(powerKind === "plain" ? "seen" : powerKind) as PowerKind}
-                  rank={activePower}
-                  onUse={() => handleActivatePower(activePower)}
-                  onSkip={() => handleSkipPower(activePower)}
-                />
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* OWN ROW: YOU, hand, Declare */}
-        <OwnZone
-          isActive={!gameEnded && isPlayerTurn}
-          cardCount={activeCardCount}
-          youCompact={ladder.youCompact}
-          declareSize={ladder.declareSize}
-          showDeclare={!gameEnded}
-          canDeclare={canDeclare}
-          onDeclare={handleDeclare}
-          onFit={setOwnCardW}
+        {/* My panel: [YOUR TURN / YOU] [2x2 hand] [Declare] */}
+        <div
+          className="own-panel"
+          data-own-panel=""
+          data-active={!gameEnded && isPlayerTurn ? "true" : undefined}
+          style={{
+            left: px(zone.x),
+            top: px(zone.y),
+            width: px(zone.w),
+            height: px(zone.h),
+            ["--card-w" as string]: px(layout.youCardW),
+            ["--hand-gap" as string]: `${OWN_HAND_GAP}px`,
+          }}
         >
-          {renderMyHand()}
-        </OwnZone>
+          <div className="own-panel__label">
+            <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} />
+            <YouLabel cardCount={activeCardCount} showYou={gameEnded || !isPlayerTurn} />
+          </div>
+          <div className="own-panel__hand">
+            {myHand.length > 0 && (
+              <HandGrid
+                cards={myHand}
+                playerId={myPlayer?.id || ""}
+                isCurrentPlayer={true}
+                isPlayerTurn={isPlayerTurn}
+                isDeclarationMode={showDeclareModal}
+                onConfirmDeclaration={handleConfirmDeclare}
+                onCancelDeclaration={() => setShowDeclareModal(false)}
+                revealAll={gameEnded}
+                label="Your cards"
+              />
+            )}
+          </div>
+          <div className="own-panel__declare">
+            {!gameEnded && (
+              <DeclareButton onDeclare={handleDeclare} disabled={!canDeclare} size={declareSize} />
+            )}
+          </div>
+          {/* Power available: the decision covers my panel (the hand is not needed until Use power) */}
+          {powerAvailable && activePower && (
+            <div className="own-panel__power">
+              <PowerPanel
+                power={(powerKind === "plain" ? "seen" : powerKind) as PowerKind}
+                rank={activePower}
+                onUse={() => handleActivatePower(activePower)}
+                onSkip={() => handleSkipPower(activePower)}
+              />
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Round over: results beside the table (side panel) or under it (bottom sheet) */}
+      {gameEnded && (
+        <div ref={setEndEl} className="table-end" data-mode={endMode ?? undefined} style={endMode === "side" ? { width: px(endPanelW) } : undefined}>
+          <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
+        </div>
+      )}
     </div>
   );
 };

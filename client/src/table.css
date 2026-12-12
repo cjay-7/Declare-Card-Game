@@ -1,12 +1,13 @@
-/* Game table (WP3): card sizing, the board grid, zones, piles, top bar, status row.
-   Colours come only from tokens in index.css. Card widths are MEASURED per zone
-   (layout/useFitCardWidth) and written as --card-w on the zone's hand slot; nothing
-   here models the viewport. Ladder thresholds live in layout/tableLadder.ts. */
+/* Game table (handoff v2): absolute seats from utils/tableLayout.ts (layoutTable).
+   GameBoard measures the board and writes every block's rect inline plus --card-w;
+   this file only styles the blocks. Colours come only from tokens in index.css.
+   Card aspect 18:26 = cardH() in utils/tableLayout.ts (the one source of truth; CSS
+   cannot import it, so the factor 26 / 18 below must match, see tableLayout tests). */
 
-/* ---- Card size: every card box is --card-w wide and CARD_ASPECT (26/18) tall ---- */
+/* ---- Card size: every card box is --card-w wide and cardH(--card-w) tall ---- */
 
 :root {
-  /* Fallback for cards outside the table (notifications, dialogs); the table overrides it per zone. */
+  /* Fallback for cards outside the table (notifications, dialogs); the table overrides it per block. */
   --card-w: clamp(3.25rem, 10vh, 6rem);
 }
 
@@ -60,35 +61,37 @@
   z-index: 1 !important;
 }
 
-/* ---- Page frame: top bar + board, exactly one viewport, never scrolls ---- */
+/* ---- Page frame: one viewport, never scrolls; the iris rings behind everything ---- */
 
 .table-root {
-  --table-gap: 8px;
-  --topbar-h: 44px;
+  position: relative;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
-  box-sizing: border-box;
-  padding: var(--table-gap);
-  display: grid;
-  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--table-gap);
   overflow: hidden;
   background: var(--table-pattern);
   color: var(--on-surface);
 }
-@media (min-width: 600px) and (min-height: 700px) {
-  .table-root { --table-gap: 12px; }
-}
 
-/* ---- Top bar: wordmark, room code, 44px menu (replaces the floating Leave room pill) ---- */
+/* ---- Top bar: wordmark, room code, 44px menu. Fits inside the formula's `top` (66 / 80px). ---- */
 
 .table-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: 58px;
+  box-sizing: border-box;
+  padding: 7px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
+}
+@media (min-width: 768px) {
+  .table-topbar { height: 72px; padding: 14px 24px; }
 }
 .table-topbar__right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .table-topbar__room {
@@ -148,138 +151,169 @@
 .table-menu__item:hover,
 .table-menu__item:focus-visible { background: var(--surface-container-highest); }
 
-/* ---- Board grid. Every track is fr or auto-sized chrome, never sized by the cards,
-   so measuring a zone can never feed back into its own size. ---- */
+/* ---- Board: the formula's coordinate space (0,0 = top-left of the viewport) ---- */
 
-.table-board {
-  --fr-top: 1fr;
-  --fr-mid: 0.6fr;
-  --fr-own: 1.1fr;
-  --fr-center-col: 1.4fr;
-  --fr-side-col: 0.6fr;
-  display: grid;
-  gap: var(--table-gap);
-  min-width: 0;
-  min-height: 0;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, var(--fr-top)) minmax(0, var(--fr-mid)) auto minmax(0, var(--fr-own));
-  grid-template-areas: "top" "center" "status" "own";
-}
-.table-board[data-wrap="true"] { --fr-top: 1.8fr; }
+.table-board { position: absolute; left: 0; top: 0; }
 
-/* Phone (portrait), 3-4 players: one opponent across the top, one each side of the piles (handoff). */
-.table-board[data-layout="portrait-sides"] {
-  --fr-mid: 1fr;
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--fr-center-col)) minmax(0, 1fr);
-  grid-template-areas: "top top top" "left center right" "status status status" "own own own";
-}
-.table-board[data-layout="portrait-sides"][data-sides="left"] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--fr-center-col));
-  grid-template-areas: "top top" "left center" "status status" "own own";
-}
-
-/* Landscape: side seats span the whole board height (the desktop layout). */
-.table-board[data-layout="landscape-sides"] {
-  --fr-mid: 0.55fr;
-  grid-template-columns: minmax(0, var(--fr-side-col)) minmax(0, 1fr) minmax(0, var(--fr-side-col));
-  grid-template-areas: "left top right" "left center right" "left status right" "left own right";
-}
-.table-board[data-layout="landscape-sides"][data-sides="left"] {
-  grid-template-columns: minmax(0, var(--fr-side-col)) minmax(0, 1fr);
-  grid-template-areas: "left top" "left center" "left status" "left own";
-}
-
-/* Game over: the result panel takes the height it needs in the centre; hands share the rest. */
-.table-board[data-ended="true"] {
-  grid-template-rows: minmax(0, var(--fr-top)) auto 0 minmax(0, var(--fr-own));
-}
-
-.table-top {
-  grid-area: top;
-  display: grid;
-  gap: var(--table-gap);
-  min-width: 0;
-  min-height: 0;
-  grid-template-columns: repeat(var(--top-cols, 1), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--top-rows, 1), minmax(0, 1fr));
-}
-
-/* ---- Zones: dark plate, 20px radius, 2px marigold border on that player's turn ---- */
-
-.seat-zone {
+/* Opponent block: 2x2 hand with 3px glow padding, 6px gap, 22px name plate (tableLayout blockSize). */
+.seat-block {
+  position: absolute;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  min-height: 0;
-  padding: 4px;
+  gap: 6px;
+}
+.seat-block__hand {
+  padding: 3px;
+  border-radius: calc(var(--card-w) / 8 + 3px);
+  transition: box-shadow 300ms ease;
+}
+.seat-block[data-active="true"] .seat-block__hand { box-shadow: var(--glow-draw); }
+.seat-block .player-info { max-width: 100%; min-width: 0; display: flex; justify-content: center; }
+.seat-block .name-plate {
+  height: 22px;
+  max-width: 100%;
   box-sizing: border-box;
-  background: var(--zone);
-  border: 2px solid transparent;
+  padding: 0 8px 0 2px;
+  gap: 5px;
+  border-width: 0;
+  background: var(--surface-container-highest);
+}
+.seat-block .name-plate[aria-current="true"] { background: var(--primary); color: var(--on-primary); }
+.seat-block .name-plate__avatar { flex: none; width: 18px; height: 18px; font-size: 10px; }
+.seat-block .name-plate__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 22px;
+}
+
+/* Draw + discard block: piles row (card + 20px caption) and a 30px chip row (tableLayout deckBlockSize). */
+.table-deck {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.table-piles {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  height: calc(var(--card-w) * 26 / 18 + 20px);
+}
+/* Each pile column is exactly one card wide; a caption wider than the card overflows centred. */
+.table-piles > * { flex: none; width: var(--card-w); display: flex; flex-direction: column; align-items: center; }
+/* The chip row may be wider than the piles (GameBoard sizes it to the free span) and stays centred. */
+.table-chipline {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* My panel: [label | 2x2 hand | Declare]; 12px vertical padding + 2px border (tableLayout zoneRect). */
+.own-panel {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: center;
+  padding: 12px 0;
+  border: 2px solid var(--outline);
   border-radius: var(--radius-zone);
+  background: var(--zone);
   transition: border-color 300ms ease;
 }
-.seat-zone[data-active="true"] { border-color: var(--primary); }
-.seat-zone[data-plate="side"] { flex-direction: row; gap: 8px; }
-.seat-zone--own {
-  flex-direction: row;
-  gap: 10px;
-  padding: 8px 10px;
-}
-
-/* The measured box: takes whatever the zone has left after its chrome. */
-.seat-zone__hand {
-  flex: 1 1 0;
-  align-self: stretch;
+.own-panel[data-active="true"] { border-color: var(--primary); }
+.own-panel__label {
+  justify-self: start;
   min-width: 0;
-  min-height: 0;
+  padding-left: 10px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.seat-zone > .player-info { flex: none; max-width: 100%; min-width: 0; }
-.seat-zone[data-plate="side"] > .player-info { max-width: 40%; }
-.seat-zone .name-plate { max-width: 100%; box-sizing: border-box; }
-.seat-zone .name-plate__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.seat-zone .name-plate__avatar { flex: none; }
-
-/* Own row: YOU label, hand, Declare (DOM order; never reordered with CSS order). */
-.seat-zone--own .you-label {
-  flex: none;
   flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
 }
-.seat-zone--own .you-label > span:first-child {
+.own-panel__label .turn-banner {
+  font-size: 20px;
+  line-height: 1;
+  text-align: left;
+  text-shadow: 2px 2px 0 var(--declare);
+}
+.own-panel__label .you-label { flex-direction: column; align-items: flex-start; gap: 2px; }
+.own-panel__label .you-label__you {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   color: var(--on-surface);
 }
-.seat-zone--own .you-label__count { font-size: 13px; line-height: 1.3; }
-.seat-zone--own .declare-button { flex: none; }
+.own-panel__label .you-label__count { font-size: 13px; line-height: 1.3; }
+.own-panel__hand { display: flex; align-items: center; justify-content: center; }
+.own-panel__declare { justify-self: center; display: flex; align-items: center; justify-content: center; }
+/* Power available: the Use / Skip decision covers my panel until it is answered. */
+.own-panel__power {
+  position: absolute;
+  inset: 4px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--radius-zone) - 4px);
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+.own-panel__power .power-panel { width: min(100% - 8px, 340px); box-sizing: border-box; }
 
 .table-waiting {
-  grid-area: top;
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 4px;
-  padding: 12px;
+  padding: 12px 16px;
   border-radius: var(--radius-zone);
   background: var(--zone);
   color: var(--on-surface-variant);
+  text-align: center;
 }
 
-/* ---- Hand grid: always 2x2; gap = HAND_GAP_RATIO (0.12) x card width ---- */
+/* Round over: results beside the hands (>= 768px) or as a bottom sheet under them. */
+.table-end {
+  position: absolute;
+  z-index: 45;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.table-end[data-mode="side"] {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+}
+.table-end[data-mode="sheet"] {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 60%;
+  padding: 0 8px 8px;
+}
+
+/* ---- Hand grid: always 2x2; --hand-gap from the formula (4px opponents, 8px yours) ---- */
 
 .hand-grid.grid-cols-2 {
   grid-template-columns: repeat(2, var(--card-w));
-  gap: calc(var(--card-w) * 0.12);
+  gap: var(--hand-gap, calc(var(--card-w) * 0.12));
   justify-content: center;
   align-content: center;
 }
@@ -375,32 +409,7 @@
 .hand-eliminate:hover { background: var(--error-strong-hover); transform: scale(1.06); }
 .hand-eliminate:active { transform: scale(0.95); }
 
-/* ---- Centre: draw pile + discard pile, or the game-over panel ---- */
-
-.table-center {
-  grid-area: center;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.table-center--ended { align-items: stretch; }
-.table-center__end { width: 100%; max-width: 56rem; margin: 0 auto; }
-.table-piles {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--card-w) * 0.14);
-  /* room for the deck glow without clipping it */
-  padding: 4px;
-  box-sizing: border-box;
-}
-.table-piles > * { display: flex; flex-direction: column; align-items: center; }
+/* ---- Piles ---- */
 
 .deck { position: relative; display: flex; flex-direction: column; align-items: center; }
 .deck__button {
@@ -445,52 +454,22 @@
 }
 .pile__empty--target { cursor: pointer; border-color: var(--primary); }
 
-/* Pile captions: fixed height so the fit can subtract it (PILE_CAPTION_H = 20px) */
+/* Pile captions: 6px + 14px = the 20px caption row of tableLayout deckBlockSize */
 .pile-caption {
   display: block;
   margin-top: 6px;
   height: 14px;
-  font-size: 11px;
+  font-size: clamp(8px, calc(var(--card-w) / 6), 11px);
   line-height: 14px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   color: var(--on-surface-variant);
   white-space: nowrap;
 }
 .pile-caption--draw { color: var(--primary); }
 
-/* ---- Status row: YOUR TURN banner line + event chip line (heights fixed per ladder rung) ---- */
+/* ---- Chips: the step hint, "{name} is choosing..." and the last event; tinted by power, icon + text ---- */
 
-.table-status {
-  grid-area: status;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-}
-.table-status__line {
-  height: 31px;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.table-status[data-banner="sm"] .table-status__line { height: 20px; }
-.table-status[data-banner="sm"] .turn-banner { font-size: 18px; text-shadow: 2px 2px 0 var(--declare); }
-.table-status__chipline {
-  height: 26px;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-/* One-line chips: the event chip and the action hint, tinted by power, always icon + text */
 .table-chip {
   --chip-color: var(--power-plain);
   display: inline-flex;
@@ -498,33 +477,31 @@
   gap: 6px;
   max-width: 100%;
   min-width: 0;
-  height: 24px;
+  min-height: 24px;
+  max-height: 30px;
   box-sizing: border-box;
-  padding: 0 12px;
+  padding: 2px 12px;
   border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--chip-color) 55%, transparent);
   background: color-mix(in srgb, var(--chip-color) 16%, var(--ink));
   color: var(--on-surface);
-  font-size: 13px;
-  line-height: 1;
+  font-size: 12px;
+  line-height: 13px;
 }
-.table-chip > svg { color: var(--chip-color); }
-.table-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table-chip > svg { flex: none; color: var(--chip-color); }
+/* At most two lines (the chip row is 30px), so a long step hint is never dropped on a narrow screen. */
+.table-chip__text {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 .table-chip[data-power="peek"] { --chip-color: var(--power-peek); }
 .table-chip[data-power="spy"] { --chip-color: var(--power-spy); }
 .table-chip[data-power="skip"] { --chip-color: var(--power-skip); }
 .table-chip[data-power="blind"] { --chip-color: var(--power-blind); }
 .table-chip[data-power="seen"] { --chip-color: var(--power-seen); }
 .table-chip[data-power="zero"] { --chip-color: var(--power-zero); }
-.table-status[data-banner="sm"] .table-chip { height: 20px; font-size: 12px; }
 
-/* Power available: the PowerPanel floats over the board just above the status row, so
-   it never changes the size of the zones while it is up. */
-.table-status__power {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: min(100%, 340px);
-  z-index: 40;
-}

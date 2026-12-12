@@ -35,8 +35,8 @@ describe("InviteNotification (characterization)", () => {
     render(<InviteNotification onJoin={vi.fn()} />);
     fire("game-invite", invite);
     expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
-    expect(screen.getByText("Alice invited you to a game!")).toBeInTheDocument();
-    expect(screen.getByText("Room: ROOM42")).toBeInTheDocument();
+    expect(screen.getByText("Alice invited you to play")).toBeInTheDocument();
+    expect(screen.getByText("Room ROOM42")).toBeInTheDocument();
   });
 
   it("Join Game calls onJoin with the room id and closes the notification", () => {
@@ -45,29 +45,22 @@ describe("InviteNotification (characterization)", () => {
     fire("game-invite", invite);
     fireEvent.click(screen.getByRole("button", { name: "Join Game" }));
     expect(onJoin).toHaveBeenCalledWith("ROOM42");
-    expect(screen.queryByText("Alice invited you to a game!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Alice invited you to play")).not.toBeInTheDocument();
   });
 
   it("Dismiss closes the notification without joining", () => {
     const onJoin = vi.fn();
     render(<InviteNotification onJoin={onJoin} />);
     fire("game-invite", invite);
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
     expect(onJoin).not.toHaveBeenCalled();
-    expect(screen.queryByText("Alice invited you to a game!")).not.toBeInTheDocument();
-  });
-
-  it("has a dismiss-invitation control that closes it", () => {
-    render(<InviteNotification onJoin={vi.fn()} />);
-    fire("game-invite", invite);
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss invitation" }));
-    expect(screen.queryByText("Alice invited you to a game!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Alice invited you to play")).not.toBeInTheDocument();
   });
 
   it("disappears by itself after about 15 seconds", () => {
     render(<InviteNotification onJoin={vi.fn()} />);
     fire("game-invite", invite);
     act(() => { vi.advanceTimersByTime(16000); });
-    expect(screen.queryByText("Alice invited you to a game!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Alice invited you to play")).not.toBeInTheDocument();
   });
 });

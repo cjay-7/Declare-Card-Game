@@ -1,81 +1,92 @@
 ---
-version: alpha
+version: beta
 name: Declare
-description: Dark, amber-accented design system for Declare, a real-time multiplayer card game with special card powers.
+description: Loud, flat, ink-and-marigold design system for Declare, a real-time multiplayer card game about hidden cards, peeking, swapping and calling it first.
 colors:
-  surface: "#1a1a1a"
-  surface-container: "#232323"
-  surface-container-high: "#2d2d2d"
-  surface-container-highest: "#383838"
-  page-background: "#262626"
-  table: "#14271f"
-  table-edge: "#0b1511"
-  on-surface: "#e6e1e5"
-  on-surface-variant: "#9a959e"
-  primary: "#f59e0b"
-  primary-hover: "#d97706"
-  primary-light: "#fbbf24"
+  ink: "#17112B"
+  surface: "#17112B"
+  surface-container: "#1C1434"
+  surface-container-high: "#261A49"
+  surface-container-highest: "#2F2257"
+  page-background: "#1C1434"
+  zone: "rgba(10,6,22,0.55)"
+  outline: "#4A3D7A"
+  on-surface: "#FFF4E0"
+  on-surface-variant: "#D9D0EE"
+  on-surface-muted: "#B9AED6"
+  primary: "#FFC21A"
+  primary-hover: "#E6AC0C"
+  primary-shadow: "#B7860A"
   primary-container: "#4a3000"
-  on-primary: "#1a1a1a"
+  on-primary: "#17112B"
+  declare: "#FF5A5F"
+  declare-shadow: "#B0353A"
+  cream: "#FFF4E0"
+  power-plain: "#F2E2C4"
+  power-peek: "#2FD3A6"
+  power-spy: "#4CC3FF"
+  power-skip: "#FF7A59"
+  power-blind: "#B08CFF"
+  power-seen: "#FFC21A"
+  power-zero: "#FF6FB5"
+  suit-red: "#D7263D"
+  suit-black: "#17112B"
+  card-charcoal: "#2B2B30"
   secondary: "#6b7280"
-  on-secondary: "#ffffff"
   success: "#34d399"
-  warning: "#fbbf24"
-  error: "#f87171"
-  outline: "#4b5563"
-  success-strong: "#16a34a"
+  success-strong: "#15803d"
+  success-strong-hover: "#166534"
   success-container: "#14532d"
+  error: "#f87171"
   error-strong: "#dc2626"
+  error-strong-hover: "#b91c1c"
   error-container: "#7f1d1d"
-  warning-strong: "#ca8a04"
-  info: "#60a5fa"
+  warning: "#fbbf24"
+  warning-strong: "#a16207"
+  info: "#4CC3FF"
   info-strong: "#2563eb"
+  info-strong-hover: "#1d4ed8"
   info-container: "#1e3a8a"
-  power: "#c084fc"
-  power-strong: "#9333ea"
-  card-red: "#dc2626"
-  card-black: "#000000"
-  card-face: "#ffffff"
-  card-selected: "#f59e0b"
-  card-highlighted: "#8b5cf6"
 typography:
+  wordmark:
+    fontFamily: Bowlby One
+    fontSize: 108px
+    lineHeight: 1
+    note: marigold with 6px 6px 0 coral hard shadow (Wordmark size lg; md is 40px / 4px shadow, sm is 20px / 2px)
   display:
-    fontFamily: system-ui, sans-serif
-    fontSize: 36px
-    fontWeight: 700
-    lineHeight: 1.15
-  headline:
-    fontFamily: system-ui, sans-serif
-    fontSize: 24px
-    fontWeight: 600
-    lineHeight: 1.25
+    fontFamily: Bowlby One
+    fontSize: 30px
+    lineHeight: 1.05
+    note: screen titles (login, register, lobby "Start a table" is 28px); the handoff said 44px, the shipped screens use 24 to 30px
+  turn-banner:
+    fontFamily: Bowlby One
+    fontSize: 28px
+    note: marigold with 3px 3px 0 coral hard shadow (20px with a 2px shadow inside your own hand panel)
   title:
-    fontFamily: system-ui, sans-serif
+    fontFamily: Space Grotesk
     fontSize: 18px
-    fontWeight: 600
-    lineHeight: 1.35
+    fontWeight: 700
   body:
-    fontFamily: system-ui, sans-serif
+    fontFamily: Space Grotesk
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
   body-sm:
-    fontFamily: system-ui, sans-serif
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontFamily: system-ui, sans-serif
-    fontSize: 12px
+    fontFamily: Space Grotesk
+    fontSize: 13px
     fontWeight: 500
-    lineHeight: 1.3
-    letterSpacing: 0.02em
+  label:
+    fontFamily: Space Grotesk
+    fontSize: 11px
+    fontWeight: 700
+    letterSpacing: 0.12em
+    note: ALL CAPS, pile labels and the small caps captions
 rounded:
   sm: 6px
   md: 8px
   lg: 12px
   xl: 16px
-  2xl: 20px
+  zone: 20px
   full: 9999px
 spacing:
   1: 4px
@@ -91,137 +102,176 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: 12px
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.on-primary}"
-  button-secondary:
-    backgroundColor: "{colors.secondary}"
-    textColor: "{colors.on-secondary}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: 12px
-  panel:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.lg}"
-    padding: 16px
-  modal:
-    backgroundColor: "{colors.surface-container-high}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.xl}"
-    padding: 24px
-  input:
-    backgroundColor: "{colors.surface-container-high}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: 12px
+    rounded: "{rounded.full}"
+    shadow: "0 5px 0 {colors.primary-shadow}"
+  button-declare:
+    backgroundColor: "{colors.declare}"
+    textColor: "{colors.ink}"
+    typography: Bowlby One
+    shape: 80px circle on the game table (64px and 56px when the hand panel is small), pill elsewhere
+    shadow: "0 5px 0 {colors.declare-shadow}"
+  button-ghost:
+    border: "2px solid {colors.cream}"
+    textColor: "{colors.cream}"
+    rounded: "{rounded.full}"
+  name-plate:
+    backgroundColor: "{colors.surface-container-highest}"
+    rounded: "{rounded.full}"
+    avatar: circle in the player's accent color, ink initial (20px; 18px on a table seat, where the whole plate is 22px high)
+  hand-zone:
+    backgroundColor: "{colors.zone}"
+    rounded: "{rounded.zone}"
+    border: "2px solid {colors.outline}"
+    activeBorder: "2px solid {colors.primary}"
   playing-card:
-    backgroundColor: "{colors.card-face}"
-    textColor: "{colors.card-black}"
-    rounded: "{rounded.sm}"
-    width: 64px
-    height: 96px
+    size: 18em x 26em (font-size = cardWidthPx / 18)
+    frame: "by suit: {colors.card-charcoal} for clubs/spades, {colors.suit-red} for hearts/diamonds; {colors.primary} on the back"
+    shadow: "0 0.45em 0 rgba(10,6,22,0.55)"
 ---
 
 ## Overview
 
-Declare is a fast, tense, real-time card game played on phones and laptops, often in a dim room with friends. The interface is a **dark, low-glare table** with a single **amber accent** that always means "this is where you act." Cards are the brightest things on screen; chrome stays quiet so the cards and the current turn read first.
+Declare looks like a party game, not a casino. It borrows the *energy* of modern illustrated decks (flat color fields, one bold character per card, chunky type) but owns its own identity: **the eye**. Every power is about what you can and can't see, so the mascots are one-eyed creatures and the background is a set of radiating iris rings.
+
+This file is the written source for the tokens that live in `client/src/index.css` (`:root`) and `client/tailwind.config.mjs`. Where the two disagree, the CSS wins: `client/src/__tests__/design/tokens.test.ts` and the other tests in that folder read `index.css`, not this file. If you change a token, change it in `index.css` first and update this file in the same commit.
 
 Principles:
 
-1. **Cards are the hero.** Playing cards use real card art on a white face. UI chrome (panels, buttons) must never compete with them in brightness or saturation.
-2. **One accent, one meaning.** Amber (`primary`) marks the actionable or selected thing: the primary button, the selected card border, the active player. Do not use it decoratively.
-3. **State must be legible at a glance.** Whose turn it is, which cards are face-up, and which power is active should be readable without text. Pair color with a second cue (border, icon, label) so it is not color-only.
-4. **Surfaces step up, not out.** Depth comes from lighter surface tones plus soft shadow, not borders or gradients.
-5. **Touch first.** Everything interactive must work with a thumb; desktop hover is an enhancement.
-
-The non-game screens (login, register, lobby, friends) follow Material 3 conventions via Material Tailwind v3. The game board uses the same tokens but custom card components.
+1. **The 2×2 hand is sacred.** Every player's four cards are always a 2×2 grid. It is the game's trademark look. Never fan, row or stack a hand.
+2. **Color = power.** Each power has exactly one color, used on its card field, its caption, and any notification about it. Players should read the discard pile from across the room.
+3. **Marigold means "act here."** Your turn border, the tappable deck glow, focus rings, primary buttons. Coral is reserved for Declare.
+4. **Flat and chunky.** No soft gradients or blur shadows on UI. Depth is a hard offset shadow (`0 5px 0`) under buttons and cards.
+5. **Touch first.** Targets ≥ 44px. The deck itself is the draw button.
+6. **Big cards, gathered in a circle.** 2–6 players sit evenly around a circle; cards are as large as the screen allows because players tap and memorise individual cards.
 
 ## Colors
 
-The palette is a dark neutral ramp plus amber, with semantic status colors.
+- **Ink ramp** (`ink` → `surface-container-highest`): violet-black, not gray. The table is `var(--table-pattern)` = `repeating-radial-gradient(circle at 50% 47%, #1C1434 0 28px, #261A49 28px 56px)` (the iris rings). `page-background` is `#1C1434`, `outline` (zone and menu borders) is `#4A3D7A`.
+- **Cream** `#FFF4E0` is the primary text color on ink (`on-surface`) and the fill of ghost-button outlines, the score breakdown dialog and the invite pop-up. It is no longer the card frame (see "Playing cards").
+- **Marigold** `#FFC21A` is the brand color (logo eye, wordmark, your-turn, deck glow). Text on marigold is always `ink`. `primary-container` (`#4a3000`) is a dark amber tint for subtle selected backgrounds.
+- **Coral** `#FF5A5F` is Declare: the button, the wordmark's hard shadow, the logo's back card, the `DECLARED` tag in the round-over list (coral with `ink` text).
+- **Power colors**: plain `#F2E2C4` (A–6), peek `#2FD3A6` (7/8), spy `#4CC3FF` (9/10), skip `#FF7A59` (J), blind `#B08CFF` (Q), seen `#FFC21A` (black K), zero `#FF6FB5` (red K). All are light enough that `ink` text passes 4.5:1 on them.
+- **Suits**: hearts/diamonds `#D7263D` (`suit-red`), clubs/spades symbols `#17112B` (`suit-black`, the same value as `ink`). The card **frame** of clubs/spades is the separate `card-charcoal` `#2B2B30`: not pure black and not the background ink, so a black-suit card stays distinct from the table.
+- **Status**: `success` `#34d399`, `error` `#f87171`, `warning` `#fbbf24`, `info` `#4CC3FF` are text and border colors on ink. The `*-strong` and `*-container` values are for filled buttons, badges and tinted panels (white text on `*-strong`). In Tailwind they are `text-success-fg`, `bg-success-strong`, and so on, because Material Tailwind already owns `success` and `error`.
+- Player accent colors (avatars) are data colors; `NamePlate` picks one of the seven power colors from a hash of the player id, so it stays stable when seats change.
 
-- **Surfaces** (`surface` → `surface-container-highest`): four elevation steps from `#1a1a1a` to `#383838`. Page background is `page-background`. Higher elevation means lighter.
-- **Table**: the game board sits on a dark felt gradient (`table` to `table-edge`). Zones (opponent, center, you) are rounded translucent-black panels over it. The active player's zone gets a 1px `primary` border and a faint amber tint, and their name plate turns solid amber with `on-primary` text.
-- **On-surface** text is `on-surface` (`#e6e1e5`) for primary text and `on-surface-variant` (`#9a959e`) for secondary/helper text.
-- **Primary** `#f59e0b` is the only brand color. `primary-hover` is the pressed/hover shade; `primary-container` is a dark amber tint for subtle selected backgrounds. Text on primary is always `on-primary` (near-black), never white.
-- **Secondary** gray is for low-emphasis actions.
-- **Status**: `success` (confirmed, correct elimination), `warning` (attention, timers), `error` (wrong elimination, validation, disconnects).
-- **Card colors**: hearts/diamonds use `card-red`, clubs/spades use `card-black`, on a `card-face` white card. `card-selected` (amber) outlines a selected card; `card-highlighted` (violet) outlines cards eligible for a power (peek, swap).
-
-- **Semantic game tokens**: `outline` (borders), `success-strong`/`error-strong`/`info-strong`/`power-strong` (filled buttons and badges, white text), `*-container` (dark tinted backgrounds), and `info`/`power` (text and borders). They are CSS variables in `client/src/index.css` and Tailwind classes such as `bg-success-strong`, `text-on-surface-variant`, `border-outline`. `success` and `error` as text/border colors are `text-success-fg` and `border-error-fg` because Material Tailwind already owns `success`/`error`.
-- Per-player accent colors (indigo, teal, pink, orange) and the blue card back are data colors, not theme tokens.
-
-Rules: body text on any surface must keep at least 4.5:1 contrast. Do not put `on-surface-variant` on `surface-container-highest` for body-size text. Never use red and green as the only distinction between two states.
+Rules: body text on any surface keeps at least 4.5:1 contrast. Never use red and green as the only distinction between two states; pair every color with a label or icon.
 
 ## Typography
 
-A single system sans-serif stack (`system-ui`) keeps load fast and avoids a font download on mobile. Hierarchy comes from size and weight, not from multiple families.
+- **Bowlby One**: wordmark, big headings, "YOUR TURN", card ranks, the Declare button. Always uppercase for short words.
+- **Space Grotesk** (400/500/700): everything else. Labels are 11px bold caps with 0.12em tracking.
+- Both fonts are **self-hosted** (`client/public/fonts/`, latin subset, loaded by `@font-face` in `index.css` with `font-display: swap`) and each has a size-matched Arial fallback (`Bowlby One Fallback`, `Space Grotesk Fallback`) so the swap does not shift layout. The handoff loaded them from Google Fonts; the shipped client makes no third-party request. Stacks: `--font-display` = Bowlby One, Bowlby One Fallback, Arial Black, system-ui; `--font-ui` = Space Grotesk, Space Grotesk Fallback, system-ui.
+- Sizes follow `--text-xs` (12px) to `--text-4xl` (36px) for running UI and the pixel sizes named in the YAML for display type.
 
-- `display` for game-end results and screen titles.
-- `headline` and `title` for modal and panel headings.
-- `body` and `body-sm` for general copy and lists.
-- `label` for buttons, chips and card captions. Card rank/suit are rendered from card art, not text.
+## Playing cards
 
-Keep line length under about 65 characters in instructions and modals. Use sentence case everywhere.
+Cards are built in `em` so one component scales from the smallest table card to marketing sizes. The root's `font-size` is `--card-w / 18`; one value, `--card-w` (or the `width` the table writes), sizes the whole card.
 
-## Layout
+| Part | Spec |
+|---|---|
+| Card | 18em × 26em (aspect 18:26 = `cardH()` in `tableLayout.ts`, and `calc(var(--card-w) * 26 / 18)` in `table.css`), radius 1.5em, padding 0.8em, shadow `0 0.45em 0 rgba(10,6,22,.55)` |
+| Frame (border) colour | **by suit**: clubs & spades `card-charcoal #2B2B30`, hearts & diamonds `suit-red #D7263D`; the card back is marigold |
+| Field | power colour, radius 0.95em, padding 0.9em 0.8em, column, space-between |
+| Rank | Bowlby One, top-left, ink. 2.7em (3.6em in compact) |
+| Suit | **bare glyph, no circle or background**, top-right, in the suit colour (`suit-red` for hearts/diamonds, `suit-black` ink for clubs/spades), **always exactly the same font-size as the rank** (one shared `--card-rank-size`). The glyphs carry U+FE0E so they never render as emoji |
+| Power label | Space Grotesk 700, caps, 0.08em tracking, no wrap: PEEK YOURS · SPY THEIRS · SKIP NEXT · BLIND SWAP · SEEN SWAP · RED KING · NO POWER. 1em (1.6em in compact) |
+| Art | mascot SVG per power (`client/src/assets/cards/*.svg`), 12em square (9.5em in compact) |
+| Points pill | ink pill, cream bold text, e.g. `9 PTS`, `0 PTS`. 0.85em (1.5em in compact) |
+| A–6 | no art: giant Bowlby numeral on `power-plain`, 8em (6em in compact) |
+| Compact (< 120px wide) | switched by a container query (`max-width: 7.5rem`) on the card: **label and points are still shown**, just relatively larger; rank, art and numeral sizes as above |
+| Back | `client/public/skins/declare/card-back.svg`: marigold frame, ink field with iris rings, marigold inner border, marigold eye, "DECLARE" |
 
-- **Spacing** is a 4px base scale (`spacing.1` to `spacing.12`). Use multiples of 4px only; prefer `spacing.4` (16px) as the default gutter and `spacing.6` (24px) between sections.
-- **Containers** on non-game screens cap at 320 to 512px (forms and modals) and center horizontally.
-- **Game board** is a table layout: opponents around the top and sides, the deck and discard pile in the center, the local player's hand at the bottom within thumb reach. Hands are rendered as a grid (see HandGrid), not a fan.
-- **Breakpoints** follow Tailwind defaults. Design for 360px width first; the board must remain usable in portrait on a phone.
-- Card size is fixed at 64 x 96px at the base size so layouts do not shift when cards flip.
+Every face-up card, at every size, shows rank, suit, power label, art (or numeral) and points. Below ~90px wide the label text is very small; that is accepted, since it doubles as a colour cue.
 
-## Elevation & Depth
+States: **selected** = 3px marigold ring; **power target** = 3px ring in the active power's color plus a label (never color alone); **revealed** = fade-and-scale in (`cardFlip`). In the Declare skin the ring is `0 0 0 3px <color>, var(--shadow-card)`.
 
-Three shadow levels, always dark and soft:
+### Skins
 
-- `elevation-1`: `0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2)` for panels and list rows.
-- `elevation-2`: `0 2px 6px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2)` for raised buttons and dropdowns.
-- `elevation-3`: `0 6px 16px rgba(0,0,0,0.4), 0 4px 8px rgba(0,0,0,0.25)` for modals and dragged cards.
+The deck art is a *skin*: `declare` (this file, the default) and `classic` (the original white SVG deck with the blue back, soft amber and purple glows). A skin only changes how a card looks, never how it plays. Pick one with `?skin=classic` or `?skin=declare` in the URL; the choice is remembered in `localStorage` under `declare.skin`. There is no in-app switch. Skin-specific CSS is scoped to `[data-skin="declare"]` in `index.css`; the table layout, sizes and 18:26 aspect are shared by both skins (Classic art is `object-fit: contain`).
 
-Pair shadow with the lighter surface step. Separators use `1px solid rgba(255,255,255,0.1)`. Scrollbars are 6px, translucent white thumb.
+## Table layout (every screen size, 2–6 players)
 
-## Shapes
+Declare supports **2 to 6 players**; the server refuses a seventh (`This table is full (6 players max)`) and `layoutTable` throws outside 2–6. Players sit **evenly around a circle**, with you always at the bottom; there is no table shape drawn behind them (no oval, no felt), just the iris-ring background.
 
-Corners are rounded but restrained: `rounded.md` (8px) for inputs and buttons, `rounded.lg` (12px) for panels, `rounded.xl` (16px) for modals, `rounded.sm` (6px) for playing cards, `rounded.full` for avatars and pills. Do not mix more than two radii in one component.
+All sizes come from one pure function, `layoutTable(width, height, players)` in `client/src/utils/tableLayout.ts`. `GameBoard.tsx` measures the board (ResizeObserver, falling back to the window size) and calls it on every resize; there are no breakpoints in the table itself. It returns the opponent card width, your card width, every seat centre, the pile position and your hand panel rect.
 
-## Components
+- **Every hand is always a 2×2 grid.** Only its size changes.
+- **Cards are as big as the screen allows.** Opponent card width is the largest that fits without overlap (blocks keep an 8px gap), capped at your own card width, floor 40px (`MIN_CARD`).
+- **Narrow / portrait screens:** your hand panel spans the full width at the bottom; opponents fill the area above.
+- **Landscape tablets & desktops** (`W >= 768` and `W > 1.1 * H`): your hand panel is centred at the bottom and your two neighbours sit *beside* it (`flank`), like a real table.
+- **Draw + discard** sit centred in the middle of the table, at the free spot nearest the vertical centre. The deck itself is the draw button: on your turn it gets `--glow-draw` and a marigold `TAP TO DRAW` caption. There is no Draw button. A one-line chip under the piles carries the step hint, "{name} is choosing…" for the active opponent, or the last event.
+- **Your hand panel:** `[label] [2×2 hand] [round DECLARE]`. On your turn the label reads `YOUR TURN` (Bowlby, marigold, coral shadow) and the panel border is marigold; otherwise it reads `YOU`, with a muted `outline` border and Declare disabled. Under the label it shows `{n} cards` (for example `4 cards`). This replaces the handoff's "n of 4 known".
+- **Other players' turns:** their name plate turns marigold, their grid gets the glow ring.
+- **The page never scrolls and no card is clipped** at 2–6 players. The page is one viewport (`.table-root`, `overflow: hidden`).
 
-- **Button** (`components/ui/Button.tsx`): variants `primary`, `secondary`, `success`, `warning`, `error`; sizes `sm`, `md`, `lg`; supports `loading`. One primary button per view. Disabled buttons drop to reduced opacity and ignore pointer events.
-- **Modal** (`components/ui/Modal.tsx`): `modal` token, centered, `elevation-3`, dimmed backdrop, focus is trapped and returned on close, Escape closes unless the action is destructive.
-- **Playing card** (`components/Card.tsx`): face-down shows the card back; face-up shows card art. States: default, selected (amber border), highlighted (violet border for power targets), revealed (flip). Cards support swipe-down to discard where `swipeable` is set.
-- **Hand grid** (`components/HandGrid.tsx`): shows each player's cards, handles power usage targets and elimination (declaring a card that matches the discard rank).
-- **Notifications** (`NotificationSystem`, `KingPowerNotification`, `InviteNotification`): slide in from the right, auto-dismiss, use status colors with an icon so meaning is not color-only.
-- **Forms** (login, register, friends): Material Tailwind inputs on `surface-container-high`, visible label above the field, inline error text in `error`.
+### What the code does beyond the handoff formula
 
-Focus: every interactive element shows a 2px `primary` outline with 2px offset on `:focus-visible`.
+The strict search in `tableLayout.ts` is the handoff code unchanged, so every reference output still holds. When it finds nothing at 40px or more, the handoff falls back to the minimum size and lets the page scroll; the app must never scroll, so the file adds fallbacks, reported in `layout.fit` (also written to the board as `data-fit`):
+
+- `strict`: the handoff search.
+- `relaxed`: the piles may sit anywhere (not only on the centre line) and may shrink to the floor; with 6 players the two upper side seats may move up into the top row when they clear it sideways; your own hand may shrink in 2px steps, never below the floor. This fixes short windows such as 1024×600 and 800×480, and 390×700 and 360×640 at 6 players.
+- `overflow`: nothing fits; the cards drop to the floor on a larger virtual table and the caller must cope. Only reachable below roughly 360×425 at 6 players, and for 7–8 players (`layoutTableAnyCount`, best effort, no promise).
+- Round over passes a lower floor (`minCard`, 20px in `GameBoard.tsx`) because the hands are display only and nobody taps them.
+
+Reference opponent card widths for 2/3/4/5/6 players (your card width in brackets), asserted in `client/src/__tests__/table/tableLayout.test.ts`:
+
+| Viewport | 2 | 3 | 4 | 5 | 6 | you |
+|---|---|---|---|---|---|---|
+| 360×740 small phone | 65 | 65 | 47 | 47 | 43 | 65 |
+| 390×844 phone | 70 | 70 | 54 | 54 | 54 | 70 |
+| 820×1180 tablet portrait | 96 | 96 | 96 | 96 | 90 | 96 |
+| 1180×820 tablet landscape | 76 | 90 | 76 | 90 | 76 | 90 |
+| 1280×720 laptop | 59 | 79 | 59 | 79 | 59 | 79 |
+| 1440×900 desktop | 88 | 99 | 88 | 99 | 88 | 99 |
+| 1920×1080 large desktop | 117 | 119 | 117 | 119 | 117 | 119 |
+
+The canvas mockups used fixed "you" sizes (70/88/100), so they differ from these by 1 to 2px.
+
+## Other screens by size
+
+| Screen | Phone (< 768px) | Tablet / desktop (≥ 768px) |
+|---|---|---|
+| Lobby | single column: player card, rejoin banner, Start a table, join-by-code tiles, Friends / How to play | two columns: Start a table + join + rejoin (left), player card + inline friends list & requests (right) |
+| Waiting room | room code on top, 6 seats in a circle (same positions as the game: `layoutTable(w, h, 6)`), `n/6 seated`, Start Game at the bottom; the invite list sits behind an "Invite friends" toggle | left column: room code, invite-friends list, Start Game; right: the 6-seat circle, larger. Short windows (< 600px high) keep the invite list behind the toggle |
+| Friends | full-screen sheet | inline in lobby; in the waiting room as the invite list |
+| Save account / Verify email | full-screen card | the same card, 440px wide, centred |
+| Round over | revealed hands in their seats on top, results as a bottom sheet (at most 60% of the height, shrinking to 35% before hands would clip) | revealed hands in their seats (left), results as a side panel on the right (440px, at most 38% of the width) |
+| Game invite | cream pop-up at the top | same pop-up, top-right, 390px wide |
+
+The waiting room's seats are decoration: when the circle does not fit at full size it is scaled down instead of crowding. Empty seats are dashed and read "Open seat"; the host sees Start Game (disabled under 2 players), everyone else sees "Waiting for {host} to start". Guests see "Save account to invite friends".
+
+### Round over
+
+The revealed 2×2 hands stay in their seats with "Name · total" on the plate. The results panel (`.end-panel`) is an **ink panel** (`--surface`, radius `zone`, hard card shadow). Its title is Bowlby One in cream with a coral hard shadow, and **marigold when you won** ("You won!" with crowns; "You lost" and "No winner this round" stay cream). Below it: your total and this round's points, the ranked list (crown for the winner, your own row outlined in marigold, a coral `DECLARED` tag with ink text on the declarer), a "How were points calculated?" link, and Lobby and **Play again**. Guests also get a tinted "save your account" banner. The breakdown dialog it opens is a **cream card** (`--cream` background, `ink` text, radius 24px) over an ink-tinted backdrop. The cream surfaces are the dialog and the invite pop-up; the results panel itself stays ink so it reads as part of the table.
 
 ## Motion
 
-Short and purposeful, and disabled under `prefers-reduced-motion`.
+Interface transitions use 150ms (`--transition-fast`), 200ms (base) or 300ms (slow) with `ease`. The card keyframes in `index.css` are deliberately short and small:
 
-- Interface transitions use 150ms (fast), 200ms (base) or 300ms (slow) with `ease`.
-- Card animations: `cardDraw` 500ms ease-out, `cardDiscard` 500ms ease-in, `cardSwap` 800ms ease-in-out, `cardReveal` 400ms ease-out (flip), `slideIn` 300ms for notifications.
-- Animate only `transform` and `opacity`. Never block input while an animation plays; game state updates immediately and animation catches up.
+- `cardDraw` 300ms ease-out (slides in 12px), `cardDiscard` 300ms ease-out, `cardSwap` 500ms ease-in-out (opacity dip), `cardFlip` 300ms ease-out (the reveal), `softPulse` 2.4s (opacity only; the deck glow).
+- The handoff named 500/500/800/400ms and `cardReveal`; the shipped values above are what the code uses and what `motion.test.ts` guards.
+- Animate only `transform` and `opacity`. Never block input while an animation plays. Everything drops to 0.01ms under `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 
 Do:
-- Use design tokens (CSS variables / Tailwind theme) instead of raw hex values or raw Tailwind palette classes like `bg-gray-800`.
-- Keep Tailwind v4 set up with `@import "tailwindcss"` and `@config` in `index.css`; the old `@tailwind base/utilities` directives generate almost no utilities in v4.
-- Keep amber for the single most important action or selection.
-- Give every power-related highlight a text or icon cue as well as color.
-- Test layouts at 360px width and with long display names.
+- Keep every hand a 2×2 grid.
+- Use the power color everywhere that power is mentioned, and give every power-related highlight a text or icon cue as well as color.
+- Use tokens (`var(--…)` / Tailwind theme), not raw hex.
+- Cards: frame by suit (charcoal for clubs and spades, red for hearts and diamonds), a bare suit glyph the same size as the rank, and the label and points on every face-up card.
+- No scrolling and no clipped card at 2–6 players: the `layoutTable` formula in `client/src/utils/tableLayout.ts` sizes everything. Do not hard-code card sizes on the table.
+- The deck is the draw control.
+- Use a 2px marigold `:focus-visible` outline with 2px offset.
+- Keep Tailwind v4 set up with `@import "tailwindcss"` and `@config` in `index.css`.
+- Test layouts at 360px width, with long display names, and with `docs/layout-check.md`.
 
 Don't:
+- Don't use emoji as icons (inline stroke SVG instead); `no-emoji.test.ts` enforces it.
+- Don't put white text on marigold or coral; use `ink`.
+- Don't add soft gradient washes or blurred drop shadows to UI chrome.
+- Don't add a Draw button; the deck is the button.
+- Don't use pure black or the background ink for a club or spade frame; it is `card-charcoal`.
 - Don't introduce new accent colors or a light theme without updating this file.
-- Don't use pure white text on amber; use `on-primary`.
-- Don't use `!important` color overrides (the existing `.text-red-600` and `.text-black` overrides in `index.css` are legacy; fold them into `card-red` and `card-black`).
 - Don't animate layout properties (width, height, top, left).
 - Don't rely on hover for anything the user must do on mobile.

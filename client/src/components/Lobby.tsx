@@ -1,3 +1,5 @@
+import "../pages/screens.css";
+import { Wordmark } from "./Wordmark";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGameContext } from "../contexts/GameContext";
@@ -157,21 +159,15 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
   };
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6" style={{ backgroundColor: "var(--surface)" }}>
+    <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
       <Card
-        className="w-full border"
-        style={{
-          maxWidth: "var(--container-md)",
-          backgroundColor: "var(--surface-container)",
-          boxShadow: "var(--elevation-2)",
-          borderColor: "rgba(255, 255, 255, 0.1)",
-          borderRadius: "var(--radius-2xl)",
-        }}
+        className="w-full dc-card"
+        style={{ maxWidth: "var(--container-md)" }}
       >
         <Card.Header className="text-center pt-8 px-6 sm:px-8 pb-0">
-          <img src="/logo-square.png" alt="" width={48} height={48} className="mx-auto mb-2" style={{ width: 48, height: 48 }} />
-          <Typography as="h1" className="font-bold text-white tracking-wide" style={{ fontSize: "var(--text-3xl)" }}>
-            Declare
+          <Typography as="h1" className="flex justify-center">
+            <span className="sr-only">Declare</span>
+            <span aria-hidden="true"><Wordmark size="md" /></span>
           </Typography>
           <Typography className="mt-1" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
             A multiplayer card game
@@ -181,10 +177,8 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
         <Card.Body className="px-6 sm:px-8 pt-6 pb-2">
           {/* Player Info Navbar */}
           <Navbar
-            className="border p-3.5 mb-6"
+            className="dc-panel p-3.5 mb-6"
             style={{
-              backgroundColor: "var(--surface-container-high)",
-              borderColor: "rgba(255, 255, 255, 0.1)",
               borderRadius: "var(--radius-xl)",
             }}
           >
@@ -194,7 +188,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                   as="div"
                   alt={playerName}
                   size="sm"
-                  className="bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center rounded-full"
+                  className="dc-avatar font-bold flex items-center justify-center rounded-full"
                   style={{ fontSize: "var(--text-sm)" }}
                 >
                   {playerName[0]?.toUpperCase() ?? "?"}
@@ -224,9 +218,9 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                           aria-describedby={nameError ? "display-name-error" : undefined}
                           isError={!!nameError}
                           color="primary"
-                          className="dark"
+                          className="dc-input dark"
                         />
-                        <Button size="sm" color="primary" onClick={saveName} disabled={savingName} aria-label="Save display name" style={{ fontSize: "var(--text-xs)" }}>
+                        <Button className="dc-btn-primary" size="sm" color="primary" onClick={saveName} disabled={savingName} aria-label="Save display name" style={{ fontSize: "var(--text-xs)" }}>
                           {savingName ? "Saving" : "Save"}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={cancelEditName} disabled={savingName} aria-label="Cancel renaming" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
@@ -236,7 +230,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 mt-0.5">
-                      <Typography className="font-semibold text-white" style={{ fontSize: "var(--text-base)" }}>
+                      <Typography className="font-semibold dc-on" style={{ fontSize: "var(--text-base)" }}>
                         {playerName}
                       </Typography>
                       {!isMockMode && user && (
@@ -301,7 +295,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                       </Tooltip.Content>
                     </Tooltip>
                     {isGuest && (
-                      <Button
+                      <Button className="dc-btn-outline"
                         variant="outline"
                         color="primary"
                         size="sm"
@@ -354,7 +348,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                   aria-describedby={roomError ? "room-error" : undefined}
                   isError={!!roomError}
                   color="primary"
-                  className="dark flex-1"
+                  className="dc-input dark flex-1"
                 />
                 <Tooltip>
                   <Tooltip.Trigger as={IconButton} variant="outline" onClick={generateRandomRoomId} aria-label="Generate random room ID" className="flex-shrink-0">
@@ -414,7 +408,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                   isFullWidth
                   size="sm"
                   onClick={() => setIsFriendsOpen(true)}
-                  className="mt-2 font-semibold"
+                  className="dc-btn-outline mt-2 font-semibold"
                   style={{ fontSize: "var(--text-xs)" }}
                 >
                   Invite Friends &rarr;
@@ -438,7 +432,7 @@ const Lobby = ({ onJoinRoom, onLogout }: LobbyProps) => {
                 variant="gradient"
                 color="primary"
                 isFullWidth
-                className="py-3.5 font-bold tracking-wide"
+                className="dc-btn-primary py-3.5 font-bold tracking-wide"
                 style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
               >
                 {`Join Room${roomId ? ` \u00B7 ${roomId}` : ""}`}

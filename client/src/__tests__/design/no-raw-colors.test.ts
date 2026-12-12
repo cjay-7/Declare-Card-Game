@@ -12,7 +12,7 @@ const PALETTE =
 // Ratchet: raw #RRGGBB literals plus Tailwind palette classes (hex + palette
 // combined) in components, pages and contexts. Counts may only go DOWN.
 export const MAX_RAW_COLORS: Record<string, number> = {
-  "client/src/components/FriendsPanel.tsx": 5,
+  "client/src/components/FriendsPanel.tsx": 1,
   "client/src/contexts/PlayerContext.tsx": 7,
   "client/src/components/Card.tsx": 5,
   "client/src/components/DebugStateDisplay.tsx": 3,
@@ -21,17 +21,15 @@ export const MAX_RAW_COLORS: Record<string, number> = {
   "client/src/components/GameBoard.tsx": 3,
   "client/src/components/GameInstructionsModal.tsx": 4,
   "client/src/components/HandGrid.tsx": 13,
-  "client/src/components/InviteNotification.tsx": 3,
-  "client/src/components/Lobby.tsx": 4,
   "client/src/components/PlayerInfo.tsx": 5,
   "client/src/components/PlayerList.tsx": 1,
   "client/src/components/ScoreBreakdownDialog.tsx": 1,
   "client/src/components/ViewBottomCardsButton.tsx": 2,
-  "client/src/pages/AuthCallback.tsx": 1,
-  "client/src/pages/Login.tsx": 1,
-  "client/src/pages/NotFound.tsx": 1,
-  "client/src/pages/Register.tsx": 1,
-  "client/src/pages/VerifyEmail.tsx": 1,
+  "client/src/pages/AuthCallback.tsx": 0,
+  "client/src/pages/Login.tsx": 0,
+  "client/src/pages/NotFound.tsx": 0,
+  "client/src/pages/Register.tsx": 0,
+  "client/src/pages/VerifyEmail.tsx": 0,
 };
 
 describe("no raw colours in UI source (ratchet)", () => {

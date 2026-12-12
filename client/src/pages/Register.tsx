@@ -1,3 +1,5 @@
+import "./screens.css";
+import { Wordmark } from "../components/Wordmark";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth, AuthError } from "../contexts/AuthContext";
@@ -58,28 +60,17 @@ export default function Register() {
   }
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6" style={{ backgroundColor: "var(--surface)" }}>
+    <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
       <Card
-        className="w-full border"
+        className="w-full dc-card"
         style={{
           maxWidth: "var(--container-md)",
-          backgroundColor: "var(--surface-container)",
-          boxShadow: "var(--elevation-2)",
-          borderColor: "rgba(255, 255, 255, 0.1)",
-          borderRadius: "var(--radius-2xl)",
         }}
       >
         <Card.Header className="text-center px-6 sm:px-8 pt-8 pb-0">
-          <img
-            src="/logo-square.png"
-            alt=""
-            width={48}
-            height={48}
-            className="mx-auto mb-2"
-            style={{ width: 48, height: 48 }}
-          />
-          <Typography as="h1" className="font-bold text-white tracking-wide" style={{ fontSize: "var(--text-3xl)" }}>
-            Declare
+          <Typography as="h1" className="flex justify-center">
+            <span className="sr-only">Declare</span>
+            <span aria-hidden="true"><Wordmark size="md" /></span>
           </Typography>
           <Typography className="mt-1" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
             {isClaim ? "Save your account to keep your profile and add friends" : "Create your account"}
@@ -107,7 +98,7 @@ export default function Register() {
                 maxLength={100}
                 placeholder="How others see you in game"
                 color="primary"
-                className="dark"
+                className="dc-input dark"
               />
             </div>
 
@@ -129,7 +120,7 @@ export default function Register() {
                 autoComplete="email"
                 placeholder="you@example.com"
                 color="primary"
-                className="dark"
+                className="dc-input dark"
               />
             </div>
 
@@ -154,7 +145,7 @@ export default function Register() {
                   minLength={6}
                   placeholder="Create a password"
                   color="primary"
-                  className="dark pr-12"
+                  className="dc-input dark pr-12"
                 />
                 <IconButton
                   variant="ghost"
@@ -213,7 +204,7 @@ export default function Register() {
               variant="gradient"
               color="primary"
               isFullWidth
-              className="py-3.5 font-bold tracking-wide"
+              className="dc-btn-primary py-3.5 font-bold tracking-wide"
               style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
             >
               {loading ? (
@@ -235,7 +226,7 @@ export default function Register() {
               isFullWidth
               disabled={loading}
               onClick={handleGoogle}
-              className="mt-4 py-3 flex items-center justify-center gap-2"
+              className="dc-btn-outline mt-4 py-3 flex items-center justify-center gap-2"
               style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
             >
               <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -249,14 +240,14 @@ export default function Register() {
         <Card.Footer className="text-center px-6 sm:px-8 pb-8 pt-2">
           {isClaim && (
             <Typography className="mb-2" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
-              <Link to="/lobby" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+              <Link to="/lobby" className="dc-link">
                 Not now, keep playing as a guest
               </Link>
             </Typography>
           )}
           <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
             {emailTaken ? "That email already has an account. " : "Already have an account? "}
-            <Link to="/login" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+            <Link to="/login" className="dc-link">
               {emailTaken ? "Sign in instead" : "Sign in"}
             </Link>
           </Typography>

@@ -1,3 +1,5 @@
+import "./screens.css";
+import { Wordmark } from "../components/Wordmark";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -43,28 +45,17 @@ export default function Login() {
   }
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6" style={{ backgroundColor: "var(--surface)" }}>
+    <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
       <Card
-        className="w-full border"
+        className="w-full dc-card"
         style={{
           maxWidth: "var(--container-md)",
-          backgroundColor: "var(--surface-container)",
-          boxShadow: "var(--elevation-2)",
-          borderColor: "rgba(255, 255, 255, 0.1)",
-          borderRadius: "var(--radius-2xl)",
         }}
       >
         <Card.Header className="text-center px-6 sm:px-8 pt-8 pb-0">
-          <img
-            src="/logo-square.png"
-            alt=""
-            width={48}
-            height={48}
-            className="mx-auto mb-2"
-            style={{ width: 48, height: 48 }}
-          />
-          <Typography as="h1" className="font-bold text-white tracking-wide" style={{ fontSize: "var(--text-3xl)" }}>
-            Declare
+          <Typography as="h1" className="flex justify-center">
+            <span className="sr-only">Declare</span>
+            <span aria-hidden="true"><Wordmark size="md" /></span>
           </Typography>
           <Typography className="mt-1" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
             {user?.isGuest ? "Sign in to switch to your saved account" : "Sign in, or jump straight in"}
@@ -91,7 +82,7 @@ export default function Login() {
                 autoComplete="email"
                 placeholder="you@example.com"
                 color="primary"
-                className="dark"
+                className="dc-input dark"
               />
             </div>
 
@@ -114,7 +105,7 @@ export default function Login() {
                   autoComplete="current-password"
                   placeholder="Enter your password"
                   color="primary"
-                  className="dark pr-12"
+                  className="dc-input dark pr-12"
                 />
                 <IconButton
                   variant="ghost"
@@ -173,7 +164,7 @@ export default function Login() {
               variant="gradient"
               color="primary"
               isFullWidth
-              className="py-3.5 font-bold tracking-wide"
+              className="dc-btn-primary py-3.5 font-bold tracking-wide"
               style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
             >
               {loading ? (
@@ -193,7 +184,7 @@ export default function Login() {
               isFullWidth
               disabled={loading}
               onClick={() => startGoogleSignIn()}
-              className="mt-4 py-3 flex items-center justify-center gap-2"
+              className="dc-btn-outline mt-4 py-3 flex items-center justify-center gap-2"
               style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
             >
               <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -205,7 +196,7 @@ export default function Login() {
           {user?.isGuest ? (
             <Typography className="mt-4 text-center" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
               Signing in replaces this guest profile.{" "}
-              <Link to="/lobby" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+              <Link to="/lobby" className="dc-link">
                 Keep playing as guest
               </Link>
             </Typography>
@@ -216,7 +207,7 @@ export default function Login() {
               isFullWidth
               disabled={loading}
               onClick={handlePlayAsGuest}
-              className="mt-4 py-3"
+              className="dc-btn-outline mt-4 py-3"
               style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
             >
               Play as guest
@@ -227,7 +218,7 @@ export default function Login() {
         <Card.Footer className="text-center px-6 sm:px-8 pb-8 pt-2">
           <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
             No account?{" "}
-            <Link to="/register" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+            <Link to="/register" className="dc-link">
               Register
             </Link>
           </Typography>

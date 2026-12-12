@@ -1,3 +1,4 @@
+import "../pages/screens.css";
 import { useState, useEffect, useRef } from "react";
 import socket from "../socket";
 import { Button, Typography, Alert, Progress, Avatar } from "@material-tailwind/react";
@@ -65,9 +66,10 @@ export default function InviteNotification({ onJoin }: InviteNotificationProps) 
         className="p-4"
         style={{
           backgroundColor: "var(--surface-container)",
-          boxShadow: "0 8px 32px rgba(245,158,11,0.2)",
-          borderColor: "rgba(245, 158, 11, 0.3)",
-          borderRadius: "var(--radius-2xl)",
+          boxShadow: "0 6px 0 var(--surface-container-highest)",
+          borderColor: "var(--primary)",
+          borderWidth: 2,
+          borderRadius: "var(--radius-zone)",
         }}
       >
         <div className="flex items-start gap-3">
@@ -76,14 +78,14 @@ export default function InviteNotification({ onJoin }: InviteNotificationProps) 
               as="div"
               alt={invite.fromDisplayName}
               size="sm"
-              className="bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center rounded-full"
+              className="dc-avatar font-bold flex items-center justify-center rounded-full"
               style={{ fontSize: "var(--text-sm)" }}
             >
               {invite.fromDisplayName[0]?.toUpperCase() ?? "?"}
             </Avatar>
           </Alert.Icon>
           <Alert.Content className="flex-1 min-w-0">
-            <Typography className="text-white font-semibold" style={{ fontSize: "var(--text-sm)" }}>
+            <Typography className="dc-on font-semibold" style={{ fontSize: "var(--text-sm)" }}>
               {invite.fromDisplayName} invited you to a game!
             </Typography>
             <Typography className="mt-0.5" style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-xs)" }}>
@@ -101,7 +103,7 @@ export default function InviteNotification({ onJoin }: InviteNotificationProps) 
           <Button
             variant="gradient"
             color="primary"
-            className="flex-1 font-bold"
+            className="dc-btn-primary flex-1 font-bold"
             style={{ fontSize: "var(--text-sm)", borderRadius: "var(--radius-lg)" }}
             onClick={() => {
               onJoin(invite.roomId);

@@ -1,3 +1,4 @@
+import "./screens.css";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, Spinner, Typography } from "@material-tailwind/react";
@@ -52,7 +53,7 @@ export default function VerifyEmail() {
 
   if (result === "working") {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-3" style={{ backgroundColor: "var(--surface)" }}>
+      <div className="flex flex-col items-center justify-center min-h-screen gap-3">
         <Spinner className="w-8 h-8" color="primary" />
         <Typography style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>Confirming your email&hellip;</Typography>
       </div>
@@ -61,26 +62,22 @@ export default function VerifyEmail() {
 
   const ok = result === "done";
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6" style={{ backgroundColor: "var(--surface)" }}>
+    <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
       <Card
-        className="w-full border text-center"
+        className="w-full dc-card text-center"
         style={{
           maxWidth: "var(--container-md)",
-          backgroundColor: "var(--surface-container)",
-          boxShadow: "var(--elevation-2)",
-          borderColor: "var(--outline)",
-          borderRadius: "var(--radius-2xl)",
         }}
       >
         <Card.Body className="px-6 sm:px-8 py-8 space-y-5">
-          <Typography as="h1" className="font-bold text-white" style={{ fontSize: "var(--text-xl)" }}>
+          <Typography as="h1" className="dc-heading" style={{ fontSize: "var(--text-xl)" }}>
             {ok ? "Email confirmed" : "Couldn't confirm your email"}
           </Typography>
           <Typography role={ok ? "status" : "alert"} style={{ color: "var(--on-surface-variant)", fontSize: "var(--text-sm)" }}>
             {ok ? "Thanks. Your email address is confirmed." : `${message} You can request a new link from the lobby.`}
           </Typography>
           <Typography style={{ fontSize: "var(--text-sm)" }}>
-            <Link to="/lobby" className="font-medium hover:underline" style={{ color: "var(--primary)" }}>
+            <Link to="/lobby" className="dc-link">
               Go to the lobby
             </Link>
           </Typography>

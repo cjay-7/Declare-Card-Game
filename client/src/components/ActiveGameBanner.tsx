@@ -1,3 +1,4 @@
+import "../pages/screens.css";
 import { useEffect, useState } from "react";
 import { Button, Typography } from "@material-tailwind/react";
 import socket from "../socket";
@@ -52,7 +53,7 @@ export default function ActiveGameBanner({ onRejoin }: Props) {
           Room <span className="font-mono">{game.roomId}</span> &middot; {game.playerCount} players &middot; you're {game.playerName}
         </Typography>
       </div>
-      <Button
+      <Button className="dc-btn-primary"
         variant="gradient"
         color="primary"
         size="sm"

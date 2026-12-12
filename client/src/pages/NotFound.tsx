@@ -1,3 +1,5 @@
+import "./screens.css";
+import { Wordmark } from "../components/Wordmark";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -25,23 +27,18 @@ export default function NotFound() {
   }, [navigate, destination]);
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 text-center" style={{ backgroundColor: "var(--surface)" }}>
+    <main className="dc-page flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 text-center">
       <Card
-        className="w-full border p-8"
-        style={{
-          maxWidth: "var(--container-md)",
-          backgroundColor: "var(--surface-container)",
-          boxShadow: "var(--elevation-2)",
-          borderColor: "rgba(255, 255, 255, 0.1)",
-          borderRadius: "var(--radius-2xl)",
-        }}
+        className="w-full dc-card p-8"
+        style={{ maxWidth: "var(--container-md)" }}
       >
         <Card.Body className="flex flex-col items-center">
-          <div className="mb-6 opacity-80" style={{ fontSize: "var(--text-4xl)" }}>
+          <div aria-hidden="true" className="mb-4"><Wordmark size="sm" /></div>
+          <div className="mb-6" style={{ fontSize: "var(--text-4xl)", fontFamily: "var(--font-display)", color: "var(--declare)" }}>
             <span className="inline-block rotate-12 text-7xl sm:text-8xl">?</span>
           </div>
 
-          <Typography as="h1" className="font-bold text-white mb-2" style={{ fontSize: "var(--text-4xl)" }}>
+          <Typography as="h1" className="dc-heading mb-2" style={{ fontSize: "var(--text-4xl)" }}>
             Lost Card
           </Typography>
 
@@ -57,7 +54,7 @@ export default function NotFound() {
             onClick={() => navigate(destination, { replace: true })}
             variant="gradient"
             color="primary"
-            className="px-8 py-3 font-bold"
+            className="dc-btn-primary px-8 py-3 font-bold"
             style={{ fontSize: "var(--text-base)", borderRadius: "var(--radius-lg)" }}
           >
             Back to {user ? "Lobby" : "Login"}

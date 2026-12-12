@@ -83,6 +83,11 @@ interface GameContextType {
   // Temporary reveal state
   temporaryRevealedCards: number[];
   setTemporaryRevealedCards: (indices: number[]) => void;
+  /**
+   * Faces of my own cards shown by a peek (7/8, King), by hand index. They come from the
+   * one-off event: the shared game state never carries the face of a face-down card.
+   */
+  temporaryRevealedCardData: Record<number, Card>;
   opponentRevealedCard: {
     playerId: string;
     cardIndex: number;
@@ -180,6 +185,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [temporaryRevealedCards, setTemporaryRevealedCards] = useState<
     number[]
   >([]);
+  const [temporaryRevealedCardData, setTemporaryRevealedCardData] = useState<
+    Record<number, Card>
+  >({});
+
+  // A peeked face lives only as long as its reveal
+  useEffect(() => {
+    if (temporaryRevealedCards.length === 0) setTemporaryRevealedCardData({});
+  }, [temporaryRevealedCards]);
 
   // Opponent revealed card (for 9/10 powers)
   const [opponentRevealedCard, setOpponentRevealedCard] = useState<{
@@ -523,6 +536,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       // For own cards (7/8), reveal the card in our own hand
       if (data.targetPlayer.includes("(You)") || !data.targetPlayerId) {
         console.log(`[${currentPlayerId}] Setting temporaryRevealedCards to [${data.cardIndex}]`);
+        // The face comes from this event only; my hand in the game state stays face down
+        setTemporaryRevealedCardData({ [data.cardIndex]: data.card });
         setTemporaryRevealedCards([data.cardIndex]);
       } else {
         // For opponent cards (9/10), we need to track which opponent's card to reveal
@@ -570,15 +585,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       // Also set temporary revealed cards if this affects the current player
       const myPlayerId = socket.getId();
       const revealedIndices: number[] = [];
+      const revealedFaces: Record<number, Card> = {};
 
       if (data.card1.playerId === myPlayerId) {
         revealedIndices.push(data.card1.cardIndex);
+        revealedFaces[data.card1.cardIndex] = data.card1.card;
       }
       if (data.card2.playerId === myPlayerId) {
         revealedIndices.push(data.card2.cardIndex);
+        revealedFaces[data.card2.cardIndex] = data.card2.card;
       }
 
       if (revealedIndices.length > 0) {
+        setTemporaryRevealedCardData(revealedFaces);
         setTemporaryRevealedCards(revealedIndices);
       }
 
@@ -860,9 +879,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }
 
     console.log(`[${currentPlayerId}] Confirming King power swap`);
+    // The server reads the pair at the top level (card1PlayerId, card1Index, ...); sending
+    // it only nested under swapData made every confirm fail with "Card owner not found"
     socket.emit("confirm-king-power-swap", {
       roomId,
       playerId: myPlayer.id,
+      ...kingPowerReveal.swapData,
       swapData: kingPowerReveal.swapData,
     });
 
@@ -1327,6 +1349,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         lastAction,
         temporaryRevealedCards,
         setTemporaryRevealedCards,
+        temporaryRevealedCardData,
         opponentRevealedCard,
         setOpponentRevealedCard,
         kingPowerReveal,

@@ -106,7 +106,7 @@ describe("(c) YOUR TURN banner", () => {
     setScenario({ isPlayerTurn: false });
     mount();
     expect(screen.queryByText("YOUR TURN")).toBeNull();
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getAllByRole("status").find((el) => el.classList.contains("turn-banner"))).toBeEmptyDOMElement();
   });
 });
 

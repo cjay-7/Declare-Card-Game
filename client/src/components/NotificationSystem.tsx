@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Icon, type IconName } from "./Icon";
+import "./notifications.css";
 
 export type NotificationType = "info" | "success" | "warning" | "error";
 
@@ -20,7 +21,7 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
   removeNotification,
 }) => {
   return (
-    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md">
+    <div role="status" aria-live="polite" className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md">
       {notifications.map((notification) => (
         <NotificationToast
           key={notification.id}
@@ -65,6 +66,7 @@ const NotificationToast: React.FC<NotificationToastProps> = ({
 
   return (
     <div
+      role={notification.type === "error" ? "alert" : undefined}
       className="bg-surface-container-high text-on-surface p-3 rounded-lg animate-slideIn flex items-center border-l-4"
       style={{ borderLeftColor: accent, boxShadow: "var(--shadow-card)" }}
     >

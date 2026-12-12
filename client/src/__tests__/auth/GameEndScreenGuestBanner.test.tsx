@@ -72,7 +72,7 @@ describe("GameEndScreen guest save-account banner", () => {
 
   it("Save navigates to /register", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Save/ }));
     expect(screen.getByText("REGISTER PAGE")).toBeInTheDocument();
   });
 

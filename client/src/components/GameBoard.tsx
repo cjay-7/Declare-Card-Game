@@ -693,7 +693,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 onDiscardClick={discardTarget}
               />
             </div>
-            <div className="table-chipline" style={{ width: px(Math.max(deckRect.w, chipMaxW)) }}>
+            <div className="table-chipline" role="status" aria-live="polite" style={{ width: px(Math.max(deckRect.w, chipMaxW)) }}>
               {chip && <Chip {...chip} />}
             </div>
           </div>
@@ -754,7 +754,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       {/* Round over: results beside the table (side panel) or under it (bottom sheet) */}
       {gameEnded && (
         <div ref={setEndEl} className="table-end" data-mode={endMode ?? undefined} style={endMode === "side" ? { width: px(endPanelW) } : endMode === "sheet" ? { maxHeight: px(sheetCap) } : undefined}>
-          <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} />
+          <GameEndScreen onPlayAgain={handlePlayAgain} onReturnToLobby={handleReturnToLobby} isHost={isHost} />
         </div>
       )}
     </div>

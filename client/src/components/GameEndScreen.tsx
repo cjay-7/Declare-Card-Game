@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useGameContext } from "../contexts/GameContext";
@@ -6,11 +6,25 @@ import { bumpGames, shouldShowPrompt } from "../utils/guestPrompt";
 import { useRoundResults } from "../utils/useRoundResults";
 import ScoreBreakdownDialog from "./ScoreBreakdownDialog";
 import { Icon } from "./Icon";
+import "./gameEnd.css";
 
 interface GameEndScreenProps {
   onPlayAgain: () => void;
   onReturnToLobby: () => void;
 }
+
+// Same accent as the seat NamePlate (kept in step by hand: plain, peek, spy, skip, blind, seen, zero)
+const ACCENTS = [
+  "var(--power-plain)",
+  "var(--power-peek)",
+  "var(--power-spy)",
+  "var(--power-skip)",
+  "var(--power-blind)",
+  "var(--power-seen)",
+  "var(--power-zero)",
+];
+const accentIndex = (playerId: string): number =>
+  [...playerId].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 7;
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -28,6 +42,8 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
   // undefined = not counted yet; null = storage unavailable (show prompt); number = finished-game count
   const [guestGames, setGuestGames] = useState<number | null | undefined>(undefined);
   const guestCountedRef = useRef(false);
+  const closeBreakdown = useCallback(() => setShowBreakdown(false), []);
+  const listRef = useRef<HTMLUListElement>(null);
 
   // Count this finished game once per mount for guests (ref guards StrictMode double effects and re-renders)
   useEffect(() => {
@@ -35,6 +51,16 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
     guestCountedRef.current = true;
     setGuestGames(bumpGames());
   }, [user?.isGuest, gameState?.gameStatus]);
+
+  // The list can scroll inside a short sheet: keep the player's own row in view
+  const resultsReady = !!results;
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[data-you="true"]');
+    if (!list || !row) return;
+    const top = row.offsetTop - list.offsetTop;
+    if (top + row.offsetHeight > list.clientHeight) list.scrollTop = top;
+  }, [resultsReady]);
 
   if (!gameState || gameState.gameStatus !== "ended" || !results) {
     return null;
@@ -66,77 +92,76 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
     subline = `Better luck next round. ${winnerNames.join(", ")} won.`;
   }
 
-  const titleColor = nobodyWon ? "text-on-surface" : iWon ? "text-warning" : "text-error-fg";
-
   return (
-    <div
-      className="w-full max-w-xl mx-auto rounded-2xl border border-outline bg-surface-container p-2 md:p-3 text-center text-on-surface"
-      style={{ boxShadow: "var(--elevation-2)" }}
-      aria-live="polite"
-    >
-      <h2 className={`text-2xl md:text-4xl font-bold leading-tight ${titleColor}`}>{title}</h2>
-      <p className="text-sm text-on-surface-variant mt-0.5 break-words [@media(max-height:700px)]:hidden">{subline}</p>
-
-      {me && (
-        <div className="mt-1">
-          <div className="text-xs uppercase tracking-wide text-on-surface-variant">Your total points</div>
-          <div className="text-2xl md:text-3xl font-bold leading-tight">{me.cumulativeScore}</div>
-          <div
-            className={`text-sm font-semibold ${
-              me.roundPoints > 0 ? "text-success-fg" : me.roundPoints < 0 ? "text-error-fg" : "text-on-surface-variant"
-            }`}
-          >
-            {signed(me.roundPoints)} this round
-          </div>
+    <div className="end-panel" aria-live="polite">
+      <div className="end-panel__head">
+        <div className="end-panel__titles">
+          <h2 className="end-panel__title" data-outcome={nobodyWon ? "none" : iWon ? "won" : "lost"}>
+            {title}
+          </h2>
+          <p className="end-panel__subline">{subline}</p>
         </div>
-      )}
+        {me && (
+          <div className="end-panel__total">
+            <div className="end-panel__total-label">Your total points</div>
+            <div className="end-panel__total-value">{me.cumulativeScore}</div>
+            <div
+              className="end-panel__delta"
+              data-sign={me.roundPoints > 0 ? "plus" : me.roundPoints < 0 ? "minus" : undefined}
+            >
+              {signed(me.roundPoints)} this round
+            </div>
+          </div>
+        )}
+      </div>
 
-      <ul className="mt-2 space-y-1 text-sm text-left [@media(max-height:760px)]:hidden">
-        {results.players.map((p) => (
+      <ul ref={listRef} className="end-list" aria-label="Ranking">
+        {results.players.map((p, i) => (
           <li
             key={p.id}
-            className="flex items-baseline justify-between gap-3 rounded-lg bg-surface-container-high px-3 py-1.5"
+            className="end-row"
+            data-you={p.id === myPlayer?.id ? "true" : undefined}
+            data-winner={p.isWinner ? "true" : undefined}
           >
-            <span className="min-w-0 break-words">
-              {p.isWinner ? <><Icon name="crown" size={14} /> </> : ""}
-              {p.name}
-              {p.id === myPlayer?.id ? " (you)" : ""}
+            <span className="end-row__rank" data-rank={i + 1}>
+              {p.isWinner ? <Icon name="crown" size={18} title="Winner" /> : i + 1}
             </span>
-            <span className="shrink-0 font-semibold">
-              {p.cumulativeScore}
-              <span className="ml-2 text-xs font-normal text-on-surface-variant">hand {p.roundScore}</span>
+            <span
+              className="end-row__avatar"
+              aria-hidden="true"
+              style={{ ["--accent" as string]: ACCENTS[accentIndex(p.id)] }}
+            >
+              {p.name.charAt(0).toUpperCase()}
             </span>
+            <span className="end-row__name">
+              <span title={p.name}>
+                {p.name}
+                {p.id === myPlayer?.id ? " (you)" : ""}
+              </span>
+              {p.isDeclarer && <span className="end-row__tag">DECLARED</span>}
+            </span>
+            <span className="end-row__hand">hand {p.roundScore}</span>
+            <span className="end-row__score">{p.cumulativeScore}</span>
           </li>
         ))}
       </ul>
 
-      <button
-        type="button"
-        onClick={() => setShowBreakdown(true)}
-        className="mt-1 min-h-[44px] px-4 rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-on-surface text-sm font-medium"
-      >
+      <button type="button" onClick={() => setShowBreakdown(true)} className="end-link">
         How were points calculated?
       </button>
 
       {user?.isGuest && guestGames !== undefined && shouldShowPrompt(guestGames) && !savePromptDismissed && (
-        <div
-          role="status"
-          className="mt-1 flex flex-wrap items-center justify-center gap-x-2 rounded-lg border border-outline bg-surface-container-high px-2 text-sm [@media(max-height:560px)]:hidden"
-        >
+        <div role="status" className="end-banner">
           <span>Save your account to keep your profile and add friends.</span>
-          <span className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => navigate("/register")}
-              className="min-h-[44px] px-3 rounded-lg bg-surface-container-highest hover:bg-surface-container text-on-surface font-medium"
-            >
+          <span className="end-banner__actions">
+            <button type="button" onClick={() => navigate("/register")} className="end-banner__save">
               Save
             </button>
             <button
               type="button"
               onClick={() => setSavePromptDismissed(true)}
               aria-label="Dismiss"
-              className="min-h-[44px] min-w-[44px] rounded-lg text-on-surface-variant hover:text-on-surface"
+              className="end-banner__dismiss"
             >
               <Icon name="cross" size={16} />
             </button>
@@ -144,25 +169,17 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
         </div>
       )}
 
-      <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={onPlayAgain}
-          className="min-h-[44px] px-6 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--on-primary)] font-bold"
-        >
-          Play again
-        </button>
-        <button
-          type="button"
-          onClick={onReturnToLobby}
-          className="min-h-[44px] px-4 rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-on-surface font-medium"
-        >
+      <div className="end-actions">
+        <button type="button" onClick={onReturnToLobby} className="end-btn" data-variant="secondary">
           Return to lobby
+        </button>
+        <button type="button" onClick={onPlayAgain} className="end-btn" data-variant="primary">
+          Play again
         </button>
       </div>
 
       {showBreakdown && (
-        <ScoreBreakdownDialog results={results} myId={myPlayer?.id} onClose={() => setShowBreakdown(false)} />
+        <ScoreBreakdownDialog results={results} myId={myPlayer?.id} onClose={closeBreakdown} />
       )}
     </div>
   );

@@ -23,7 +23,7 @@ export const MAX_RAW_COLORS: Record<string, number> = {
   "client/src/components/HandGrid.tsx": 0,
   "client/src/components/PlayerInfo.tsx": 0,
   "client/src/components/PlayerList.tsx": 1,
-  "client/src/components/ScoreBreakdownDialog.tsx": 1,
+  "client/src/components/ScoreBreakdownDialog.tsx": 0,
   "client/src/components/ViewBottomCardsButton.tsx": 2,
   "client/src/pages/AuthCallback.tsx": 0,
   "client/src/pages/Login.tsx": 0,

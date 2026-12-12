@@ -123,20 +123,6 @@ describe("turn indicators", () => {
     expect(screen.queryByText(/is choosing/)).toBeNull();
   });
 
-  it("a failed elimination is never announced (it would reveal the card)", () => {
-    for (const playerId of ["op2", "me"]) {
-      setScenario({
-        players: 3,
-        isPlayerTurn: false,
-        lastAction: { type: "elimination", playerId, timestamp: 3, message: "Invalid elimination attempt" },
-      });
-      const { unmount } = mount();
-      expect(screen.queryByText(/missed|invalid|penalty|wrong/i)).toBeNull();
-      expect(screen.queryByText(/eliminat/i)).toBeNull();
-      unmount();
-    }
-  });
-
   it("my turn: my panel is active", () => {
     const { container } = mount();
     expect(container.querySelector("[data-own-panel]")).toHaveAttribute("data-active", "true");

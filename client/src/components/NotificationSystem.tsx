@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Icon, type IconName } from "./Icon";
 
 export type NotificationType = "info" | "success" | "warning" | "error";
 
@@ -48,102 +49,35 @@ const NotificationToast: React.FC<NotificationToastProps> = ({
     return () => clearTimeout(timer);
   }, [notification, onDismiss]);
 
-  const bgColor = {
-    info: "bg-info-strong",
-    success: "bg-success-strong",
-    warning: "bg-warning-strong",
-    error: "bg-error-strong",
+  const accent = {
+    info: "var(--power-spy)",
+    success: "var(--power-peek)",
+    warning: "var(--power-seen)",
+    error: "var(--declare)",
   }[notification.type];
 
-  const icon = {
-    info: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-6 w-6"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-    success: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-6 w-6"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-    warning: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-6 w-6"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-        />
-      </svg>
-    ),
-    error: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-6 w-6"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-  }[notification.type];
+  const iconName: IconName = {
+    info: "info",
+    success: "check",
+    warning: "warning",
+    error: "cross",
+  }[notification.type] as IconName;
 
   return (
     <div
-      className={`${bgColor} text-white p-3 rounded-lg shadow-lg animate-slideIn flex items-center`}
+      className="bg-surface-container-high text-on-surface p-3 rounded-lg animate-slideIn flex items-center border-l-4"
+      style={{ borderLeftColor: accent, boxShadow: "var(--shadow-card)" }}
     >
-      <div className="mr-3 text-white">{icon}</div>
+      <div className="mr-3" style={{ color: accent }}>
+        <Icon name={iconName} size={24} />
+      </div>
       <div className="flex-grow">{notification.message}</div>
       <button
         onClick={onDismiss}
-        className="ml-3 text-white hover:text-on-surface"
+        aria-label="Dismiss notification"
+        className="ml-3 min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-5 w-5"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-        >
-          <path
-            fillRule="evenodd"
-            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-            clipRule="evenodd"
-          />
-        </svg>
+        <Icon name="cross" size={20} />
       </button>
     </div>
   );

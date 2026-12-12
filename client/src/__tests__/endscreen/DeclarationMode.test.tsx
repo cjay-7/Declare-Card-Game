@@ -32,8 +32,8 @@ describe("DeclarationMode dialog", () => {
     render(<DeclarationMode cards={hand4} onConfirm={onConfirm} onCancel={vi.fn()} />);
     pick("A");
     pick("2");
-    pick("K♠♣");
-    pick("K♥♦");
+    pick("K black");
+    pick("K red");
     expect(screen.getByText("Total: 16 points")).toBeInTheDocument(); // 1 + 2 + 13 + 0
     fireEvent.click(screen.getByRole("button", { name: /Declare \(4 cards\)/ }));
     expect(onConfirm).toHaveBeenCalledWith(["A", "2", "K", "K"]);

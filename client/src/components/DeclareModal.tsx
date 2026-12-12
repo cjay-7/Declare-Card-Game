@@ -104,13 +104,14 @@ const DeclareModal: React.FC<DeclareModalProps> = ({
   const eliminatedCount = playerHand.filter(card => card === null).length;
 
   return (
-    <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full">
+    <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)] z-50 flex items-center justify-center p-4">
+      <div className="bg-surface-container text-on-surface rounded-lg p-6 max-w-md w-full">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-white">Declare Your Hand</h2>
+          <h2 className="text-xl font-bold text-on-surface">Declare Your Hand</h2>
           <button
             onClick={onClose}
-            className="text-on-surface-variant hover:text-white"
+            aria-label="Close"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -129,7 +130,7 @@ const DeclareModal: React.FC<DeclareModalProps> = ({
           </button>
         </div>
 
-        <div className="text-white space-y-4">
+        <div className="text-on-surface space-y-4">
           {/* Show eliminated cards info */}
           {eliminatedCount > 0 && (
             <div className="p-3 bg-error-container/50 border border-error-fg rounded text-error-fg">
@@ -159,7 +160,7 @@ const DeclareModal: React.FC<DeclareModalProps> = ({
                   <select
                     value={declaredRanks[index]}
                     onChange={(e) => handleRankChange(index, e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-container-high text-white rounded focus:outline-none focus:ring-2 focus:ring-info-strong"
+                    className="w-full px-3 py-2 bg-surface-container-high text-on-surface rounded focus:outline-none focus:ring-2 focus:ring-info-strong"
                   >
                     <option value="">Select rank...</option>
                     {ranks.map((rank) => (
@@ -196,13 +197,13 @@ const DeclareModal: React.FC<DeclareModalProps> = ({
           <div className="flex gap-3 mt-6">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 bg-surface-container-highest text-white rounded hover:bg-surface-container-high"
+              className="flex-1 px-4 py-2 min-h-[44px] bg-surface-container-highest text-on-surface rounded hover:bg-surface-container-high"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirm}
-              className="flex-1 px-4 py-2 bg-success-strong text-white rounded hover:bg-success-strong-hover"
+              className="flex-1 px-4 py-2 min-h-[44px] bg-[var(--primary)] text-[var(--on-primary)] font-bold rounded hover:bg-[var(--primary-hover)]"
             >
               Declare ({actualCardCount} cards)
             </button>

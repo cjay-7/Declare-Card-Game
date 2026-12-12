@@ -8,7 +8,7 @@ interface DeclarationModeProps {
   onCancel: () => void;
 }
 
-// K♠♣ and K♥♦ are separate options because they score differently; both declare as "K".
+// Black and red Kings are separate options because they score differently; both declare as "K".
 const RANK_OPTIONS = [
   { value: "A", points: 1 },
   { value: "2", points: 2 },
@@ -22,8 +22,8 @@ const RANK_OPTIONS = [
   { value: "10", points: 10 },
   { value: "J", points: 11 },
   { value: "Q", points: 12 },
-  { value: "K♠♣", points: 13 },
-  { value: "K♥♦", points: 0 },
+  { value: "K black", points: 13 },
+  { value: "K red", points: 0 },
 ];
 
 /**
@@ -71,7 +71,7 @@ export const DeclarationMode: React.FC<DeclarationModeProps> = ({ cards, onConfi
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1000000] flex items-center justify-center p-2 bg-black/70"
+      className="fixed inset-0 z-[1000000] flex items-center justify-center p-2 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -127,11 +127,11 @@ export const DeclarationMode: React.FC<DeclarationModeProps> = ({ cards, onConfi
               onClick={() => pick(opt.value)}
               className={`min-h-[44px] rounded-md flex flex-col items-center justify-center font-bold ${
                 selectedRanks[active] === opt.value
-                  ? "bg-success-strong text-white"
+                  ? "bg-[var(--primary)] text-[var(--on-primary)]"
                   : "bg-surface-container-highest hover:bg-surface-container-high text-on-surface"
               }`}
             >
-              <span className="text-sm leading-none">{opt.value}</span>
+              <span className={`${opt.value.length > 2 ? "text-[11px]" : "text-sm"} leading-none`}>{opt.value}</span>
               <span className="text-[9px] font-normal text-warning leading-tight">{opt.points}pt</span>
             </button>
           ))}

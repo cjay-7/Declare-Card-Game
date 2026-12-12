@@ -21,8 +21,8 @@ const cardOptions = [
   { value: '10', label: '10', points: 10 },
   { value: 'J', label: 'J', points: 11 },
   { value: 'Q', label: 'Q', points: 12 },
-  { value: 'K♠/♣', label: 'K♠/♣', points: 13 },
-  { value: 'K♥/♦', label: 'K♥/♦', points: 0 },
+  { value: 'K black', label: 'K black', points: 13 },
+  { value: 'K red', label: 'K red', points: 0 },
 ];
 
 export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
@@ -56,7 +56,7 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
       return;
     }
 
-    // Convert K♠/♣ and K♥/♦ back to just K for the declaration
+    // Convert the black/red King options back to just K for the declaration
     const declaredRanks = selectedRanks.map(rank => 
       rank.startsWith('K') ? 'K' : rank
     );
@@ -67,10 +67,10 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
   const eliminatedCount = playerHand.filter(card => card === null).length;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)] z-50 flex items-center justify-center p-4">
       <div className="bg-surface-container rounded-lg p-6 max-w-4xl w-full">
         <div className="mb-4">
-          <h2 className="text-xl font-bold text-white mb-2">Declare Your Hand</h2>
+          <h2 className="text-xl font-bold text-on-surface mb-2">Declare Your Hand</h2>
           <p className="text-on-surface text-sm">Select the rank for each of your remaining cards:</p>
         </div>
 
@@ -93,7 +93,7 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
                 {/* Card Visual */}
                 <div className="w-20 h-28 bg-surface-container-high rounded-lg border-2 border-outline flex items-center justify-center mb-2">
                   <div className="text-center">
-                    <div className="text-white text-lg font-bold">?</div>
+                    <div className="text-on-surface text-lg font-bold">?</div>
                     <div className="text-xs text-on-surface-variant">Card {cardPosition + 1}</div>
                   </div>
                 </div>
@@ -103,7 +103,7 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
                   <select
                     value={selectedRanks[index]}
                     onChange={(e) => handleRankSelect(index, e.target.value)}
-                    className="w-full p-2 bg-surface-container-high text-white text-sm rounded border border-outline focus:border-info-strong focus:outline-none"
+                    className="w-full p-2 bg-surface-container-high text-on-surface text-sm rounded border border-outline focus:border-info-strong focus:outline-none"
                   >
                     <option value="">Select rank...</option>
                     {cardOptions.map((option) => (
@@ -116,7 +116,7 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
 
                 {/* Selected indicator */}
                 {selectedRanks[index] && (
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-success-strong rounded-full flex items-center justify-center text-white text-xs font-bold">
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-[var(--primary)] rounded-full flex items-center justify-center text-[var(--on-primary)] text-xs font-bold">
                     <Icon name="check" size={14} />
                   </div>
                 )}
@@ -155,17 +155,17 @@ export const InlineCardDeclaration: React.FC<InlineCardDeclarationProps> = ({
         <div className="flex gap-3">
           <button
             onClick={onCancel}
-            className="flex-1 px-4 py-2 bg-surface-container-highest text-white rounded hover:bg-surface-container-high transition-colors"
+            className="flex-1 px-4 py-2 min-h-[44px] bg-surface-container-highest text-on-surface rounded hover:bg-surface-container-high transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleConfirm}
             disabled={!canConfirm}
-            className={`flex-1 px-4 py-2 text-white rounded transition-colors ${
+            className={`flex-1 px-4 py-2 min-h-[44px] font-bold rounded transition-colors ${
               canConfirm 
-                ? 'bg-success-strong hover:bg-success-strong-hover' 
-                : 'bg-surface-container-highest cursor-not-allowed'
+                ? 'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--on-primary)]' 
+                : 'bg-surface-container-highest text-on-surface-variant cursor-not-allowed'
             }`}
           >
             Declare ({actualCards.length} cards)

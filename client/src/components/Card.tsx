@@ -102,6 +102,8 @@ interface CardProps {
   /** CSS colour for the highlight ring, e.g. "var(--power-spy)". Defaults to marigold. */
   highlightColor?: string;
   onClick?: () => void;
+  /** Rewrites the spoken name, e.g. to say what activating the card does. Receives "7 of hearts". */
+  describe?: (cardName: string) => string;
   animate?: CardAnimation;
   onSwipeDown?: () => void;
   swipeable?: boolean;
@@ -139,11 +141,13 @@ const Card: React.FC<CardProps> = ({
   powerTarget,
   highlightColor,
   onClick,
+  describe,
   animate = "none",
   onSwipeDown,
   swipeable = false,
 }) => {
   const isCardSelected = selected ?? isSelected;
+  const isInteractive = !!onClick;
   const targetLabelId = useId();
   const [animationClass, setAnimationClass] = useState("");
   const [swipeState, setSwipeState] = useState<{
@@ -183,7 +187,7 @@ const Card: React.FC<CardProps> = ({
     // Revealed cards are 10% smaller, hidden cards use uniform-card
     const sizeClass = isRevealed ? "revealed-card-size" : "uniform-card";
     const baseStyles =
-      `${sizeClass} rounded-lg shadow-lg cursor-pointer transform transition-all duration-200 hover:scale-105 hover:shadow-xl hover:-translate-y-0.5 box-border flex-shrink-0 overflow-hidden`;
+      `${sizeClass} rounded-lg shadow-lg ${isInteractive ? "cursor-pointer" : ""} transform transition-all duration-200 hover:scale-105 hover:shadow-xl hover:-translate-y-0.5 box-border flex-shrink-0 overflow-hidden`;
     // Only add border for revealed cards, hidden cards have no border
     // Nice rounded borders for revealed cards with elegant styling
     const borderStyles = isRevealed
@@ -219,7 +223,7 @@ const Card: React.FC<CardProps> = ({
     ]
       .filter(Boolean)
       .join(" ");
-  }, [isRevealed, isCardSelected, isHighlighted, animationClass]);
+  }, [isRevealed, isCardSelected, isHighlighted, animationClass, isInteractive]);
 
   // Use Tailwind responsive classes with explicit sizing - same for all cards
   // Note: uniform-card CSS class enforces the dimensions with !important
@@ -353,7 +357,8 @@ const Card: React.FC<CardProps> = ({
     if (!suit || !rank) {
       return "Empty card slot";
     }
-    return cardName(rank, suit);
+    const name = cardName(rank, suit);
+    return describe ? describe(name) : name;
   };
 
   /**
@@ -383,7 +388,12 @@ const Card: React.FC<CardProps> = ({
     "data-power-target": powerTarget,
     "data-reveal": isRevealed && animate === "reveal" ? "true" : undefined,
     "aria-label": getAccessibleLabel(),
-    "aria-pressed": isCardSelected,
+    // Only a card you can act on is a button (and in the tab order); every other card is a labelled image.
+    role: onClick ? "button" : "img",
+    tabIndex: onClick ? 0 : undefined,
+    onClick,
+    onKeyDown: onClick ? handleKeyDown : undefined,
+    "aria-pressed": onClick ? isCardSelected : undefined,
     "aria-describedby": showPowerTarget ? targetLabelId : undefined,
   };
 
@@ -404,19 +414,15 @@ const Card: React.FC<CardProps> = ({
     return (
       <div
         className={`card-root ${dimensionClasses} ${cardStyles} flex items-center justify-center relative`}
-        onClick={onClick}
-        onKeyDown={handleKeyDown}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        tabIndex={onClick ? 0 : -1}
-        role="button"
         {...stateAttrs}
         style={{ ...swipeTransform, ...glowStyle }}
       >
         <img
           src={skin.backSrc}
-          alt={FACE_DOWN_NAME}
+          alt=""
           className="card w-full h-full object-contain"
         />
         {targetLabel}
@@ -433,20 +439,17 @@ const Card: React.FC<CardProps> = ({
   return (
     <div
       className={`card-root ${dimensionClasses} ${cardStyles} relative`}
-      onClick={onClick}
-      onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      tabIndex={onClick ? 0 : -1}
-      role="button"
       {...stateAttrs}
       style={{ ...swipeTransform, ...glowStyle }}
     >
       <skin.Face
         suit={suit as CardSuit}
         rank={rank as CardRank}
-        label={getAccessibleLabel()}
+        // The card element carries the name; the face is decorative so it is announced once.
+        label=""
       />
       {targetLabel}
       {swipeable && swipeState && swipeState.currentX - swipeState.startX > 20 && (

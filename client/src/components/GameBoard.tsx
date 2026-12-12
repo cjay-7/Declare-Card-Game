@@ -386,14 +386,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     if (socket.getMode() !== "mock") return;
 
     const handlePlayerSwitch = () => {
-      console.log(`GameBoard: Player switched to ${socket.getCurrentPlayer()}`);
       refreshPlayerData();
 
       // If we've already joined, rejoin as the new player WITHOUT leaving first
       if (hasJoined) {
         const newPlayerName =
           socket.getCurrentPlayer() === "player1" ? "Player 1" : "Player 2";
-        console.log(`Rejoining as ${newPlayerName} (without leaving)`);
 
         socket.emit("join-room", {
           roomId: initialRoomId,
@@ -417,18 +415,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     setRoomId(initialRoomId);
 
     // Join the room
-    console.log(
-      `[${currentPlayerId}] Joining room ${initialRoomId} as ${initialPlayerName}`
-    );
     
     // Ensure socket is connected before joining
     let cleanupConnect = () => {};
     if (socket.getMode() === "real") {
       const joinRoom = () => {
-        console.log(`[${currentPlayerId}] Emitting join-room:`, {
-          roomId: initialRoomId,
-          playerName: initialPlayerName,
-        });
         socket.emit("join-room", {
           roomId: initialRoomId,
           playerName: initialPlayerName,
@@ -437,7 +428,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       // Rejoin on every (re)connect so a dropped connection gets the seat back
       const onConnect = () => {
-        console.log(`[${currentPlayerId}] Socket connected, joining room now`);
         joinRoom();
       };
       socket.on("connect", onConnect);
@@ -445,7 +435,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
       const socketId = socket.getId();
       if (!socketId) {
-        console.warn(`[${currentPlayerId}] Socket not connected yet, waiting for connection...`);
         
         // Also try after delays as fallback (Socket.io should auto-queue, but just in case)
         const retryDelays = [2000, 5000, 10000];
@@ -453,10 +442,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           setTimeout(() => {
             const currentSocketId = socket.getId();
             if (currentSocketId) {
-              console.log(`[${currentPlayerId}] Socket connected (delayed check at ${delay}ms), joining room`);
               joinRoom();
-            } else {
-              console.warn(`[${currentPlayerId}] Socket still not connected after ${delay}ms`);
             }
           }, delay);
         });
@@ -476,7 +462,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     // Don't leave room on unmount - let players stay in room when switching
     return () => {
       // Only leave if component is actually being unmounted (not just player switching)
-      console.log(`GameBoard unmounting for ${currentPlayerId}`);
       cleanupConnect();
     };
   }, [
@@ -488,23 +473,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   ]);
 
   const handleStartGame = () => {
-    console.log(`[${currentPlayerId}] Starting game in room ${initialRoomId}`);
     socket.emit("start-game", { roomId: initialRoomId });
   };
 
   const handlePlayAgain = () => {
     // Reset the game and restart
-    console.log(
-      `[${currentPlayerId}] Restarting game in room ${initialRoomId}`
-    );
     socket.emit("start-game", { roomId: initialRoomId });
   };
 
   const handleReturnToLobby = () => {
     // Reset the game state to waiting (lobby) without starting a new game
-    console.log(
-      `[${currentPlayerId}] Returning to lobby in room ${initialRoomId}`
-    );
     socket.emit("return-to-lobby", { roomId: initialRoomId });
   };
 
@@ -521,17 +499,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const isHost =
     gameState?.players.find((p) => p.id === currentSocketId)?.isHost || false;
 
-  console.log(
-    `Host check: Current socket ID: ${currentSocketId}, Is host: ${isHost}`
-  );
-  console.log(
-    `All players:`,
-    gameState?.players.map((p) => ({
-      id: p.id,
-      name: p.name,
-      isHost: p.isHost,
-    }))
-  );
 
   // Check if game has started (playing or ended)
   const gameStarted = gameState?.gameStatus === "playing" || gameState?.gameStatus === "ended";
@@ -652,9 +619,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       />
     );
   }
-
-  // Debug logging for game end state
-  console.log(`[${currentPlayerId}] GameBoard render - gameStatus:`, gameState?.gameStatus);
 
   const discardTarget = drawnCard && isPlayerTurn ? handleDiscardDrawnCard : undefined;
 

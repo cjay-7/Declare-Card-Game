@@ -74,6 +74,7 @@
   --power-zero:  #FF6FB5;  /* K red, 0 pts */
   --suit-red:    #D7263D;
   --suit-black:  #17112B;
+  --card-charcoal: #2B2B30;         /* frame of clubs and spades; their symbols stay --suit-black */
 
   /* Type */
   --font-display: "Bowlby One", "Bowlby One Fallback", "Arial Black", system-ui, sans-serif;
@@ -440,7 +441,7 @@ button[disabled] {
   font-size: calc(var(--card-w, 5rem) / 18);
   font-family: var(--font-ui);
   color: var(--ink);
-  background: var(--card-frame, var(--ink));
+  background: var(--card-frame, var(--card-charcoal));
   border-radius: 1.5em;
   padding: 0.8em;
   box-sizing: border-box;

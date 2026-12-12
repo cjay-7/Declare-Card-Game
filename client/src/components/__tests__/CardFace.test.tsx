@@ -94,10 +94,10 @@ describe("CardFace", () => {
       return "";
     })();
 
-    it("frames the card by suit: ink for clubs/spades, suit-red for hearts/diamonds", () => {
+    it("frames the card by suit: charcoal for clubs/spades, suit-red for hearts/diamonds", () => {
       const expected: Record<CardSuit, [string, string]> = {
-        clubs: ["ink", "var(--ink)"],
-        spades: ["ink", "var(--ink)"],
+        clubs: ["charcoal", "var(--card-charcoal)"],
+        spades: ["charcoal", "var(--card-charcoal)"],
         hearts: ["red", "var(--suit-red)"],
         diamonds: ["red", "var(--suit-red)"],
       };
@@ -109,6 +109,15 @@ describe("CardFace", () => {
         unmount();
       }
       expect(css).toMatch(/\.card-face\s*\{[^}]*background:\s*var\(--card-frame[,)]/);
+    });
+
+    it("keeps the club and spade symbols ink (--suit-black), not the charcoal frame", () => {
+      for (const suit of ["clubs", "spades"] as CardSuit[]) {
+        const { container, unmount } = render(<CardFace suit={suit} rank="5" />);
+        const glyph = container.querySelector<HTMLElement>(".card-face__suit")!;
+        expect(glyph.style.color).toBe("var(--suit-black)");
+        unmount();
+      }
     });
 
     it("draws the suit as a bare glyph in the suit colour, sized exactly like the rank", () => {

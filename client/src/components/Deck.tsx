@@ -8,67 +8,79 @@ interface CardType {
 
 interface DeckProps {
   cardsRemaining: number;
+  /** The draw callback; only called while the deck is drawable. */
   onDeckClick?: () => void;
   drawnCard?: CardType | null;
   onDrawnCardSwipe?: () => void;
   canDiscardDrawnCard?: boolean;
   isPlayerTurn?: boolean;
+  /**
+   * Whether the local player may draw now. The gate lives in GameBoard. When
+   * omitted, the deck is drawable whenever it has a callback and no drawn card.
+   */
+  canDraw?: boolean;
+  /** Show the TAP TO DRAW caption while drawable (ladder rung: short screens drop it, the glow stays). */
+  showCaption?: boolean;
 }
 
-const Deck: React.FC<DeckProps> = ({ 
-  cardsRemaining, 
-  onDeckClick, 
+/**
+ * The deck is the draw button: there is no other draw control. When the local
+ * player can draw it glows (--glow-draw) and says TAP TO DRAW; otherwise it is
+ * aria-disabled and ignores clicks.
+ */
+const Deck: React.FC<DeckProps> = ({
+  cardsRemaining,
+  onDeckClick,
   drawnCard,
   onDrawnCardSwipe,
   canDiscardDrawnCard = false,
-  isPlayerTurn = false
+  isPlayerTurn = false,
+  canDraw,
+  showCaption = true,
 }) => {
-  const isClickable = !!onDeckClick && !drawnCard;
+  const drawable = (canDraw ?? true) && !!onDeckClick && !drawnCard;
   const showDrawnCard = !!drawnCard;
-  const isDisabled = !isPlayerTurn;
+
+  const draw = () => {
+    if (drawable) onDeckClick?.();
+  };
 
   return (
-    <div
-      className={`relative flex items-center justify-center ${isDisabled ? "cursor-not-allowed" : ""}`}
-      style={{ width: "100%" }}
-    >
-      {/* Deck base - same card back as hand cards */}
+    <div className="deck">
       <div
-        className={`relative transition-opacity duration-200 ${
-          showDrawnCard ? "opacity-50" : ""
-        } ${isDisabled ? "opacity-60 cursor-not-allowed pointer-events-none" : "cursor-pointer"}`}
-        onClick={onDeckClick}
+        role="button"
+        aria-label="Draw a card"
+        aria-disabled={drawable ? undefined : "true"}
+        tabIndex={drawable ? 0 : -1}
+        data-can-draw={drawable ? "true" : undefined}
+        data-count={cardsRemaining}
+        className="deck__button"
+        onClick={draw}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            draw();
+          }
+        }}
       >
-        <Card isRevealed={false} onClick={isClickable ? onDeckClick : undefined} />
-        {/* Clickable indicator */}
-        {isClickable && (
-          <div className="absolute bottom-2 left-0 right-0 text-center pointer-events-none">
-            <div className="text-xs text-white font-semibold bg-info-strong-hover/75 rounded px-2 py-1 inline-block">
-              Draw
-            </div>
-          </div>
-        )}
+        {/* The face-down card is decorative: the button above carries the name. */}
+        <div className={`deck__card ${showDrawnCard ? "deck__card--under" : ""}`} aria-hidden="true">
+          <Card isRevealed={false} />
+        </div>
+        {drawable && showCaption && <span className="pile-caption pile-caption--draw">TAP TO DRAW</span>}
       </div>
 
-      {/* Drawn Card - positioned on top of deck with flip animation */}
+      {/* Drawn card: on top of the deck, swipe right to discard */}
       {showDrawnCard && drawnCard && (
-        <div 
-          className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center animate-cardFlip z-30 pointer-events-none"
-          style={{
-            transformStyle: "preserve-3d",
-            perspective: "1000px",
-          }}
-        >
-          <div className="pointer-events-auto">
-            <Card
-              suit={drawnCard.suit}
-              rank={drawnCard.rank}
-              isRevealed={true}
-              isSelected={false}
-              swipeable={isPlayerTurn && canDiscardDrawnCard}
-              onSwipeDown={isPlayerTurn && canDiscardDrawnCard ? onDrawnCardSwipe : undefined}
-            />
-          </div>
+        <div className="deck__drawn animate-cardFlip">
+          <Card
+            suit={drawnCard.suit}
+            rank={drawnCard.rank}
+            isRevealed={true}
+            isSelected={false}
+            swipeable={isPlayerTurn && canDiscardDrawnCard}
+            onSwipeDown={isPlayerTurn && canDiscardDrawnCard ? onDrawnCardSwipe : undefined}
+          />
         </div>
       )}
     </div>

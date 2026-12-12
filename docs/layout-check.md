@@ -17,7 +17,7 @@ The board marks its blocks with data attributes (all set in `client/src/componen
 | `[data-own-panel]` | your hand panel: label, 2x2 hand, Declare. Its `--card-w` is the formula's `youCardW` |
 | `.uniform-card, .revealed-card-size` | every card box (face-down and face-up) |
 | `.end-panel` | the round-over results panel (side panel or bottom sheet) |
-| `[data-fit]` | the board root; `data-fit` is `strict`, `relaxed` or `overflow` (see `DESIGN.md`) |
+| `[data-fit]` | the board root; `data-fit` is `strict`, `phone`, `relaxed` or `overflow` (see `DESIGN.md`) |
 | `.wr-seat` | a seat circle in the waiting room (decoration, but it must not be cut off) |
 
 Checks:
@@ -151,7 +151,7 @@ Run this in the browser console, or through `evaluate_script` / `browser_evaluat
 What the fields mean:
 
 - `vp`: the viewport you set, so the row is self-describing. `n`: players, counted as seat blocks plus you (0 + 1 in the waiting room, where there are no seat blocks).
-- `fit`: `strict`, `relaxed` or `overflow` from the board's `data-fit` (null outside the table). `overflow` is a FAIL at 2 to 6 players, except at game over, where the lower card floor applies and the page must still not scroll.
+- `fit`: `strict`, `phone`, `relaxed` or `overflow` from the board's `data-fit` (null outside the table). `overflow` is a FAIL at 2 to 6 players, except at game over, where the lower card floor applies and the page must still not scroll.
 - `oppW`, `formulaW`: the first opponent's measured card width and the formula's `cardW` for it. `dW` is the largest difference over all opponents.
 - `clipped`, `overlaps`, `scrollX`, `scrollY`: as defined above.
 

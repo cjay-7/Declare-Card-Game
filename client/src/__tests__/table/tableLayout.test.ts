@@ -2,18 +2,22 @@ import { describe, it, expect } from "vitest";
 import {
   layoutTable,
   layoutTableAnyCount,
+  handoffLayout,
   blockSize,
   deckBlockSize,
   cardH,
   overlaps,
   viewParams,
   MIN_CARD,
+  TAP,
   type Rect,
   type TableLayout,
 } from "../../utils/tableLayout";
 
 // Reference outputs from the handoff (code/tableLayout.ts comments + DESIGN.md), opponent card
 // width for n = 2..6 and your own card width. Tolerance 2px as in the acceptance checklist.
+// These pin the handoff search itself (handoffLayout); what layoutTable returns on phones may be
+// larger (D5 / D6), see PHONE_REFERENCE below.
 const REFERENCE: Array<[number, number, number[], number]> = [
   [390, 844, [70, 70, 54, 54, 54], 70],
   [360, 740, [65, 65, 47, 47, 43], 65],
@@ -28,11 +32,17 @@ describe("tableLayout reference outputs (handoff v2)", () => {
   for (const [W, H, widths, you] of REFERENCE) {
     widths.forEach((expected, i) => {
       const n = i + 2;
-      it(`${W}x${H} n=${n} -> opponent ${expected}px, you ${you}px (strict pass)`, () => {
+      it(`${W}x${H} n=${n} -> opponent ${expected}px, you ${you}px (handoff search)`, () => {
+        const r = handoffLayout(W, H, n);
+        expect(r).not.toBeNull();
+        expect(Math.abs(r!.cardW - expected)).toBeLessThanOrEqual(2);
+        expect(r!.youCardW).toBe(you);
+        expect(r!.fit).toBe("strict");
+      });
+      it(`${W}x${H} n=${n}: layoutTable never gives smaller opponent cards than the handoff`, () => {
         const r = layoutTable(W, H, n);
-        expect(Math.abs(r.cardW - expected)).toBeLessThanOrEqual(2);
-        expect(r.youCardW).toBe(you);
-        expect(r.fit).toBe("strict");
+        expect(r.cardW).toBeGreaterThanOrEqual(expected - 2);
+        expect(r.fit).not.toBe("overflow");
       });
     });
   }
@@ -40,6 +50,10 @@ describe("tableLayout reference outputs (handoff v2)", () => {
   it("the DESIGN.md table: phone / tablet / desktop", () => {
     const pick = (W: number, H: number) => [2, 3, 4, 5, 6].map((n) => layoutTable(W, H, n).cardW);
     expect(pick(390, 844)).toEqual([70, 70, 54, 54, 54]);
+    // 360x740: D5 lifts n=4 from 47 to 49 and n=6 from 43 to 47 (the piles leave the centre line)
+    expect(pick(360, 740)).toEqual([65, 65, 49, 47, 47]);
+    // 360x640: D5 lifts n=4 from 47 to 49; D6 lifts n=5 and n=6 from 41 to the 44px tap size
+    expect(pick(360, 640)).toEqual([51, 51, 49, 44, 44]);
     expect(pick(1180, 820)).toEqual([76, 90, 76, 90, 76]);
     expect(pick(1440, 900)).toEqual([88, 99, 88, 99, 88]);
   });
@@ -109,12 +123,60 @@ describe("tableLayout invariants, n = 2..6", () => {
           for (let j = i + 1; j < all.length; j++) expect(overlaps(all[i], all[j])).toBe(false);
         expect(seats).toHaveLength(n - 1);
         expect(r.cardW).toBeGreaterThanOrEqual(MIN_CARD);
+        // every opponent card is a tap target (Q / K / 9 / 10 / eliminate): >= 44px on every grid size
+        expect(r.cardW).toBeGreaterThanOrEqual(TAP);
         expect(r.deck.cardW).toBeGreaterThanOrEqual(MIN_CARD);
         expect(r.youCardW).toBeGreaterThanOrEqual(r.cardW);
         expect(r.youCardW).toBeGreaterThanOrEqual(MIN_CARD);
       });
     }
   }
+});
+
+// Phones (portrait, < 768px wide): D5 and D6 change the result only where they help, and never
+// shrink the piles below what the handoff search gave them.
+const PHONE_REFERENCE: Array<[number, number, number, number, TableLayout["fit"]]> = [
+  // W, H, n, opponent card, fit
+  [360, 740, 4, 49, "phone"], // handoff 47: the piles move beside the top seat
+  [360, 740, 6, 47, "phone"], // handoff 43
+  [360, 640, 4, 49, "phone"], // handoff 47
+  [375, 667, 4, 52, "phone"], // handoff 50
+  [360, 640, 5, 44, "relaxed"], // was 41 (handoff: none): your hand gives 6px so theirs reach TAP
+  [360, 640, 6, 44, "relaxed"], // was 41
+  [390, 844, 6, 54, "strict"], // width-bound: three 2-card columns already fill 390px
+];
+
+describe("phone passes (D5 piles off the centre line, D6 tap-size opponents)", () => {
+  it.each(PHONE_REFERENCE)("%ix%i n=%i -> opponent %ipx (%s)", (W, H, n, w, fit) => {
+    const r = layoutTable(W, H, n);
+    expect(r.cardW).toBe(w);
+    expect(r.fit).toBe(fit);
+  });
+
+  it("D5 never shrinks the pile card below the handoff's pile card", () => {
+    for (const [W, H] of VIEWPORTS) {
+      for (let n = 2; n <= 6; n++) {
+        const r = layoutTable(W, H, n);
+        if (r.fit !== "phone") continue;
+        const h = handoffLayout(W, H, n)!;
+        expect(r.cardW).toBeGreaterThan(h.cardW);
+        expect(r.deck.cardW).toBeGreaterThanOrEqual(h.deck.cardW);
+        expect(r.youCardW).toBe(h.youCardW);
+      }
+    }
+  });
+
+  it("D5 is phones only: landscape tablets and desktops keep the handoff result", () => {
+    for (const [W, H] of [[1180, 820], [1280, 720], [1440, 900], [820, 1180]] as const)
+      for (let n = 2; n <= 6; n++) expect(layoutTable(W, H, n).fit).not.toBe("phone");
+  });
+
+  it("D6 keeps your own cards at least as big as theirs and the pile at TAP or more", () => {
+    const r = layoutTable(360, 640, 6);
+    expect(r.youCardW).toBeGreaterThanOrEqual(r.cardW);
+    expect(r.youCardW).toBeLessThan(viewParams(360, 640).youW);
+    expect(r.deck.cardW).toBeGreaterThanOrEqual(TAP);
+  });
 });
 
 describe("local deviations only apply where the handoff formula does not fit", () => {

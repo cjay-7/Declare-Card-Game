@@ -198,13 +198,18 @@ Declare supports **2 to 6 players**; the server refuses a seventh (`This table i
 All sizes come from one pure function, `layoutTable(width, height, players)` in `client/src/utils/tableLayout.ts`. `GameBoard.tsx` measures the board (ResizeObserver, falling back to the window size) and calls it on every resize; there are no breakpoints in the table itself. It returns the opponent card width, your card width, every seat centre, the pile position and your hand panel rect.
 
 - **Every hand is always a 2×2 grid.** Only its size changes.
-- **Cards are as big as the screen allows.** Opponent card width is the largest that fits without overlap (blocks keep an 8px gap), capped at your own card width, floor 40px (`MIN_CARD`).
+- **Cards are as big as the screen allows.** Opponent card width is the largest that fits without overlap (blocks keep an 8px gap), capped at your own card width, floor 40px (`MIN_CARD`), and lifted to 44px (`TAP`) wherever your own hand can give the room.
 - **Narrow / portrait screens:** your hand panel spans the full width at the bottom; opponents fill the area above.
 - **Landscape tablets & desktops** (`W >= 768` and `W > 1.1 * H`): your hand panel is centred at the bottom and your two neighbours sit *beside* it (`flank`), like a real table.
 - **Draw + discard** sit centred in the middle of the table, at the free spot nearest the vertical centre. The deck itself is the draw button: on your turn it gets `--glow-draw` and a marigold `TAP TO DRAW` caption. There is no Draw button. A one-line chip under the piles carries the step hint, "{name} is choosing…" for the active opponent, or the last event.
 - **Your hand panel:** `[label] [2×2 hand] [round DECLARE]`. On your turn the label reads `YOUR TURN` (Bowlby, marigold, coral shadow) and the panel border is marigold; otherwise it reads `YOU`, with a muted `outline` border and Declare disabled. Under the label it shows `{n} cards` (for example `4 cards`). This replaces the handoff's "n of 4 known".
 - **Other players' turns:** their name plate turns marigold, their grid gets the glow ring.
 - **Turn clock** (`TurnTimer`): the server times each step of a turn (30s to draw or declare, 20s to keep or discard, 30s to use a power) and acts when it runs out. The seconds left show under `YOUR TURN` on my turn (inside the Use / Skip power panel while it covers my panel), and as a small ink pill on the active opponent's name plate. It adds no layout row. `on-surface` text, switching to `error` with a warning icon below 6 seconds; no animation. `role="timer"` with a name like "12 seconds left to draw". Auto actions show in the event chip as "Time's up: …".
+- **Close-ups for cards you must read** (`CardCloseUp.tsx`): opponents' cards can be 44px wide on a small phone (about 28px at round over), so a card you need to read is also shown large. They never show a card the board does not already show face up.
+  - *9/10 peek*: the peeked card also appears in a callout centred on the piles (ink panel, 2px `power-spy` border, "Name's card 3" with the eye icon, the card at 30% of the board width, 88–140px, and its spoken name under it). It is `role="status"` and does not take focus; Escape or its 44px Close button dismisses it, and the card stays face up in its seat until the game hides it.
+  - *King*: the existing King dialog already shows both cards at 72px.
+  - *Round over*: each opponent's revealed hand is one button ("Show Maya's cards larger"); it opens a cream dialog (the score dialog's look) with the 2×2 hand at 88–120px and "Name's cards · total" as its title. Focus moves to Close, Tab stays inside, Escape or Close shuts it and focus returns to the hand.
+  - No animation of their own, so reduced motion changes nothing.
 - **The page never scrolls and no card is clipped** at 2–6 players. The page is one viewport (`.table-root`, `overflow: hidden`).
 
 ### What the code does beyond the handoff formula
@@ -212,15 +217,18 @@ All sizes come from one pure function, `layoutTable(width, height, players)` in 
 The strict search in `tableLayout.ts` is the handoff code unchanged, so every reference output still holds. When it finds nothing at 40px or more, the handoff falls back to the minimum size and lets the page scroll; the app must never scroll, so the file adds fallbacks, reported in `layout.fit` (also written to the board as `data-fit`):
 
 - `strict`: the handoff search.
+- `phone`: portrait phones (< 768px wide) only. Even when the handoff search fits, the piles may leave the centre line, and shrink in 4px steps but never below the pile card the handoff search gave, when that gives the opponents bigger cards. Your hand is unchanged. For example 360×740 at 6 players goes from 43px to 47px, 360×640 at 4 players from 47px to 49px.
 - `relaxed`: the piles may sit anywhere (not only on the centre line) and may shrink to the floor; with 6 players the two upper side seats may move up into the top row when they clear it sideways; your own hand may shrink in 2px steps, never below the floor. This fixes short windows such as 1024×600 and 800×480, and 390×700 and 360×640 at 6 players.
+- Tap size: when the result's opponent cards are under 44px (`TAP`, the touch-target rule; opponents' cards are tapped for 9/10, Queen, King and eliminate), your own hand shrinks in 2px steps, never below 44px, until theirs and the pile reach 44px, with the pile no smaller than before. 360×640 at 5 and 6 players: 41px to 44px (your cards 65px to 59px). Reported as `relaxed`.
 - `overflow`: nothing fits; the cards drop to the floor on a larger virtual table and the caller must cope. Only reachable below roughly 360×425 at 6 players, and for 7–8 players (`layoutTableAnyCount`, best effort, no promise).
 - Round over passes a lower floor (`minCard`, 20px in `GameBoard.tsx`) because the hands are display only and nobody taps them.
 
-Reference opponent card widths for 2/3/4/5/6 players (your card width in brackets), asserted in `client/src/__tests__/table/tableLayout.test.ts`:
+Reference opponent card widths for 2/3/4/5/6 players (your card width in brackets), asserted in `client/src/__tests__/table/tableLayout.test.ts`. These are what `layoutTable` returns; the handoff search alone gave 360×740 `65 65 47 47 43` and 360×640 `51 51 47 41 41` (`handoffLayout`, also asserted):
 
 | Viewport | 2 | 3 | 4 | 5 | 6 | you |
 |---|---|---|---|---|---|---|
-| 360×740 small phone | 65 | 65 | 47 | 47 | 43 | 65 |
+| 360×640 short phone | 51 | 51 | 49 | 44 | 44 | 65 (59 at 5–6 players) |
+| 360×740 small phone | 65 | 65 | 49 | 47 | 47 | 65 |
 | 390×844 phone | 70 | 70 | 54 | 54 | 54 | 70 |
 | 820×1180 tablet portrait | 96 | 96 | 96 | 96 | 90 | 96 |
 | 1180×820 tablet landscape | 76 | 90 | 76 | 90 | 76 | 90 |

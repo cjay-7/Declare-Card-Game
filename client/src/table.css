@@ -165,11 +165,24 @@
   gap: 6px;
 }
 .seat-block__hand {
+  position: relative;
   padding: 3px;
   border-radius: calc(var(--card-w) / 8 + 3px);
   transition: box-shadow 300ms ease;
 }
 .seat-block[data-active="true"] .seat-block__hand { box-shadow: var(--glow-draw); }
+/* Round over: the whole revealed hand is one button that opens it large (CardCloseUp). */
+.seat-block__zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+.seat-block__zoom:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .seat-block .player-info { max-width: 100%; min-width: 0; display: flex; justify-content: center; }
 .seat-block .name-plate {
   height: 22px;
@@ -520,3 +533,89 @@
 .table-chip[data-power="seen"] { --chip-color: var(--power-seen); }
 .table-chip[data-power="zero"] { --chip-color: var(--power-zero); }
 
+
+/* ---- Close-ups (CardCloseUp): a peeked opponent card, large, near the table centre ---- */
+
+.closeup {
+  position: absolute;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--power-spy);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--on-surface);
+  box-shadow: 0 5px 0 var(--zone);
+}
+.closeup__head {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+}
+.closeup__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.closeup__title svg { flex: none; color: var(--power-spy); }
+.closeup__close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid var(--outline);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+.closeup__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.closeup__card { display: flex; justify-content: center; }
+.closeup__caption {
+  height: 20px;
+  margin-top: -4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--on-surface-variant);
+}
+
+/* Round over: one opponent's revealed hand, large, in a cream dialog (end-dialog look) */
+.closeup-dialog { width: auto; max-width: min(42rem, 100%); }
+.closeup-dialog__head { margin-bottom: 12px; }
+.closeup-dialog__grid {
+  display: grid;
+  grid-template-columns: repeat(2, var(--card-w));
+  gap: 12px;
+  justify-content: center;
+}
+.closeup-dialog__gone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px dashed var(--outline);
+  border-radius: calc(var(--card-w) / 12);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.closeup-dialog__actions { display: flex; justify-content: center; margin-top: 12px; }

@@ -45,4 +45,4 @@ There are two card skins:
 
 ## Deployment
 
-`render.yaml` describes a Render deployment; see `ONLINE_DEPLOYMENT_PLAN.md` for the plan and its caveats.
+`render.yaml` describes a Render deployment of the server and its database; see `ONLINE_DEPLOYMENT_PLAN.md`.

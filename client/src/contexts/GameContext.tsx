@@ -879,9 +879,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     }
 
     console.log(`[${currentPlayerId}] Confirming King power swap`);
+    // The server reads the pair at the top level (card1PlayerId, card1Index, ...); sending
+    // it only nested under swapData made every confirm fail with "Card owner not found"
     socket.emit("confirm-king-power-swap", {
       roomId,
       playerId: myPlayer.id,
+      ...kingPowerReveal.swapData,
       swapData: kingPowerReveal.swapData,
     });
 

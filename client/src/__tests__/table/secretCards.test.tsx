@@ -5,17 +5,18 @@ import { render, screen, within, act } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { handlers, fakeSocket } = vi.hoisted(() => {
+const { handlers, fakeSocket, emitted } = vi.hoisted(() => {
   const handlers = new Map<string, (data: unknown) => void>();
+  const emitted: Array<[string, Record<string, unknown>]> = [];
   const fakeSocket = {
     on: (ev: string, fn: (data: unknown) => void) => handlers.set(ev, fn),
     off: (ev: string) => handlers.delete(ev),
-    emit: () => {},
+    emit: (ev: string, data: Record<string, unknown>) => emitted.push([ev, data]),
     getId: () => "me",
     getCurrentPlayer: () => "me",
     getMode: () => "real",
   };
-  return { handlers, fakeSocket };
+  return { handlers, fakeSocket, emitted };
 });
 vi.mock("../../socket", () => ({ default: fakeSocket }));
 
@@ -52,7 +53,7 @@ function stateFor({ firstCardDrawn = true, gameStatus = "playing", myHand, opHan
 }
 
 function Table() {
-  const { gameState, drawnCard } = useGameContext();
+  const { gameState, drawnCard, setRoomId, handleConfirmKingPowerSwap } = useGameContext();
   if (!gameState) return null;
   const ended = gameState.gameStatus === "ended";
   const [me, op] = gameState.players;
@@ -60,6 +61,8 @@ function Table() {
     <>
       <HandGrid cards={me.hand} playerId="me" isCurrentPlayer label="Your cards" revealAll={ended} />
       <HandGrid cards={op.hand} playerId="op" isCurrentPlayer={false} label="Opp's cards" revealAll={ended} />
+      <button type="button" onClick={() => { setRoomId("R1"); }}>set room</button>
+      <button type="button" onClick={handleConfirmKingPowerSwap}>confirm king</button>
       <Deck cardsRemaining={(gameState as { deckCount?: number }).deckCount ?? 0} drawnCard={drawnCard} />
     </>
   );
@@ -77,6 +80,7 @@ const names = (label: string) =>
 
 beforeEach(() => {
   handlers.clear();
+  emitted.length = 0;
   render(
     <GameProvider>
       <Table />
@@ -145,5 +149,22 @@ describe("table renders from redacted state and one-off events", () => {
     );
     expect(names("Your cards")).toEqual(["Ace of hearts", "4 of hearts", "King of spades"]);
     expect(names("Opp's cards")).toEqual(["2 of clubs", "3 of clubs", "Queen of hearts", "Jack of spades"]);
+  });
+
+  it("confirming a King swap sends the previewed pair at the top level", () => {
+    fire("game-state-update", stateFor());
+    act(() => screen.getByRole("button", { name: "set room" }).click());
+    const swapData = { card1PlayerId: "op", card1Index: 1, card2PlayerId: "me", card2Index: 0 };
+    fire("king-power-preview", {
+      powerUserId: "me",
+      powerUserName: "Me",
+      card1: { card: face("o1", "Q", "hearts"), playerId: "op", playerName: "Opp", cardIndex: 1 },
+      card2: { card: face("m0", "3", "clubs"), playerId: "me", playerName: "Me", cardIndex: 0 },
+      message: "swap?",
+      swapData,
+    });
+    act(() => screen.getByRole("button", { name: "confirm king" }).click());
+    const sent = emitted.find(([ev]) => ev === "confirm-king-power-swap")?.[1];
+    expect(sent).toMatchObject({ roomId: "R1", ...swapData });
   });
 });

@@ -1674,14 +1674,13 @@ io.on("connection", (socket) => {
   // Handle confirming King power swap after preview
   onSeated(
     "confirm-king-power-swap",
-    ({
-      roomId,
-      playerId,
-      card1PlayerId,
-      card1Index,
-      card2PlayerId,
-      card2Index,
-    }) => {
+    (payload) => {
+      // Older clients sent the pair only nested under swapData
+      const pair = payload.card1PlayerId === undefined && payload.swapData && typeof payload.swapData === "object"
+        ? payload.swapData
+        : payload;
+      const { roomId, playerId } = payload;
+      const { card1PlayerId, card1Index, card2PlayerId, card2Index } = pair;
       const room = rooms[roomId];
       if (!room || room.gameStatus !== "playing") return;
 

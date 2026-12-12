@@ -340,7 +340,8 @@ describe("peeks travel only to the peeker", () => {
     for (const got of await Promise.all(others)) assert.equal(got.length, 0);
 
     const done = nextEvent(b, "power-swap-completed");
-    a.emit("confirm-king-power-swap", { roomId: g.id, ...swap });
+    // The pair nested under swapData (what older clients send) is accepted too
+    a.emit("confirm-king-power-swap", { roomId: g.id, swapData: swap });
     const msg = await done;
     assert.equal(msg.power, "K");
     await sleep(150);

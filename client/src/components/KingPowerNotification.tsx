@@ -5,15 +5,21 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useGameContext } from "../contexts/GameContext";
 import Card from "./Card";
 import { Icon } from "./Icon";
+import type { TurnTimerInfo } from "../models/Game";
 import "./gameEnd.css";
 
-// Seconds the King player has to decide before the swap is cancelled
+// Fallback when the server sends no power clock: seconds to decide before the swap is cancelled
 const DECISION_SECONDS = 30;
 
 const FOCUSABLE = "button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])";
 
 const KingPowerDialog: React.FC = () => {
-  const { kingPowerReveal, handleConfirmKingPowerSwap, handleCancelKingPowerSwap } = useGameContext();
+  const { kingPowerReveal, handleConfirmKingPowerSwap, handleCancelKingPowerSwap, gameState } =
+    useGameContext();
+  // The server's power clock covers choosing, selecting and this preview. When it is present the
+  // dialog shows that clock, and the server (not this dialog) ends the power when it runs out.
+  const turnTimer = (gameState as { turnTimer?: TurnTimerInfo | null } | null | undefined)?.turnTimer;
+  const serverClock = turnTimer?.phase === "power" ? turnTimer : null;
   const [timeLeft, setTimeLeft] = useState(DECISION_SECONDS);
   const dialogRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -69,18 +75,21 @@ const KingPowerDialog: React.FC = () => {
     return () => document.removeEventListener("keydown", onKey);
   }, [showConfirmation, cancel]);
 
-  // Countdown in whole seconds; auto-cancel at zero
+  // Countdown in whole seconds, anchored to the server clock when there is one (re-anchored on
+  // every new clock object); without a server clock, a local 30 s that auto-cancels at zero.
+  const serverRemainingMs = serverClock?.remainingMs;
   useEffect(() => {
     if (!showConfirmation) return;
-    setTimeLeft(DECISION_SECONDS);
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
+    const endsAt = Date.now() + (serverRemainingMs ?? DECISION_SECONDS * 1000);
+    const tick = () => setTimeLeft(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 250);
     return () => clearInterval(timer);
-  }, [showConfirmation]);
+  }, [showConfirmation, serverClock, serverRemainingMs]);
+  const serverOwnsClock = !!serverClock;
   useEffect(() => {
-    if (showConfirmation && timeLeft === 0) cancel();
-  }, [showConfirmation, timeLeft, cancel]);
+    if (showConfirmation && timeLeft === 0 && !serverOwnsClock) cancel();
+  }, [showConfirmation, timeLeft, serverOwnsClock, cancel]);
 
   if (!kingPowerReveal) return null;
   const { card1, card2 } = kingPowerReveal;

@@ -112,6 +112,23 @@ describe("KingPowerNotification dialog", () => {
     expect(cancelSwap).toHaveBeenCalled();
   });
 
+  it("counts down from the server's power clock, not a fresh 30 s", () => {
+    ctx.gameState = { turnTimer: { phase: "power", playerId: "me", durationMs: 30000, remainingMs: 12400 } };
+    render(<Harness />);
+    const text = () => screen.getByText(/Auto-cancels in/).textContent ?? "";
+    expect(text()).toMatch(/13 seconds/);
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(text()).toMatch(/10 seconds/);
+    // The server ends the power (and closes the dialog); the client does not race it with a cancel
+    act(() => {
+      vi.advanceTimersByTime(15000);
+    });
+    expect(cancelSwap).not.toHaveBeenCalled();
+    ctx.gameState = undefined;
+  });
+
   it("has no raw rgba/hex colours in its source", () => {
     const src = read("components/KingPowerNotification.tsx");
     expect(src).not.toMatch(/rgba?\(/);

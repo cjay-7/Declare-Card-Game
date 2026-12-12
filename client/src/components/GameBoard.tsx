@@ -220,9 +220,12 @@ function stepHint(args: {
         return { text: `Tap two cards to swap them unseen (${swapCount}/2 selected)`, power, icon };
       case "K":
         return {
-          text: `Tap two cards to swap; both are visible to ALL players (${swapCount}/2 selected)`,
+          // The server sends the King preview to the power holder only
+          // (socket.emit king-power-preview), so the copy promises nothing
+          // about other players seeing the cards.
+          text: `Tap two cards: you see both, then choose to swap (${swapCount}/2 selected)`,
           power: "seen",
-          icon: "warning",
+          icon,
         };
       default:
         return { text: `Use your ${activePower} power`, power, icon };

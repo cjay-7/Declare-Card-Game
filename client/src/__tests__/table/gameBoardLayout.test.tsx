@@ -152,11 +152,12 @@ describe("the step hint is one line under the piles and wins over the event chip
     expect(screen.getByText("Tap two cards to swap them unseen (1/2 selected)")).toBeInTheDocument();
   });
 
-  it("King in use: warns that both cards are visible to ALL players", () => {
+  it("King in use: says only you see both cards (the server previews to the holder only)", () => {
     setScenario({ players: 3, activePower: "K", usingPower: true });
     mount();
-    const hint = screen.getByText(/visible to ALL players \(0\/2 selected\)/);
+    const hint = screen.getByText("Tap two cards: you see both, then choose to swap (0/2 selected)");
     expect(hint.closest("[data-chip]")).toHaveAttribute("data-power", "seen");
+    expect(screen.queryByText(/ALL players/)).toBeNull();
   });
 
   it("peek powers name the target", () => {

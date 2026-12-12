@@ -361,6 +361,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setLastAction(updatedState.lastAction);
       }
 
+      // My turn clock ran out and the server acted for me: drop the local copy of
+      // what it took away (the drawn card it discarded, the King swap it cancelled)
+      const autoMine =
+        updatedState.lastAction?.auto && updatedState.lastAction.playerId === socket.getId()
+          ? updatedState.lastAction.type
+          : null;
+      if (autoMine === "discard-drawn") setDrawnCard(null);
+      if (autoMine === "skip-power") setKingPowerReveal(null);
+
       // Clear elimination selection if game state changes
       if (eliminationCardSelection?.isActive) {
         setEliminationCardSelection(null);

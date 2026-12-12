@@ -37,6 +37,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
     gameState,
     selectedCard,
     temporaryRevealedCards,
+    temporaryRevealedCardData,
     opponentRevealedCard,
     swapSelections,
     drawnCard,
@@ -204,10 +205,11 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         // Determine if this card should be revealed
         // Logic for CURRENT PLAYER: Start with cards 3&4 visible, hide ALL cards after first draw, only show via powers/temporary reveals
         // Logic for OPPONENTS: ONLY show cards revealed by powers, NEVER show isRevealed cards
-        const shouldReveal = revealAll || (isCurrentPlayer
+        const isStartingCard = index === 2 || index === 3;
+        const wantsReveal = revealAll || (isCurrentPlayer
           ? // Current player logic
-            (card.isRevealed && !(index >= 2 && hasDrawnFirstCard)) || // Show revealed cards, but hide initial cards 3&4 after first draw
-            (index >= 2 && !hasDrawnFirstCard) || // Cards 3 & 4 visible only before first draw
+            (card.isRevealed && !(isStartingCard && hasDrawnFirstCard)) || // Show revealed cards, but hide initial cards 3&4 after first draw
+            (isStartingCard && !hasDrawnFirstCard) || // Cards 3 & 4 visible only before first draw
             temporaryRevealedCards.includes(index) // Temporary power reveals
           : // Opponent logic - ONLY show power-revealed cards
             (opponentRevealedCard?.playerId === playerId &&
@@ -273,10 +275,17 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           opponentRevealedCard?.playerId === playerId &&
           opponentRevealedCard?.cardIndex === index;
 
-        // Use the revealed card data for opponent cards
+        // A peeked face comes from the peek event, never from the hand in the game state
+        // (the server sends face-down cards without rank or suit)
+        const peekedOwnCard =
+          isCurrentPlayer && temporaryRevealedCards.includes(index)
+            ? temporaryRevealedCardData?.[index]
+            : undefined;
         const displayCard = isTemporarilyRevealedOpponentCard
           ? opponentRevealedCard.card
-          : card;
+          : peekedOwnCard ?? card;
+        // Nothing to show face up without a face: stay face down
+        const shouldReveal = wantsReveal && !!displayCard.rank && !!displayCard.suit;
 
         return (
           <div

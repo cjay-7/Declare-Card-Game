@@ -520,8 +520,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   // Check if game has ended
   const gameEnded = gameState?.gameStatus === "ended";
 
-  // Get remaining deck size
-  const deckSize = gameState?.deck.length || 0;
+  // Remaining deck size: the server sends deckCount (the deck itself is never sent)
+  const deckCount = (gameState as { deckCount?: number } | null)?.deckCount;
+  const deckSize = typeof deckCount === "number" ? deckCount : gameState?.deck.length || 0;
 
   // Every player that's not the current player, in turn order after me
   const allPlayers = gameState?.players || [];

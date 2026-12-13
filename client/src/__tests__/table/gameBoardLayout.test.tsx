@@ -191,6 +191,20 @@ describe("power available: the PowerPanel sits inside my panel", () => {
     expect(panel).toHaveAttribute("data-power", "seen");
     expect(screen.getByRole("button", { name: "Draw a card" })).toHaveAttribute("aria-disabled", "true");
   });
+  it("takes the Declare slot and never covers my hand, so eliminations stay open", () => {
+    setScenario({ activePower: "9", topDiscard: card("t", "9", "hearts") });
+    const { container } = mount();
+    const panel = container.querySelector(".power-panel")!;
+    const slot = container.querySelector(".own-panel__declare")!;
+    expect(slot.contains(panel)).toBe(true);
+    expect(panel).toHaveAttribute("data-compact");
+    expect(screen.queryByRole("button", { name: "Declare" })).toBeNull();
+    // Nothing overlays the hand: the old full-panel cover is gone.
+    expect(container.querySelector(".own-panel__power")).toBeNull();
+    const hand = container.querySelector(".own-panel__hand")!;
+    expect(hand.contains(panel)).toBe(false);
+    expect(hand.querySelectorAll("button[aria-label^='Eliminate']").length).toBeGreaterThan(0);
+  });
 });
 
 describe("round over", () => {

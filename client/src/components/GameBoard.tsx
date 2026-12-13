@@ -781,7 +781,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           }}
         >
           <div className="own-panel__label">
-            <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} timer={powerAvailable ? null : turnTimer} myId={myPlayer?.id} />
+            <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} timer={turnTimer} myId={myPlayer?.id} />
             <YouLabel cardCount={activeCardCount} showYou={gameEnded || !isPlayerTurn} />
           </div>
           <div className="own-panel__hand">
@@ -800,23 +800,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               />
             )}
           </div>
-          <div className="own-panel__declare">
-            {!gameEnded && (
-              <DeclareButton onDeclare={handleDeclare} disabled={!canDeclare} size={declareSize} />
-            )}
-          </div>
-          {/* Power available: the decision covers my panel (the hand is not needed until Use power) */}
-          {powerAvailable && activePower && (
-            <div className="own-panel__power">
+          {/* Power available: Use / Skip take the Declare slot, so my hand stays open for eliminations. */}
+          <div className="own-panel__declare" data-power-slot={powerAvailable && activePower ? "" : undefined}>
+            {powerAvailable && activePower ? (
               <PowerPanel
+                compact
                 power={(powerKind === "plain" ? "seen" : powerKind) as PowerKind}
                 rank={activePower}
                 onUse={() => handleActivatePower(activePower)}
                 onSkip={() => handleSkipPower(activePower)}
                 timer={turnTimer}
               />
-            </div>
-          )}
+            ) : (
+              !gameEnded && <DeclareButton onDeclare={handleDeclare} disabled={!canDeclare} size={declareSize} />
+            )}
+          </div>
         </div>
       </div>
 

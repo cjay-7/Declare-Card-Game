@@ -51,6 +51,20 @@
 .power-panel__btn--use { background: var(--cream); }
 .power-panel__btn--skip { background: transparent; }
 .power-panel__btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Compact: fills the Declare button's slot, stacked, so the hand beside it stays tappable. */
+.power-panel[data-compact] {
+  width: 100%;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+.power-panel[data-compact] .power-panel__head { flex-direction: column; gap: 2px; font-size: 12px; }
+.power-panel[data-compact] { min-width: 0; }
+.power-panel[data-compact] .power-panel__label { font-size: 11px; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+.power-panel[data-compact] .power-panel__rank { margin-left: 0; font-size: 12px; }
+.power-panel[data-compact] .power-panel__actions { flex-direction: column; gap: 6px; }
+.power-panel[data-compact] .power-panel__btn { font-size: 12px; line-height: 1.1; padding: 2px 4px; border-radius: 10px; }
 
 .turn-banner {
   font-family: var(--font-display);

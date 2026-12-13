@@ -87,13 +87,14 @@ describe("Time's up event chips", () => {
 });
 
 describe("power decision", () => {
-  it("the clock moves into the Use / Skip panel (one timer, not one hidden under the panel)", () => {
+  it("the clock stays under YOUR TURN beside the compact Use / Skip slot (one timer)", () => {
     setScenario({ activePower: "9" });
     withTimer({ phase: "power", playerId: "me", durationMs: 30000, remainingMs: 27000 });
     mount();
     const timers = screen.getAllByRole("timer");
     expect(timers).toHaveLength(1);
     expect(timers[0]).toHaveAccessibleName("27 seconds left to use your power");
-    expect(timers[0].closest(".power-panel")).not.toBeNull();
+    expect(timers[0].closest(".power-panel")).toBeNull();
+    expect(timers[0].closest(".own-panel__label")).not.toBeNull();
   });
 });

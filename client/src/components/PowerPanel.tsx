@@ -20,23 +20,28 @@ export interface PowerPanelProps {
   rank: string;
   onUse: () => void;
   onSkip: () => void;
-  /** The power phase clock; the panel covers my label, so the clock moves in here. */
+  /** The power phase clock (shown on the plate; the compact layout leaves it on the turn banner). */
   timer?: TurnTimerInfo | null;
+  /** Compact: stacked to fit the Declare button's slot, so the hand beside it stays usable. */
+  compact?: boolean;
 }
 
-export const PowerPanel: React.FC<PowerPanelProps> = ({ power, rank, onUse, onSkip, timer }) => {
+export const PowerPanel: React.FC<PowerPanelProps> = ({ power, rank, onUse, onSkip, timer, compact = false }) => {
   const { label, icon } = META[power];
   return (
     <div
       className="power-panel"
       data-power={power}
+      data-compact={compact ? "" : undefined}
+      role="group"
+      aria-label={`${label} power (${rank})`}
       style={{ ["--power-color" as string]: `var(--power-${power})` }}
     >
       <div className="power-panel__head">
         <Icon name={icon} size={18} />
         <span className="power-panel__label">{label}</span>
         <span className="power-panel__rank">{rank}</span>
-        {timer && timer.phase === "power" && <TurnTimer timer={timer} mine variant="plate" />}
+        {!compact && timer && timer.phase === "power" && <TurnTimer timer={timer} mine variant="plate" />}
       </div>
       <div className="power-panel__actions">
         <button type="button" className="power-panel__btn power-panel__btn--use" onClick={onUse}>

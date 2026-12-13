@@ -107,6 +107,8 @@ interface CardProps {
   animate?: CardAnimation;
   onSwipeDown?: () => void;
   swipeable?: boolean;
+  /** The card sits in a hand, where its power does nothing: the face crosses the power out. */
+  powerless?: boolean;
 }
 
 /**
@@ -145,6 +147,7 @@ const Card: React.FC<CardProps> = ({
   animate = "none",
   onSwipeDown,
   swipeable = false,
+  powerless = false,
 }) => {
   const isCardSelected = selected ?? isSelected;
   const isInteractive = !!onClick;
@@ -450,6 +453,7 @@ const Card: React.FC<CardProps> = ({
         rank={rank as CardRank}
         // The card element carries the name; the face is decorative so it is announced once.
         label=""
+        powerless={powerless}
       />
       {targetLabel}
       {swipeable && swipeState && swipeState.currentX - swipeState.startX > 20 && (

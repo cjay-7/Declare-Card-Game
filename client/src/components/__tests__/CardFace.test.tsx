@@ -174,3 +174,25 @@ describe("CardFace", () => {
     });
   });
 });
+
+describe("powerless (a card in a hand)", () => {
+  it("crosses out an action power: label struck, art slashed", () => {
+    const { container } = render(<CardFace suit="spades" rank="Q" powerless />);
+    const face = container.querySelector(".card-face")!;
+    expect(face).toHaveAttribute("data-powerless");
+    expect(container.querySelector(".card-face__slash")).not.toBeNull();
+  });
+  it("leaves plain cards and the red king's zero alone", () => {
+    for (const [suit, rank] of [["hearts", "5"], ["diamonds", "K"]] as const) {
+      const { container, unmount } = render(<CardFace suit={suit} rank={rank} powerless />);
+      expect(container.querySelector(".card-face")).not.toHaveAttribute("data-powerless");
+      expect(container.querySelector(".card-face__slash")).toBeNull();
+      unmount();
+    }
+  });
+  it("a drawn or discarded card keeps its power", () => {
+    const { container } = render(<CardFace suit="clubs" rank="J" />);
+    expect(container.querySelector(".card-face")).not.toHaveAttribute("data-powerless");
+    expect(container.querySelector(".card-face__slash")).toBeNull();
+  });
+});

@@ -320,6 +320,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
                 suit={shouldReveal ? displayCard.suit : undefined}
                 rank={shouldReveal ? displayCard.rank : undefined}
                 isRevealed={shouldReveal}
+                powerless
                 isSelected={
                   (selectedCard?.cardId === card.id && isCurrentPlayer) ||
                   isSelectedForSwap

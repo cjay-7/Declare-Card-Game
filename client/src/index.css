@@ -365,7 +365,25 @@ button[disabled]:not(.declare-button):not(.dc-btn) {
   overflow: hidden;
 }
 .card-face__numeral { font-size: 8em; line-height: 1; color: var(--ink); }
-.card-face__art { width: 12em; height: 12em; min-height: 0; object-fit: contain; }
+.card-face__art { width: 12em; height: 12em; min-height: 0; object-fit: contain; display: block; }
+.card-face__art-box { position: relative; display: block; min-height: 0; }
+/* In a hand the power does nothing (it only works from a discard): cross it out. */
+.card-face[data-powerless] .card-face__label {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.2em;
+}
+.card-face[data-powerless] .card-face__art { opacity: 0.45; filter: grayscale(0.7); }
+.card-face__slash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130%;
+  height: 0.7em;
+  border-radius: 999px;
+  background: var(--ink);
+  transform: translate(-50%, -50%) rotate(-40deg);
+  pointer-events: none;
+}
 .card-face__pts {
   background: var(--ink);
   color: var(--cream);

@@ -84,14 +84,17 @@ export function pointsFor(rank: CardRank, suit: CardSuit): number {
  * compact set.
  * It is decorative: the Card wrapper carries the accessible name.
  */
-const CardFace: React.FC<Pick<CardFaceProps, "suit" | "rank">> = ({ suit, rank }) => {
+const CardFace: React.FC<Pick<CardFaceProps, "suit" | "rank" | "powerless">> = ({ suit, rank, powerless = false }) => {
   const kind = powerKind(rank, suit);
+  // Only an action can be dead in a hand; plain cards have none and a red king's 0 is its score.
+  const crossed = powerless && kind !== "plain" && kind !== "zero";
   const isRedSuit = suit === "hearts" || suit === "diamonds";
 
   return (
     <div
       className="card-face"
       data-power={kind}
+      data-powerless={crossed ? "" : undefined}
       data-frame={isRedSuit ? "red" : "charcoal"}
       style={{ ["--card-frame" as string]: isRedSuit ? "var(--suit-red)" : "var(--card-charcoal)" }}
       aria-hidden="true"
@@ -110,7 +113,10 @@ const CardFace: React.FC<Pick<CardFaceProps, "suit" | "rank">> = ({ suit, rank }
         {kind === "plain" ? (
           <span className="card-face__numeral font-display">{rank}</span>
         ) : (
-          <img className="card-face__art" src={POWER_ART[kind]} alt="" draggable={false} />
+          <span className="card-face__art-box">
+            <img className="card-face__art" src={POWER_ART[kind]} alt="" draggable={false} />
+            {crossed && <span className="card-face__slash" />}
+          </span>
         )}
         <span className="card-face__pts">{pointsFor(rank, suit)} PTS</span>
       </div>

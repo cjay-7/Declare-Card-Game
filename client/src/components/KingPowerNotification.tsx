@@ -98,7 +98,7 @@ const KingPowerDialog: React.FC = () => {
     <div className="king-dialog__side">
       <h3 className="king-dialog__owner">{c.playerName}'s card</h3>
       <div className="king-dialog__card">
-        <Card suit={c.card.suit} rank={c.card.rank} isRevealed={true} isHighlighted={true} animate="reveal" />
+        <Card suit={c.card.suit} rank={c.card.rank} isRevealed={true} isHighlighted={true} animate="reveal" powerless />
       </div>
       <div className="king-dialog__name">
         {c.card.rank} of {c.card.suit}

@@ -8,6 +8,8 @@ export interface CardFaceProps {
   rank: CardRank;
   /** Accessible name, e.g. "Ace of hearts". Skins whose face is an image use it as alt text. */
   label: string;
+  /** In a hand: powers only work from a discard, so the skin crosses the power out. */
+  powerless?: boolean;
 }
 
 /**

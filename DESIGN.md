@@ -177,6 +177,7 @@ Cards are built in `em` so one component scales from the smallest table card to 
 | Rank | Bowlby One, top-left, ink. 2.7em (3.6em in compact) |
 | Suit | **bare glyph, no circle or background**, top-right, in the suit colour (`suit-red-on-field` for hearts/diamonds, `suit-black` ink for clubs/spades), **always exactly the same font-size as the rank** (one shared `--card-rank-size`). The glyphs carry U+FE0E so they never render as emoji |
 | Power label | Space Grotesk 700, caps, 0.08em tracking, no wrap: PEEK YOURS · SPY THEIRS · SKIP NEXT · BLIND SWAP · SEEN SWAP · RED KING · NO POWER. 1em (1.6em in compact) |
+| In a hand (`powerless`) | Powers only work from a discard, so every card in a hand (my hand, seats, peek close-up, hand close-up, King dialog) crosses its power out: label struck through (0.2em), art at 45% opacity and 70% grayscale, and an ink slash (0.7em thick, −40°) across the art. Plain cards and the red king (its 0 is a score, not an action) are unchanged. The drawn card and the discard pile keep their power. |
 | Art | mascot SVG per power (`client/src/assets/cards/*.svg`), 12em square (9.5em in compact) |
 | Points pill | ink pill, cream bold text, e.g. `9 PTS`, `0 PTS`. 0.85em (1.5em in compact) |
 | A–6 | no art: giant Bowlby numeral on `power-plain`, 8em (6em in compact) |

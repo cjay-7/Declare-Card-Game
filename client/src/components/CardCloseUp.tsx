@@ -97,7 +97,7 @@ export const PeekCloseUp: React.FC<PeekCloseUpProps> = ({ peek, left, top, cardW
         </button>
       </div>
       <div className="closeup__card" data-closeup-card="" style={{ ["--card-w" as string]: `${cardW}px` }}>
-        <Card suit={peek.card.suit as CardSuit} rank={peek.card.rank as CardRank} isRevealed />
+        <Card suit={peek.card.suit as CardSuit} rank={peek.card.rank as CardRank} isRevealed powerless />
       </div>
       <div className="closeup__caption">{spoken(peek.card)}</div>
     </div>
@@ -180,7 +180,7 @@ export const HandCloseUpDialog: React.FC<HandCloseUpDialogProps> = ({ ownerName,
         <div className="closeup-dialog__grid" data-closeup-card="" style={{ ["--card-w" as string]: `${cardW}px` }}>
           {padded.slice(0, 4).map((c, i) =>
             c ? (
-              <Card key={c.id} suit={c.suit as CardSuit} rank={c.rank as CardRank} isRevealed />
+              <Card key={c.id} suit={c.suit as CardSuit} rank={c.rank as CardRank} isRevealed powerless />
             ) : (
               <div key={`gone-${i}`} className="uniform-card closeup-dialog__gone">
                 Eliminated

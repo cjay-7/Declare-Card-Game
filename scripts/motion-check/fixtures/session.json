@@ -1,0 +1,8109 @@
+{
+ "meta": {
+  "room": "mc-mxx33hxe-1",
+  "observerId": "yj_QEzs-_kUjw62CAAZN",
+  "observerSeat": 0,
+  "recordedAt": "2026-12-21T09:40:31.344Z",
+  "server": "http://localhost:4000"
+ },
+ "events": [
+  {
+   "type": "mark",
+   "name": "01 join A, B, C",
+   "expect": null
+  },
+  {
+   "type": "update-players",
+   "payload": [
+    {
+     "id": "yj_QEzs-_kUjw62CAAZN",
+     "name": "Player A",
+     "isHost": true,
+     "hand": [],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true
+    }
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [],
+    "gameStatus": "waiting",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": null,
+    "firstCardDrawn": false,
+    "eliminationUsedThisRound": false,
+    "turnTimer": null,
+    "deckCount": 0,
+    "drawnCard": null
+   }
+  },
+  {
+   "type": "update-players",
+   "payload": [
+    {
+     "id": "yj_QEzs-_kUjw62CAAZN",
+     "name": "Player A",
+     "isHost": true,
+     "hand": [],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true
+    },
+    {
+     "id": "MW84BmDVV62Arax8AAZO",
+     "name": "Player B",
+     "isHost": false,
+     "hand": [],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true
+    }
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [],
+    "gameStatus": "waiting",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": null,
+    "firstCardDrawn": false,
+    "eliminationUsedThisRound": false,
+    "turnTimer": null,
+    "deckCount": 0,
+    "drawnCard": null
+   }
+  },
+  {
+   "type": "update-players",
+   "payload": [
+    {
+     "id": "yj_QEzs-_kUjw62CAAZN",
+     "name": "Player A",
+     "isHost": true,
+     "hand": [],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true
+    },
+    {
+     "id": "MW84BmDVV62Arax8AAZO",
+     "name": "Player B",
+     "isHost": false,
+     "hand": [],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true
+    },
+    {
+     "id": "PW-_GspYfPS36XlOAAZP",
+     "name": "Player C",
+     "isHost": false,
+     "hand": [],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true
+    }
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [],
+    "gameStatus": "waiting",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": null,
+    "firstCardDrawn": false,
+    "eliminationUsedThisRound": false,
+    "turnTimer": null,
+    "deckCount": 0,
+    "drawnCard": null
+   }
+  },
+  {
+   "type": "mark",
+   "name": "02 start-game: deal",
+   "expect": [
+    [
+     {
+      "kind": "deal",
+      "cardId": "iBzjFk00aP1m",
+      "from": "deck",
+      "to": {
+       "seat": 0,
+       "slot": 0
+      },
+      "faceUpForMe": false,
+      "order": 0
+     },
+     {
+      "kind": "deal",
+      "cardId": "DzPhV5SOu3Ov",
+      "from": "deck",
+      "to": {
+       "seat": 1,
+       "slot": 0
+      },
+      "faceUpForMe": false,
+      "order": 1
+     },
+     {
+      "kind": "deal",
+      "cardId": "IoI27R-Yn8RY",
+      "from": "deck",
+      "to": {
+       "seat": 2,
+       "slot": 0
+      },
+      "faceUpForMe": false,
+      "order": 2
+     },
+     {
+      "kind": "deal",
+      "cardId": "Sz3nmGY6IleB",
+      "from": "deck",
+      "to": {
+       "seat": 0,
+       "slot": 1
+      },
+      "faceUpForMe": false,
+      "order": 3
+     },
+     {
+      "kind": "deal",
+      "cardId": "68zmcI13eA_j",
+      "from": "deck",
+      "to": {
+       "seat": 1,
+       "slot": 1
+      },
+      "faceUpForMe": false,
+      "order": 4
+     },
+     {
+      "kind": "deal",
+      "cardId": "gV0TahkqVXDQ",
+      "from": "deck",
+      "to": {
+       "seat": 2,
+       "slot": 1
+      },
+      "faceUpForMe": false,
+      "order": 5
+     },
+     {
+      "kind": "deal",
+      "cardId": "BeEUzWsFX04O",
+      "from": "deck",
+      "to": {
+       "seat": 0,
+       "slot": 2
+      },
+      "faceUpForMe": false,
+      "order": 6
+     },
+     {
+      "kind": "deal",
+      "cardId": "XjthJh6gnFnz",
+      "from": "deck",
+      "to": {
+       "seat": 1,
+       "slot": 2
+      },
+      "faceUpForMe": false,
+      "order": 7
+     },
+     {
+      "kind": "deal",
+      "cardId": "TMbggq17JmUK",
+      "from": "deck",
+      "to": {
+       "seat": 2,
+       "slot": 2
+      },
+      "faceUpForMe": false,
+      "order": 8
+     },
+     {
+      "kind": "deal",
+      "cardId": "noz6bZOfq1TT",
+      "from": "deck",
+      "to": {
+       "seat": 0,
+       "slot": 3
+      },
+      "faceUpForMe": false,
+      "order": 9
+     },
+     {
+      "kind": "deal",
+      "cardId": "3xssKNNbFQiL",
+      "from": "deck",
+      "to": {
+       "seat": 1,
+       "slot": 3
+      },
+      "faceUpForMe": false,
+      "order": 10
+     },
+     {
+      "kind": "deal",
+      "cardId": "FLE19lMOU6Es",
+      "from": "deck",
+      "to": {
+       "seat": 2,
+       "slot": 3
+      },
+      "faceUpForMe": false,
+      "order": 11
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "suit": "diamonds",
+        "rank": "4",
+        "value": 4,
+        "isRevealed": true,
+        "position": 2
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "suit": "clubs",
+        "rank": "K",
+        "value": 13,
+        "isRevealed": true,
+        "position": 3
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "68zmcI13eA_j",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": null,
+    "firstCardDrawn": false,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 40
+   }
+  },
+  {
+   "type": "mark",
+   "name": "03 A draws",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": "EdxikwxK7OKS",
+      "from": "deck",
+      "to": {
+       "hold": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "68zmcI13eA_j",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "timestamp": 1797846014584
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": {
+     "id": "EdxikwxK7OKS",
+     "suit": "clubs",
+     "rank": "2",
+     "value": 2,
+     "isRevealed": false
+    },
+    "drawnCardPlayer": "yj_QEzs-_kUjw62CAAZN",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 39
+   }
+  },
+  {
+   "type": "mark",
+   "name": "04 A discards the drawn card",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "EdxikwxK7OKS",
+      "from": {
+       "hold": 0
+      },
+      "to": "pile",
+      "faceUpForMe": true,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "68zmcI13eA_j",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "cardId": "EdxikwxK7OKS",
+     "timestamp": 1797846015055
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 39
+   }
+  },
+  {
+   "type": "mark",
+   "name": "05 B draws (observer never sees the card)",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": null,
+      "from": "deck",
+      "to": {
+       "hold": 1
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "68zmcI13eA_j",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "timestamp": 1797846015528
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "MW84BmDVV62Arax8AAZO",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 38
+   }
+  },
+  {
+   "type": "mark",
+   "name": "06 B replaces its slot 1 with the drawn card",
+   "expect": [
+    [
+     {
+      "kind": "replace",
+      "leg": "out",
+      "cardId": "68zmcI13eA_j",
+      "from": {
+       "seat": 1,
+       "slot": 1
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 1
+     },
+     {
+      "kind": "replace",
+      "leg": "in",
+      "cardId": "cpKuM_Tj5yWJ",
+      "from": {
+       "hold": 1
+      },
+      "to": {
+       "seat": 1,
+       "slot": 1
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "cpKuM_Tj5yWJ",
+        "isRevealed": false
+       },
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "replace-with-drawn",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "drawnCardId": "cpKuM_Tj5yWJ",
+     "handCardId": "68zmcI13eA_j",
+     "timestamp": 1797846016001
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 38
+   }
+  },
+  {
+   "type": "mark",
+   "name": "07 C draws a matching rank",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": null,
+      "from": "deck",
+      "to": {
+       "hold": 2
+      },
+      "faceUpForMe": false,
+      "actorSeat": 2
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "cpKuM_Tj5yWJ",
+        "isRevealed": false
+       },
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "timestamp": 1797846016474
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "PW-_GspYfPS36XlOAAZP",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 37
+   }
+  },
+  {
+   "type": "mark",
+   "name": "08 C discards it (pile top matches B's card)",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "CLz_MWwJ9GPm",
+      "from": {
+       "hold": 2
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 2
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "cpKuM_Tj5yWJ",
+        "isRevealed": false
+       },
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "cardId": "CLz_MWwJ9GPm",
+     "timestamp": 1797846016946
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 37
+   }
+  },
+  {
+   "type": "mark",
+   "name": "09 B eliminates its matching card (valid; the server emits twice)",
+   "expect": [
+    [
+     {
+      "kind": "eliminate",
+      "cardId": "cpKuM_Tj5yWJ",
+      "from": {
+       "seat": 1,
+       "slot": 1
+      },
+      "to": "pile",
+      "faceUpForMe": false
+     }
+    ],
+    []
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": true,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "cardId": "CLz_MWwJ9GPm",
+     "timestamp": 1797846016946
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": true,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 29528
+    },
+    "deckCount": 37
+   }
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": true,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "elimination",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "cardId": "cpKuM_Tj5yWJ",
+     "timestamp": 1797846017419,
+     "message": "Valid elimination completed"
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": true,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 29527
+    },
+    "deckCount": 37
+   }
+  },
+  {
+   "type": "mark",
+   "name": "10 A draws",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": "ph3qVI_S1laZ",
+      "from": "deck",
+      "to": {
+       "hold": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": true,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "timestamp": 1797846017890
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": true,
+    "drawnCard": {
+     "id": "ph3qVI_S1laZ",
+     "suit": "hearts",
+     "rank": "4",
+     "value": 4,
+     "isRevealed": false
+    },
+    "drawnCardPlayer": "yj_QEzs-_kUjw62CAAZN",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 36
+   }
+  },
+  {
+   "type": "mark",
+   "name": "11 A discards a 4",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "ph3qVI_S1laZ",
+      "from": {
+       "hold": 0
+      },
+      "to": "pile",
+      "faceUpForMe": true,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "cardId": "ph3qVI_S1laZ",
+     "timestamp": 1797846018363
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 36
+   }
+  },
+  {
+   "type": "mark",
+   "name": "12 B eliminates wrongly: penalty card (opponent)",
+   "expect": [
+    [
+     {
+      "kind": "penalty",
+      "cardId": "uvd4o7CHbKXy",
+      "from": "deck",
+      "to": {
+       "seat": 1,
+       "slot": 4
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "penalty-card",
+   "payload": {
+    "playerId": "MW84BmDVV62Arax8AAZO",
+    "penaltyCard": {
+     "id": "uvd4o7CHbKXy",
+     "isRevealed": false
+    },
+    "reason": "Invalid elimination attempt"
+   }
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "elimination",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "cardId": "DzPhV5SOu3Ov",
+     "timestamp": 1797846018838,
+     "message": "Invalid elimination attempt"
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 29525
+    },
+    "deckCount": 35
+   }
+  },
+  {
+   "type": "mark",
+   "name": "13 A eliminates wrongly: penalty card (observer)",
+   "expect": [
+    [
+     {
+      "kind": "penalty",
+      "cardId": "R7VCvsv1IE6B",
+      "from": "deck",
+      "to": {
+       "seat": 0,
+       "slot": 4
+      },
+      "faceUpForMe": false,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "penalty-card",
+   "payload": {
+    "playerId": "yj_QEzs-_kUjw62CAAZN",
+    "penaltyCard": {
+     "id": "R7VCvsv1IE6B",
+     "isRevealed": false
+    },
+    "reason": "Invalid elimination attempt"
+   }
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "elimination",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "cardId": "iBzjFk00aP1m",
+     "timestamp": 1797846019311,
+     "message": "Invalid elimination attempt"
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 29052
+    },
+    "deckCount": 34
+   }
+  },
+  {
+   "type": "mark",
+   "name": "14 B draws a Queen",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": null,
+      "from": "deck",
+      "to": {
+       "hold": 1
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "timestamp": 1797846019780
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "MW84BmDVV62Arax8AAZO",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 33
+   }
+  },
+  {
+   "type": "mark",
+   "name": "15 B discards the Queen",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "zEEyIKGmuAjK",
+      "from": {
+       "hold": 1
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": "Q",
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "cardId": "zEEyIKGmuAjK",
+     "timestamp": 1797846020252
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "power",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 33
+   }
+  },
+  {
+   "type": "mark",
+   "name": "16 B activates Q",
+   "expect": [
+    []
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": "Q",
+      "usingPower": true
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "cardId": "zEEyIKGmuAjK",
+     "timestamp": 1797846020252
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "power",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 29530
+    },
+    "deckCount": 33
+   }
+  },
+  {
+   "type": "mark",
+   "name": "17 B swaps A[0] <-> C[1] (Queen, unseen)",
+   "expect": [
+    [
+     {
+      "kind": "swap",
+      "cardId": "iBzjFk00aP1m",
+      "from": {
+       "seat": 0,
+       "slot": 0
+      },
+      "to": {
+       "seat": 2,
+       "slot": 1
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     },
+     {
+      "kind": "swap",
+      "cardId": "gV0TahkqVXDQ",
+      "from": {
+       "seat": 2,
+       "slot": 1
+      },
+      "to": {
+       "seat": 0,
+       "slot": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "power-swap-completed",
+   "payload": {
+    "powerUserId": "MW84BmDVV62Arax8AAZO",
+    "powerUserName": "Player B",
+    "power": "Q",
+    "swapDetails": {
+     "player1Name": "Player A",
+     "player2Name": "Player C",
+     "card1PlayerId": "yj_QEzs-_kUjw62CAAZN",
+     "card1Index": 0,
+     "card2PlayerId": "PW-_GspYfPS36XlOAAZP",
+     "card2Index": 1
+    }
+   }
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "cardId": "zEEyIKGmuAjK",
+     "timestamp": 1797846020252
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 33
+   }
+  },
+  {
+   "type": "mark",
+   "name": "18 C draws a King",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": null,
+      "from": "deck",
+      "to": {
+       "hold": 2
+      },
+      "faceUpForMe": false,
+      "actorSeat": 2
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "timestamp": 1797846021666
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "PW-_GspYfPS36XlOAAZP",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 32
+   }
+  },
+  {
+   "type": "mark",
+   "name": "19 C discards the King",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "pWA9MRRE39fr",
+      "from": {
+       "hold": 2
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 2
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": "K",
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "cardId": "pWA9MRRE39fr",
+     "timestamp": 1797846022139
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "power",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 32
+   }
+  },
+  {
+   "type": "mark",
+   "name": "20 C activates K",
+   "expect": [
+    []
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": "K",
+      "usingPower": true
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "cardId": "pWA9MRRE39fr",
+     "timestamp": 1797846022139
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "power",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 29528
+    },
+    "deckCount": 32
+   }
+  },
+  {
+   "type": "mark",
+   "name": "21 C previews the King swap (only C is told)",
+   "expect": []
+  },
+  {
+   "type": "mark",
+   "name": "22 C confirms: A[1] <-> B swap",
+   "expect": [
+    [
+     {
+      "kind": "swap",
+      "cardId": "Sz3nmGY6IleB",
+      "from": {
+       "seat": 0,
+       "slot": 1
+      },
+      "to": {
+       "seat": 1,
+       "slot": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 2
+     },
+     {
+      "kind": "swap",
+      "cardId": "DzPhV5SOu3Ov",
+      "from": {
+       "seat": 1,
+       "slot": 0
+      },
+      "to": {
+       "seat": 0,
+       "slot": 1
+      },
+      "faceUpForMe": false,
+      "actorSeat": 2
+     }
+    ]
+   ]
+  },
+  {
+   "type": "power-swap-completed",
+   "payload": {
+    "powerUserId": "PW-_GspYfPS36XlOAAZP",
+    "powerUserName": "Player C",
+    "power": "K",
+    "swapDetails": {
+     "player1Name": "Player A",
+     "player2Name": "Player B",
+     "card1PlayerId": "yj_QEzs-_kUjw62CAAZN",
+     "card1Index": 1,
+     "card2PlayerId": "MW84BmDVV62Arax8AAZO",
+     "card2Index": 0
+    }
+   }
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "cardId": "pWA9MRRE39fr",
+     "timestamp": 1797846022139
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 32
+   }
+  },
+  {
+   "type": "mark",
+   "name": "23 A draws a Queen",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": "R-cxy6fQ8gPa",
+      "from": "deck",
+      "to": {
+       "hold": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "timestamp": 1797846023656
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": {
+     "id": "R-cxy6fQ8gPa",
+     "suit": "spades",
+     "rank": "Q",
+     "value": 12,
+     "isRevealed": false
+    },
+    "drawnCardPlayer": "yj_QEzs-_kUjw62CAAZN",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 31
+   }
+  },
+  {
+   "type": "mark",
+   "name": "24 A discards the Queen",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "R-cxy6fQ8gPa",
+      "from": {
+       "hold": 0
+      },
+      "to": "pile",
+      "faceUpForMe": true,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": "Q",
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "cardId": "R-cxy6fQ8gPa",
+     "timestamp": 1797846024127
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "power",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 31
+   }
+  },
+  {
+   "type": "mark",
+   "name": "25 A activates Q",
+   "expect": [
+    []
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": "Q",
+      "usingPower": true
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "cardId": "R-cxy6fQ8gPa",
+     "timestamp": 1797846024127
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "power",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 29530
+    },
+    "deckCount": 31
+   }
+  },
+  {
+   "type": "mark",
+   "name": "26 A swaps B <-> C[0] (observer is the actor)",
+   "expect": [
+    [
+     {
+      "kind": "swap",
+      "cardId": "XjthJh6gnFnz",
+      "from": {
+       "seat": 1,
+       "slot": 2
+      },
+      "to": {
+       "seat": 2,
+       "slot": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 0
+     },
+     {
+      "kind": "swap",
+      "cardId": "IoI27R-Yn8RY",
+      "from": {
+       "seat": 2,
+       "slot": 0
+      },
+      "to": {
+       "seat": 1,
+       "slot": 2
+      },
+      "faceUpForMe": false,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "power-swap-completed",
+   "payload": {
+    "powerUserId": "yj_QEzs-_kUjw62CAAZN",
+    "powerUserName": "Player A",
+    "power": "Q",
+    "swapDetails": {
+     "player1Name": "Player B",
+     "player2Name": "Player C",
+     "card1PlayerId": "MW84BmDVV62Arax8AAZO",
+     "card1Index": 2,
+     "card2PlayerId": "PW-_GspYfPS36XlOAAZP",
+     "card2Index": 0
+    }
+   }
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "cardId": "R-cxy6fQ8gPa",
+     "timestamp": 1797846024127
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 31
+   }
+  },
+  {
+   "type": "mark",
+   "name": "27 B draws",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": null,
+      "from": "deck",
+      "to": {
+       "hold": 1
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "timestamp": 1797846025540
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "MW84BmDVV62Arax8AAZO",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 30
+   }
+  },
+  {
+   "type": "mark",
+   "name": "28 B discards it",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "k2WP6gFD85Uk",
+      "from": {
+       "hold": 1
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "Sz3nmGY6IleB",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "k2WP6gFD85Uk",
+      "suit": "hearts",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "cardId": "k2WP6gFD85Uk",
+     "timestamp": 1797846026012
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 30
+   }
+  },
+  {
+   "type": "mark",
+   "name": "29 A eliminates B's matching card (valid, opponent's card; the server emits twice)",
+   "expect": [
+    [
+     {
+      "kind": "eliminate",
+      "cardId": "Sz3nmGY6IleB",
+      "from": {
+       "seat": 1,
+       "slot": 0
+      },
+      "to": "pile",
+      "faceUpForMe": false
+     }
+    ],
+    []
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": true,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       null,
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "k2WP6gFD85Uk",
+      "suit": "hearts",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false
+     },
+     {
+      "id": "Sz3nmGY6IleB",
+      "suit": "diamonds",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false,
+      "position": 0
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "cardId": "k2WP6gFD85Uk",
+     "timestamp": 1797846026012
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": true,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 29527
+    },
+    "deckCount": 30
+   }
+  },
+  {
+   "type": "elimination-card-selection-required",
+   "payload": {
+    "eliminatingPlayerId": "yj_QEzs-_kUjw62CAAZN",
+    "cardOwnerId": "MW84BmDVV62Arax8AAZO",
+    "cardOwnerName": "Player B",
+    "cardIndex": 0,
+    "eliminatedCard": {
+     "id": "Sz3nmGY6IleB",
+     "suit": "diamonds",
+     "rank": "A",
+     "value": 1,
+     "isRevealed": false,
+     "position": 0
+    }
+   }
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": true,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       null,
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "k2WP6gFD85Uk",
+      "suit": "hearts",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false
+     },
+     {
+      "id": "Sz3nmGY6IleB",
+      "suit": "diamonds",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false,
+      "position": 0
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "elimination",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "cardId": "Sz3nmGY6IleB",
+     "timestamp": 1797846026485,
+     "message": "Valid elimination completed"
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": true,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 29527
+    },
+    "deckCount": 30
+   }
+  },
+  {
+   "type": "mark",
+   "name": "30 A gives one of its own cards into the emptied slot (transfer)",
+   "expect": [
+    [
+     {
+      "kind": "transfer",
+      "cardId": "gV0TahkqVXDQ",
+      "from": {
+       "seat": 0,
+       "slot": 0
+      },
+      "to": {
+       "seat": 1,
+       "slot": 0
+      },
+      "faceUpForMe": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": true,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "k2WP6gFD85Uk",
+      "suit": "hearts",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false
+     },
+     {
+      "id": "Sz3nmGY6IleB",
+      "suit": "diamonds",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false,
+      "position": 0
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "elimination-completed",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "timestamp": 1797846026957,
+     "message": "Elimination card transfer completed"
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": true,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 29055
+    },
+    "deckCount": 30
+   }
+  },
+  {
+   "type": "mark",
+   "name": "31 C draws",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": null,
+      "from": "deck",
+      "to": {
+       "hold": 2
+      },
+      "faceUpForMe": false,
+      "actorSeat": 2
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": true,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "k2WP6gFD85Uk",
+      "suit": "hearts",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false
+     },
+     {
+      "id": "Sz3nmGY6IleB",
+      "suit": "diamonds",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false,
+      "position": 0
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "timestamp": 1797846027430
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": true,
+    "drawnCard": null,
+    "drawnCardPlayer": "PW-_GspYfPS36XlOAAZP",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 29
+   }
+  },
+  {
+   "type": "mark",
+   "name": "32 C discards it",
+   "expect": [
+    [
+     {
+      "kind": "discard",
+      "cardId": "3qbJpQwSB3vP",
+      "from": {
+       "hold": 2
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 2
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "EdxikwxK7OKS",
+      "suit": "clubs",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "68zmcI13eA_j",
+      "suit": "spades",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "CLz_MWwJ9GPm",
+      "suit": "spades",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "cpKuM_Tj5yWJ",
+      "suit": "hearts",
+      "rank": "3",
+      "value": 3,
+      "isRevealed": false
+     },
+     {
+      "id": "ph3qVI_S1laZ",
+      "suit": "hearts",
+      "rank": "4",
+      "value": 4,
+      "isRevealed": false
+     },
+     {
+      "id": "zEEyIKGmuAjK",
+      "suit": "clubs",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "pWA9MRRE39fr",
+      "suit": "hearts",
+      "rank": "K",
+      "value": 0,
+      "isRevealed": false
+     },
+     {
+      "id": "R-cxy6fQ8gPa",
+      "suit": "spades",
+      "rank": "Q",
+      "value": 12,
+      "isRevealed": false
+     },
+     {
+      "id": "k2WP6gFD85Uk",
+      "suit": "hearts",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false
+     },
+     {
+      "id": "Sz3nmGY6IleB",
+      "suit": "diamonds",
+      "rank": "A",
+      "value": 1,
+      "isRevealed": false,
+      "position": 0
+     },
+     {
+      "id": "3qbJpQwSB3vP",
+      "suit": "hearts",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "discard-drawn",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "cardId": "3qbJpQwSB3vP",
+     "timestamp": 1797846027902
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 29
+   }
+  },
+  {
+   "type": "mark",
+   "name": "33 A draws from an empty deck: pile reshuffles into it",
+   "expect": [
+    [
+     {
+      "kind": "reshuffle",
+      "cardId": null,
+      "from": "pile",
+      "to": "deck",
+      "count": 10,
+      "faceUpForMe": false
+     },
+     {
+      "kind": "draw",
+      "cardId": "DVdfIXbfKD10",
+      "from": "deck",
+      "to": {
+       "hold": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DzPhV5SOu3Ov",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "3qbJpQwSB3vP",
+      "suit": "hearts",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 0,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "timestamp": 1797846028374
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": {
+     "id": "DVdfIXbfKD10",
+     "suit": "diamonds",
+     "rank": "J",
+     "value": 11,
+     "isRevealed": false
+    },
+    "drawnCardPlayer": "yj_QEzs-_kUjw62CAAZN",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 38
+   }
+  },
+  {
+   "type": "mark",
+   "name": "34 A replaces a slot with the reshuffled card",
+   "expect": [
+    [
+     {
+      "kind": "replace",
+      "leg": "out",
+      "cardId": "DzPhV5SOu3Ov",
+      "from": {
+       "seat": 0,
+       "slot": 1
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 0
+     },
+     {
+      "kind": "replace",
+      "leg": "in",
+      "cardId": "DVdfIXbfKD10",
+      "from": {
+       "hold": 0
+      },
+      "to": {
+       "seat": 0,
+       "slot": 1
+      },
+      "faceUpForMe": true,
+      "actorSeat": 0
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DVdfIXbfKD10",
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "3qbJpQwSB3vP",
+      "suit": "hearts",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "DzPhV5SOu3Ov",
+      "suit": "hearts",
+      "rank": "7",
+      "value": 7,
+      "isRevealed": false,
+      "position": 1
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "replace-with-drawn",
+     "playerId": "yj_QEzs-_kUjw62CAAZN",
+     "drawnCardId": "DVdfIXbfKD10",
+     "handCardId": "DzPhV5SOu3Ov",
+     "timestamp": 1797846028848
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 38
+   }
+  },
+  {
+   "type": "mark",
+   "name": "35 B draws (again, after the reshuffle)",
+   "expect": [
+    [
+     {
+      "kind": "draw",
+      "cardId": null,
+      "from": "deck",
+      "to": {
+       "hold": 1
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DVdfIXbfKD10",
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "3qbJpQwSB3vP",
+      "suit": "hearts",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "DzPhV5SOu3Ov",
+      "suit": "hearts",
+      "rank": "7",
+      "value": 7,
+      "isRevealed": false,
+      "position": 1
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "timestamp": 1797846029319
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "MW84BmDVV62Arax8AAZO",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 20000,
+     "remainingMs": 20000
+    },
+    "deckCount": 37
+   }
+  },
+  {
+   "type": "mark",
+   "name": "36 B drops and reconnects holding the card (same clientId, new socket id): no moves",
+   "expect": null
+  },
+  {
+   "type": "update-players",
+   "payload": [
+    {
+     "id": "yj_QEzs-_kUjw62CAAZN",
+     "name": "Player A",
+     "isHost": true,
+     "hand": [
+      null,
+      {
+       "id": "DVdfIXbfKD10",
+       "isRevealed": false
+      },
+      {
+       "id": "BeEUzWsFX04O",
+       "position": 2,
+       "isRevealed": false
+      },
+      {
+       "id": "noz6bZOfq1TT",
+       "position": 3,
+       "isRevealed": false
+      },
+      {
+       "id": "R7VCvsv1IE6B",
+       "isRevealed": false
+      }
+     ],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true,
+     "activePower": null,
+     "usingPower": false
+    },
+    {
+     "id": "MW84BmDVV62Arax8AAZO",
+     "name": "Player B",
+     "isHost": false,
+     "hand": [
+      {
+       "id": "gV0TahkqVXDQ",
+       "position": 0,
+       "isRevealed": false
+      },
+      null,
+      {
+       "id": "IoI27R-Yn8RY",
+       "position": 2,
+       "isRevealed": false
+      },
+      {
+       "id": "3xssKNNbFQiL",
+       "position": 3,
+       "isRevealed": false
+      },
+      {
+       "id": "uvd4o7CHbKXy",
+       "isRevealed": false
+      }
+     ],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": false,
+     "activePower": null,
+     "usingPower": false
+    },
+    {
+     "id": "PW-_GspYfPS36XlOAAZP",
+     "name": "Player C",
+     "isHost": false,
+     "hand": [
+      {
+       "id": "XjthJh6gnFnz",
+       "position": 0,
+       "isRevealed": false
+      },
+      {
+       "id": "iBzjFk00aP1m",
+       "position": 1,
+       "isRevealed": false
+      },
+      {
+       "id": "TMbggq17JmUK",
+       "position": 2,
+       "isRevealed": false
+      },
+      {
+       "id": "FLE19lMOU6Es",
+       "position": 3,
+       "isRevealed": false
+      }
+     ],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true,
+     "activePower": null,
+     "usingPower": false
+    }
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DVdfIXbfKD10",
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "MW84BmDVV62Arax8AAZO",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": false,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "3qbJpQwSB3vP",
+      "suit": "hearts",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "DzPhV5SOu3Ov",
+      "suit": "hearts",
+      "rank": "7",
+      "value": 7,
+      "isRevealed": false,
+      "position": 1
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "timestamp": 1797846029319
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "MW84BmDVV62Arax8AAZO",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "MW84BmDVV62Arax8AAZO",
+     "durationMs": 20000,
+     "remainingMs": 19528
+    },
+    "deckCount": 37
+   }
+  },
+  {
+   "type": "update-players",
+   "payload": [
+    {
+     "id": "yj_QEzs-_kUjw62CAAZN",
+     "name": "Player A",
+     "isHost": true,
+     "hand": [
+      null,
+      {
+       "id": "DVdfIXbfKD10",
+       "isRevealed": false
+      },
+      {
+       "id": "BeEUzWsFX04O",
+       "position": 2,
+       "isRevealed": false
+      },
+      {
+       "id": "noz6bZOfq1TT",
+       "position": 3,
+       "isRevealed": false
+      },
+      {
+       "id": "R7VCvsv1IE6B",
+       "isRevealed": false
+      }
+     ],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true,
+     "activePower": null,
+     "usingPower": false
+    },
+    {
+     "id": "BPhA7lG9HjIVS6D-AAZR",
+     "name": "Player B",
+     "isHost": false,
+     "hand": [
+      {
+       "id": "gV0TahkqVXDQ",
+       "position": 0,
+       "isRevealed": false
+      },
+      null,
+      {
+       "id": "IoI27R-Yn8RY",
+       "position": 2,
+       "isRevealed": false
+      },
+      {
+       "id": "3xssKNNbFQiL",
+       "position": 3,
+       "isRevealed": false
+      },
+      {
+       "id": "uvd4o7CHbKXy",
+       "isRevealed": false
+      }
+     ],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true,
+     "activePower": null,
+     "usingPower": false
+    },
+    {
+     "id": "PW-_GspYfPS36XlOAAZP",
+     "name": "Player C",
+     "isHost": false,
+     "hand": [
+      {
+       "id": "XjthJh6gnFnz",
+       "position": 0,
+       "isRevealed": false
+      },
+      {
+       "id": "iBzjFk00aP1m",
+       "position": 1,
+       "isRevealed": false
+      },
+      {
+       "id": "TMbggq17JmUK",
+       "position": 2,
+       "isRevealed": false
+      },
+      {
+       "id": "FLE19lMOU6Es",
+       "position": 3,
+       "isRevealed": false
+      }
+     ],
+     "score": 0,
+     "cumulativeScore": 0,
+     "roundScore": 0,
+     "knownCards": [],
+     "skippedTurn": false,
+     "hasEliminatedThisRound": false,
+     "connected": true,
+     "activePower": null,
+     "usingPower": false
+    }
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DVdfIXbfKD10",
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "BPhA7lG9HjIVS6D-AAZR",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "gV0TahkqVXDQ",
+        "position": 0,
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "3qbJpQwSB3vP",
+      "suit": "hearts",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "DzPhV5SOu3Ov",
+      "suit": "hearts",
+      "rank": "7",
+      "value": 7,
+      "isRevealed": false,
+      "position": 1
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 1,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "draw",
+     "playerId": "BPhA7lG9HjIVS6D-AAZR",
+     "timestamp": 1797846029319
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": "BPhA7lG9HjIVS6D-AAZR",
+    "turnTimer": {
+     "phase": "keep",
+     "playerId": "BPhA7lG9HjIVS6D-AAZR",
+     "durationMs": 20000,
+     "remainingMs": 18916
+    },
+    "deckCount": 37
+   }
+  },
+  {
+   "type": "mark",
+   "name": "37 B replaces a slot after the reconnect",
+   "expect": [
+    [
+     {
+      "kind": "replace",
+      "leg": "out",
+      "cardId": "gV0TahkqVXDQ",
+      "from": {
+       "seat": 1,
+       "slot": 0
+      },
+      "to": "pile",
+      "faceUpForMe": false,
+      "actorSeat": 1
+     },
+     {
+      "kind": "replace",
+      "leg": "in",
+      "cardId": "IDLCzZG6J0lc",
+      "from": {
+       "hold": 1
+      },
+      "to": {
+       "seat": 1,
+       "slot": 0
+      },
+      "faceUpForMe": false,
+      "actorSeat": 1
+     }
+    ]
+   ]
+  },
+  {
+   "type": "state",
+   "payload": {
+    "players": [
+     {
+      "id": "yj_QEzs-_kUjw62CAAZN",
+      "name": "Player A",
+      "isHost": true,
+      "hand": [
+       null,
+       {
+        "id": "DVdfIXbfKD10",
+        "isRevealed": false
+       },
+       {
+        "id": "BeEUzWsFX04O",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "noz6bZOfq1TT",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "R7VCvsv1IE6B",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "BPhA7lG9HjIVS6D-AAZR",
+      "name": "Player B",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "IDLCzZG6J0lc",
+        "isRevealed": false
+       },
+       null,
+       {
+        "id": "IoI27R-Yn8RY",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "3xssKNNbFQiL",
+        "position": 3,
+        "isRevealed": false
+       },
+       {
+        "id": "uvd4o7CHbKXy",
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     },
+     {
+      "id": "PW-_GspYfPS36XlOAAZP",
+      "name": "Player C",
+      "isHost": false,
+      "hand": [
+       {
+        "id": "XjthJh6gnFnz",
+        "position": 0,
+        "isRevealed": false
+       },
+       {
+        "id": "iBzjFk00aP1m",
+        "position": 1,
+        "isRevealed": false
+       },
+       {
+        "id": "TMbggq17JmUK",
+        "position": 2,
+        "isRevealed": false
+       },
+       {
+        "id": "FLE19lMOU6Es",
+        "position": 3,
+        "isRevealed": false
+       }
+      ],
+      "score": 0,
+      "cumulativeScore": 0,
+      "roundScore": 0,
+      "knownCards": [],
+      "skippedTurn": false,
+      "hasEliminatedThisRound": false,
+      "connected": true,
+      "activePower": null,
+      "usingPower": false
+     }
+    ],
+    "deck": [],
+    "discardPile": [
+     {
+      "id": "3qbJpQwSB3vP",
+      "suit": "hearts",
+      "rank": "2",
+      "value": 2,
+      "isRevealed": false
+     },
+     {
+      "id": "DzPhV5SOu3Ov",
+      "suit": "hearts",
+      "rank": "7",
+      "value": 7,
+      "isRevealed": false,
+      "position": 1
+     },
+     {
+      "id": "gV0TahkqVXDQ",
+      "suit": "hearts",
+      "rank": "J",
+      "value": 11,
+      "isRevealed": false,
+      "position": 0
+     }
+    ],
+    "gameStatus": "playing",
+    "currentPlayerIndex": 2,
+    "matchingDiscardWindow": false,
+    "matchingDiscardCard": null,
+    "roundNumber": 1,
+    "declarer": null,
+    "lastAction": {
+     "type": "replace-with-drawn",
+     "playerId": "BPhA7lG9HjIVS6D-AAZR",
+     "drawnCardId": "IDLCzZG6J0lc",
+     "handCardId": "gV0TahkqVXDQ",
+     "timestamp": 1797846030875
+    },
+    "firstCardDrawn": true,
+    "eliminationUsedThisRound": false,
+    "drawnCard": null,
+    "drawnCardPlayer": null,
+    "turnTimer": {
+     "phase": "draw",
+     "playerId": "PW-_GspYfPS36XlOAAZP",
+     "durationMs": 30000,
+     "remainingMs": 30000
+    },
+    "deckCount": 37
+   }
+  }
+ ]
+}

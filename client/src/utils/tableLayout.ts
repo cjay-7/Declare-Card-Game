@@ -42,6 +42,8 @@ export interface TableLayout {
   flank: boolean;         // true: neighbours sit beside your panel (wide screens)
   /** Local: which pass produced this layout (see LOCAL DEVIATIONS). "overflow" = does not fit. */
   fit: "strict" | "phone" | "relaxed" | "overflow";
+  /** Local: opponent columns the seats were widened for (empty: every block is 2 columns wide). */
+  seatCols?: number[];
 }
 
 export const cardH = (w: number) => (w * 26) / 18;       // card aspect 18:26
@@ -50,21 +52,28 @@ export const MIN_CARD = 40;                               // never smaller (40×
 /** Tap-target size (DESIGN.md "Targets >= 44px"): D6 lifts opponent cards to it where it can. */
 export const TAP = 44;
 
-/** Opponent block = 2x2 grid (+3px glow padding each side) + 6px gap + 22px name plate. */
-export const blockSize = (w: number) => ({ w: 2 * w + 4 + 6, h: 2 * cardH(w) + 4 + 6 + 6 + 22 });
+/**
+ * Opponent block = 2-row grid of `cols` columns, 4px apart (+3px glow padding each side),
+ * + 6px gap + 22px name plate. Local: penalty cards add columns (LayoutOptions.seatCols) and
+ * the block widens, so that opponent's cards keep the table's card size.
+ */
+export const blockSize = (w: number, cols = 2) => {
+  const c = Math.max(2, Math.round(cols));
+  return { w: c * w + (c - 1) * 4 + 6, h: 2 * cardH(w) + 4 + 6 + 6 + 22 };
+};
 
 /** Draw + discard block: two cards 12px apart, 20px caption row, 30px chip row. */
 export const deckBlockSize = (dw: number) => ({ w: 2 * dw + 12, h: cardH(dw) + 20 + 30 });
 
 /** Viewport → tuning. Landscape tablets/desktops "flank": neighbours sit beside your hand. */
-export function viewParams(W: number, H: number, ownCols = 2) {
+export function viewParams(W: number, H: number, ownCols = 2, seatCols: number[] = []) {
   const landscape = W >= 768 && W > H * 1.1;
   const youW = landscape
     ? Math.min(120, Math.max(60, Math.round(H * 0.11)))
     : Math.min(96, Math.max(60, Math.round(W * 0.18)));
   const pad = W < 768 ? 8 : W < 1280 ? 24 : 40;
   const top = W < 768 ? 66 : 80;                          // below the top bar
-  return { W, H, youW, pad, top, flank: landscape, ownCols: Math.max(2, Math.round(ownCols)) };
+  return { W, H, youW, pad, top, flank: landscape, ownCols: Math.max(2, Math.round(ownCols)), seatCols };
 }
 type View = ReturnType<typeof viewParams>;
 
@@ -130,6 +139,8 @@ function tryPlace(n: number, w: number, v: View, o: PlaceOpts = STRICT): TableLa
   const zone = zoneRect(v);
   const bottom = v.flank ? H - 16 : zone.y - 12;
   const b = blockSize(w);
+  // Local: each seat's own width (penalty columns); 2 columns where seatCols says nothing.
+  const bws = Array.from({ length: n - 1 }, (_, i) => blockSize(w, v.seatCols[i] ?? 2).w);
 
   // unit-circle positions for opponents; you are at 90° (bottom), others clockwise
   const u = Array.from({ length: n - 1 }, (_, i) => {
@@ -138,10 +149,15 @@ function tryPlace(n: number, w: number, v: View, o: PlaceOpts = STRICT): TableLa
   });
   const xs = u.map(p => p.x);
   const [minX, maxX] = [Math.min(...xs), Math.max(...xs)];
-  const x0 = pad + b.w / 2, x1 = W - pad - b.w / 2, y0 = top + b.h / 2, y1 = bottom - b.h / 2;
-  if (x1 < x0 || y1 < y0) return null;
-  const mapX = (x: number) => (maxX - minX < 1e-6 ? W / 2 : x0 + ((x - minX) / (maxX - minX)) * (x1 - x0));
-  const cxs = u.map(p => mapX(p.x));
+  const y0 = top + b.h / 2, y1 = bottom - b.h / 2;
+  if (y1 < y0) return null;
+  // Each seat maps across its own range, so a 2-column seat sits where it always did.
+  const cxs: number[] = [];
+  for (let i = 0; i < u.length; i++) {
+    const x0 = pad + bws[i] / 2, x1 = W - pad - bws[i] / 2;
+    if (x1 < x0) return null;
+    cxs.push(maxX - minX < 1e-6 ? W / 2 : x0 + ((u[i].x - minX) / (maxX - minX)) * (x1 - x0));
+  }
 
   // D2: rows of equal y (top first); a row moves up to the row above if no seat of it
   // would overlap a seat of that row sideways. Strict mode keeps the circle's own y.
@@ -152,7 +168,7 @@ function tryPlace(n: number, w: number, v: View, o: PlaceOpts = STRICT): TableLa
     for (let r = 1; r < rowYs.length; r++) {
       const above = inRow(rowYs[r - 1]).map(i => ({ i, y: ey[i] }));
       const row = inRow(rowYs[r]);
-      const clear = row.every(i => above.every(a => Math.abs(cxs[i] - cxs[a.i]) >= b.w + GAP));
+      const clear = row.every(i => above.every(a => Math.abs(cxs[i] - cxs[a.i]) >= (bws[i] + bws[a.i]) / 2 + GAP));
       if (clear && above.length) row.forEach(i => { ey[i] = above[0].y; });
     }
   }
@@ -160,7 +176,7 @@ function tryPlace(n: number, w: number, v: View, o: PlaceOpts = STRICT): TableLa
   const mapY = (y: number) => (maxY - minY < 1e-6 ? y0 : y0 + ((y - minY) / (maxY - minY)) * (y1 - y0));
   const seats = u.map((_, i) => ({ cx: cxs[i], cy: mapY(ey[i]) }));
 
-  const rects: Rect[] = [...seats.map(s => ({ x: s.cx - b.w / 2, y: s.cy - b.h / 2, w: b.w, h: b.h })), zone];
+  const rects: Rect[] = [...seats.map((s, i) => ({ x: s.cx - bws[i] / 2, y: s.cy - b.h / 2, w: bws[i], h: b.h })), zone];
   const inBounds = (r: Rect) => r.y >= top - 1 && r.y + r.h <= H - 15;
   const fits = (rs: Rect[]) => rs.every(inBounds) && rs.every((a, i) => rs.slice(i + 1).every(c => !overlaps(a, c)));
   if (!fits(rects)) return null;
@@ -202,6 +218,8 @@ export interface LayoutOptions {
   minCard?: number;
   /** Columns in your hand (2 + one per two penalty cards). Landscape panels widen to fit. */
   ownCols?: number;
+  /** Columns in each opponent's hand, in seat order (same rule). Their blocks widen to fit. */
+  seatCols?: number[];
 }
 
 /** Side column of your panel kept for the label and the Declare button (its "sm" size is 56px). */
@@ -291,10 +309,22 @@ function tapSearch(n: number, v: View, pile: number): TableLayout | null {
   return null;
 }
 
-/** Any player count (7-8 are best effort: no fit is promised). */
+/**
+ * Any player count (7-8 are best effort: no fit is promised). Opponents with penalty columns
+ * (seatCols) get wider blocks; if that cannot fit at all, their blocks stay 2 columns wide and
+ * the extra cards squeeze in (the page never scrolls).
+ */
 export function layoutTableAnyCount(W: number, H: number, n: number, opts: LayoutOptions = {}): TableLayout {
+  const wide = (opts.seatCols ?? []).some((c) => c > 2);
+  if (!wide) return { ...layoutOnce(W, H, n, { ...opts, seatCols: [] }), seatCols: [] };
+  const grown = layoutOnce(W, H, n, opts);
+  if (grown.fit !== "overflow") return { ...grown, seatCols: opts.seatCols };
+  return { ...layoutOnce(W, H, n, { ...opts, seatCols: [] }), seatCols: [] };
+}
+
+function layoutOnce(W: number, H: number, n: number, opts: LayoutOptions): TableLayout {
   const players = Math.max(2, Math.round(n));
-  const v = viewParams(W, H, opts.ownCols);
+  const v = viewParams(W, H, opts.ownCols, opts.seatCols);
   const base = strict(players, v) ?? relaxedSearch(players, v, MIN_CARD);
   if (base) return base.cardW >= TAP ? base : tapSearch(players, v, base.deck.cardW) ?? base;
   const floor = Math.min(MIN_CARD, opts.minCard ?? MIN_CARD);

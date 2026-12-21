@@ -1,5 +1,6 @@
 // Close-ups: when you must READ an opponent's card on a small table, it is also shown large.
-// - a 9/10 peek: a non-modal callout near the centre of the table (the in-place card stays up)
+// - a 9/10 peek: a non-modal callout near the centre of the table, never over a hand (on phones,
+//   where there is no such room, the chip line names the card); the in-place card stays up
 // - round over: each opponent's hand opens a dialog with the four cards large
 // Neither shows anything the board does not already show face up.
 import { render, screen, fireEvent, within, act } from "@testing-library/react";
@@ -30,6 +31,8 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("peek close-up (9/10 on an opponent's card)", () => {
+  // Where there is room beside the hands (the callout never covers a hand or its red crosses).
+  beforeEach(() => size(1440, 900));
   const peek = () => {
     // the server answered the peek: the power is spent, the card is face up in its seat
     setScenario({ players: 6 });
@@ -102,16 +105,15 @@ describe("peek close-up (9/10 on an opponent's card)", () => {
     ctx.kingPowerReveal = null;
   });
 
-  it("the callout box stays inside the board at 360x640", () => {
+  it("on a small phone there is no room beside the hands: no callout, the chip line names the card", () => {
+    size(360, 640);
     peek();
     mount();
-    const el = document.querySelector<HTMLElement>("[data-closeup]")!;
-    const left = parseFloat(el.style.left);
-    const top = parseFloat(el.style.top);
-    const w = parseFloat(el.style.width);
-    expect(left).toBeGreaterThanOrEqual(8);
-    expect(top).toBeGreaterThanOrEqual(0);
-    expect(left + w).toBeLessThanOrEqual(360 - 8);
+    expect(document.querySelector("[data-closeup]")).toBeNull();
+    expect(screen.getByText("Opp2's card 3: Queen of hearts")).toBeInTheDocument();
+    // the card is still face up in its seat
+    const seat = screen.getByRole("group", { name: "Opp2's cards" });
+    expect(within(seat).getByRole("img", { name: "Queen of hearts" })).toBeInTheDocument();
   });
 });
 

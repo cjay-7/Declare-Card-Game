@@ -12,7 +12,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Card, { type CardRank, type CardSuit } from "./Card";
 import { Icon } from "./Icon";
-import { peekBoxSize } from "../utils/closeUpSize";
+import { peekBoxSize, spoken } from "../utils/closeUpSize";
 import "./gameEnd.css";
 
 interface ShownCard {
@@ -21,8 +21,7 @@ interface ShownCard {
   suit: string;
 }
 
-const RANK_WORD: Record<string, string> = { A: "Ace", J: "Jack", Q: "Queen", K: "King" };
-const spoken = (c: ShownCard) => `${RANK_WORD[c.rank] ?? c.rank} of ${c.suit}`;
+
 
 export interface PeekCloseUpProps {
   /** The peeked card, or null when there is none. */

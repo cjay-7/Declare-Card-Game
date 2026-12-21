@@ -2,9 +2,10 @@ import { render, screen, act } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from "vitest";
 import { ctx, setScenario, socketMock, card } from "./harness";
 import { SRC_DIR } from "../design/scan";
+import { peekBoxSize } from "../../utils/closeUpSize";
 import { blockSize, cardH, deckBlockSize, layoutTable, layoutTableAnyCount } from "../../utils/tableLayout";
 
 vi.mock("../../contexts/GameContext", () => ({ useGameContext: () => ctx }));
@@ -297,4 +298,36 @@ describe("beginner hints (on for new players)", () => {
     expect(screen.queryByText(/red cross/)).toBeNull();
     expect(screen.getByText("Opp1 is choosing…")).toBeInTheDocument();
   });
+});
+
+describe("the 9/10 peek callout never covers a hand or its red crosses", () => {
+  const passThrough: string[] = [];
+  afterAll(() => console.log("peek in the chip line at:", passThrough.join(" | ") || "none"));
+  const SIZES = [[1440, 900], [1280, 800], [1024, 600], [820, 1180], [390, 844], [360, 640]] as const;
+  for (const [W, H] of SIZES) {
+    for (const n of [2, 4, 6]) {
+      it(`${W}x${H} n=${n}`, () => {
+        setViewport(W, H);
+        setScenario({ players: n, isPlayerTurn: false });
+        ctx.opponentRevealedCard = { playerId: "op1", cardIndex: 0, card: card("pk", "9", "hearts") };
+        const { container } = mount();
+        const box = container.querySelector<HTMLElement>("[data-closeup='peek']");
+        if (!box) {
+          // nowhere clear (phones): no callout; the chip line names the card instead
+          passThrough.push(`${W}x${H} n=${n}`);
+          expect(screen.getByText("Opp1's card 1: 9 of hearts")).toBeInTheDocument();
+          return;
+        }
+        const r = (el: HTMLElement) => ({ x: num(el.style.left), y: num(el.style.top), w: num(el.style.width), h: num(el.style.height) });
+        const cw = num(box.querySelector<HTMLElement>("[data-closeup-card]")!.style.getPropertyValue("--card-w"));
+        const size = peekBoxSize(cw);
+        const p = { x: num(box.style.left), y: num(box.style.top), w: size.w, h: size.h };
+        const blocks = [...seatBlocks(container), container.querySelector<HTMLElement>("[data-own-panel]")!].map(r);
+        for (const b of blocks) {
+          const hit = p.x < b.x + b.w + 12 && b.x - 12 < p.x + p.w && p.y < b.y + b.h + 12 && b.y - 12 < p.y + p.h;
+          expect(hit).toBe(false);
+        }
+      });
+    }
+  }
 });

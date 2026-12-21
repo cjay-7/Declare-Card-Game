@@ -26,7 +26,7 @@ import WaitingRoom from "./WaitingRoom";
 import { useRoundResults } from "../utils/useRoundResults";
 import { Icon, type IconName } from "./Icon";
 import { HandCloseUpDialog, PeekCloseUp } from "./CardCloseUp";
-import { handCloseUpCardW, peekBoxSize } from "../utils/closeUpSize";
+import { handCloseUpCardW, peekPlacement, spoken } from "../utils/closeUpSize";
 import {
   blockSize,
   deckBlockSize,
@@ -119,7 +119,9 @@ const SeatBlock: React.FC<{
   timer?: TurnTimerInfo | null;
   /** Round over: opens this hand large (HandCloseUpDialog). */
   onZoom?: () => void;
-}> = ({ player, isTheirTurn, revealAll, rect, cardW, timer, onZoom }) => {
+  /** The block was widened for penalty columns: they keep full size instead of squeezing in. */
+  grow?: boolean;
+}> = ({ player, isTheirTurn, revealAll, rect, cardW, timer, onZoom, grow = false }) => {
   // Round over: the revealed hand's total goes on the plate ("Name · 23")
   const results = useRoundResults();
   const handTotal = revealAll ? results?.players.find((p) => p.id === player.id)?.roundScore : undefined;
@@ -147,6 +149,7 @@ const SeatBlock: React.FC<{
           isPlayerTurn={false}
           revealAll={revealAll}
           label={`${player.name}'s cards`}
+          grow={grow}
         />
       )}
       {revealAll && onZoom && player.hand.length > 0 && (
@@ -646,6 +649,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const roundResults = useRoundResults();
   const endH = useHeight(endEl);
   const playerCount = Math.max(2, opponents.length + 1);
+  // Opponents' penalty columns: their blocks widen so their cards keep the table's size.
+  const seatColsKey = opponents.map((o) => handColumns(o.hand.length)).join(",");
+  const seatCols = useMemo(() => seatColsKey.split(",").filter(Boolean).map(Number), [seatColsKey]);
   // Round over: results in a side panel (>= 768px wide) or a bottom sheet; hands use the rest.
   const endMode: "side" | "sheet" | null = gameEnded ? (viewport.w >= 768 ? "side" : "sheet") : null;
   const endPanelW = endMode === "side" ? Math.min(END_PANEL_W, Math.round(viewport.w * 0.38)) : 0;
@@ -656,7 +662,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     if (endMode !== "sheet") return 0;
     const H = viewport.h;
     const fits = (bh: number) =>
-      layoutTableAnyCount(viewport.w, bh, playerCount, { minCard: ENDED_MIN_CARD, ownCols }).fit !== "overflow";
+      layoutTableAnyCount(viewport.w, bh, playerCount, { minCard: ENDED_MIN_CARD, ownCols, seatCols }).fit !== "overflow";
     let lo = H - Math.round(H * 0.6); // largest sheet
     if (fits(lo)) return H - lo;
     let hi = H - Math.round(H * 0.35); // smallest sheet
@@ -667,21 +673,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       else lo = mid;
     }
     return H - hi;
-  }, [endMode, viewport.w, viewport.h, playerCount, ownCols]);
+  }, [endMode, viewport.w, viewport.h, playerCount, ownCols, seatCols]);
   const sheetH = endMode === "sheet" ? Math.min(endH, sheetCap) : 0;
   const boardW = viewport.w - endPanelW;
   const boardH = viewport.h - sheetH;
   const layout: TableLayout = useMemo(
-    () => layoutTableAnyCount(boardW, boardH, playerCount, gameEnded ? { minCard: ENDED_MIN_CARD, ownCols } : { ownCols }),
-    [boardW, boardH, playerCount, gameEnded, ownCols]
+    () => layoutTableAnyCount(boardW, boardH, playerCount, gameEnded ? { minCard: ENDED_MIN_CARD, ownCols, seatCols } : { ownCols, seatCols }),
+    [boardW, boardH, playerCount, gameEnded, ownCols, seatCols]
   );
-  const block = blockSize(layout.cardW);
-  const seatRects: Rect[] = layout.seats.map((s) => ({
-    x: s.cx - block.w / 2,
-    y: s.cy - block.h / 2,
-    w: block.w,
-    h: block.h,
-  }));
+  const seatRects: Rect[] = layout.seats.map((s, i) => {
+    const block = blockSize(layout.cardW, layout.seatCols?.[i] ?? 2);
+    return { x: s.cx - block.w / 2, y: s.cy - block.h / 2, w: block.w, h: block.h };
+  });
   const deckBox = deckBlockSize(layout.deck.cardW);
   const deckRect: Rect = {
     x: layout.deck.cx - deckBox.w / 2,
@@ -724,10 +727,27 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     2 * TAP,
     Math.min(140, Math.round(boardW * 0.3), Math.floor(((boardH - boardTop - 120) * 18) / 26))
   );
-  const peekBox = peekBoxSize(peekCardW);
-  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-  const peekLeft = clamp(layout.deck.cx - peekBox.w / 2, 8, boardW - 8 - peekBox.w);
-  const peekTop = clamp(layout.deck.cy - peekBox.h / 2, boardTop, boardH - 8 - peekBox.h);
+  // It stays up 5s, while everyone may eliminate the 9/10 just discarded: never over a hand.
+  const peekSpot = useMemo(
+    () =>
+      peek
+        ? peekPlacement({
+            maxCardW: peekCardW,
+            minCardW: Math.min(peekCardW, Math.max(layout.cardW + 4, 48)), // still bigger than the seat's own card
+            center: { x: layout.deck.cx, y: layout.deck.cy },
+            bounds: { x: 8, y: boardTop, w: boardW - 16, h: boardH - 8 - boardTop },
+            avoid: [...seatRects, layout.zone],
+          })
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [peek?.playerId, peek?.cardIndex, peekCardW, boardW, boardH, boardTop, layout]
+  );
+  // No room for the callout without covering a hand (phones): the seat already shows the card
+  // face up, and the chip line names it.
+  const lineChip: typeof chip =
+    peek && peekSpot && !peekSpot.clear
+      ? { text: `${peek.ownerName}'s card ${peek.cardIndex + 1}: ${spoken(peek.card)}`, power: "spy", icon: "eye", kind: "hint" }
+      : chip;
   const zoomPlayer = gameEnded && zoomId ? opponents.find((o) => o.id === zoomId) : undefined;
 
   if (!gameStarted) {
@@ -775,6 +795,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               cardW={layout.cardW}
               timer={turnTimer}
               onZoom={gameEnded ? () => setZoomId(opp.id) : undefined}
+              grow={(layout.seatCols?.[i] ?? 2) > 2}
             />
           ) : null
         )}
@@ -815,7 +836,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               />
             </div>
             <div className="table-chipline" role="status" aria-live="polite" style={{ width: px(Math.max(deckRect.w, chipMaxW)) }}>
-              {chip && <Chip {...chip} />}
+              {lineChip && <Chip {...lineChip} />}
             </div>
           </div>
         )}
@@ -873,7 +894,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </div>
 
-      <PeekCloseUp peek={peek} left={peekLeft} top={peekTop} cardW={peekCardW} />
+      {peekSpot?.clear && <PeekCloseUp peek={peek} left={peekSpot.left} top={peekSpot.top} cardW={peekSpot.cardW} />}
 
       {/* Round over: results beside the table (side panel) or under it (bottom sheet) */}
       {gameEnded && (

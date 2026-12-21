@@ -259,3 +259,42 @@ describe("one source of truth for the card aspect", () => {
     expect(css).not.toMatch(/\*\s*1\.4\b/);
   });
 });
+
+describe("beginner hints (on for new players)", () => {
+  beforeEach(() => localStorage.setItem("declare.hints", "on"));
+
+  it("my turn: tells me to draw", () => {
+    setScenario({ players: 3, isPlayerTurn: true });
+    mount();
+    expect(screen.getByText(/^Your turn: tap the deck to draw/).closest("[data-chip]")).toHaveAttribute("data-chip", "hint");
+  });
+
+  it("someone else's turn: explains the red cross with the top card's rank, instead of 'is choosing'", () => {
+    setScenario({ players: 3, isPlayerTurn: false });
+    mount();
+    expect(screen.getByText("Have a 9? Tap the red cross on it. Wrong card = penalty")).toBeInTheDocument();
+    expect(screen.queryByText(/is choosing/)).toBeNull();
+  });
+
+  it("news that matters still wins: a failed elimination", () => {
+    setScenario({
+      players: 3,
+      isPlayerTurn: false,
+      lastAction: { type: "elimination", playerId: "op2", timestamp: 3, message: "Invalid elimination attempt" },
+    });
+    mount();
+    expect(screen.getByText("Opp2's elimination failed")).toBeInTheDocument();
+  });
+
+  it("the menu switches hints off", async () => {
+    setScenario({ players: 3, isPlayerTurn: false });
+    mount();
+    act(() => screen.getByRole("button", { name: "Menu" }).click());
+    const item = screen.getByRole("menuitemcheckbox", { name: /Hints: on/ });
+    expect(item).toHaveAttribute("aria-checked", "true");
+    act(() => item.click());
+    expect(localStorage.getItem("declare.hints")).toBe("off");
+    expect(screen.queryByText(/red cross/)).toBeNull();
+    expect(screen.getByText("Opp1 is choosing…")).toBeInTheDocument();
+  });
+});

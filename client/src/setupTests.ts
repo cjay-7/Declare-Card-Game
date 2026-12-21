@@ -1,6 +1,6 @@
 // client/src/setupTests.ts - Enhanced testing setup for Vitest
 import "@testing-library/jest-dom";
-import { vi } from "vitest";
+import { beforeEach, vi } from "vitest";
 
 // Mock IntersectionObserver
 global.IntersectionObserver = class IntersectionObserver {
@@ -63,4 +63,14 @@ beforeAll(() => {
 afterAll(() => {
   console.error = originalError;
   console.warn = originalWarn;
+});
+
+// Beginner hints (utils/coachHint) are on for new players; tests of the table
+// run with them off unless a test switches them on.
+beforeEach(() => {
+  try {
+    localStorage.setItem("declare.hints", "off");
+  } catch {
+    /* no storage */
+  }
 });

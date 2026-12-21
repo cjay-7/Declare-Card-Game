@@ -39,6 +39,7 @@ import {
   type TableLayout,
 } from "../utils/tableLayout";
 import { handColumns } from "../utils/handGrid";
+import { coachHint, useCoachHints } from "../utils/coachHint";
 import "../table.css";
 
 interface GameBoardProps {
@@ -295,7 +296,12 @@ const Chip: React.FC<ChipModel & { kind: "hint" | "event" | "turn" }> = ({ text,
 );
 
 /** Top bar menu: a 44px button; its menu holds Leave room (same confirm as the old pill). */
-const TableMenu: React.FC<{ onLeave: () => void; onHelp?: () => void }> = ({ onLeave, onHelp }) => {
+const TableMenu: React.FC<{
+  onLeave: () => void;
+  onHelp?: () => void;
+  hintsOn?: boolean;
+  onToggleHints?: (on: boolean) => void;
+}> = ({ onLeave, onHelp, hintsOn, onToggleHints }) => {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -360,6 +366,21 @@ const TableMenu: React.FC<{ onLeave: () => void; onHelp?: () => void }> = ({ onL
               How to play
             </button>
           )}
+          {onToggleHints && (
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={!!hintsOn}
+              className="table-menu__item"
+              onClick={() => {
+                setOpen(false);
+                onToggleHints(!hintsOn);
+              }}
+            >
+              <Icon name="info" size={18} />
+              Hints: {hintsOn ? "on" : "off"}
+            </button>
+          )}
           <button
             ref={onHelp ? undefined : firstItemRef}
             type="button"
@@ -409,7 +430,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     swapSelections,
     opponentRevealedCard,
     kingPowerReveal,
+    eliminationCardSelection,
   } = useGameContext();
+
+  // Beginner hints (first rounds, or switched on in the menu)
+  const [hintsOn, setHintsOn] = useCoachHints(gameState?.gameStatus === "ended");
 
   const [hasJoined, setHasJoined] = useState(false);
   // Round over: the opponent whose hand is open large (HandCloseUpDialog)
@@ -576,8 +601,38 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     ? null
     : stepHint({ activePower, usingPower, drawnCard, selectedPower, swapCount: swapSelections.length });
   const event = gameEnded ? null : eventChip(lastAction, allPlayers, myPlayer?.id, topDiscardCard);
+  // Beginner hint: what to tap now. Never depends on what is in my hand.
+  const coach =
+    hintsOn && !gameEnded && gameState?.gameStatus === "playing"
+      ? coachHint({
+          isMyTurn: isPlayerTurn,
+          firstCardDrawn: !!(gameState as { firstCardDrawn?: boolean } | null)?.firstCardDrawn,
+          hasDrawnCard: !!drawnCard,
+          activePower,
+          usingPower,
+          topDiscardRank: topDiscardCard?.rank ?? null,
+          eliminationOpen:
+            !!topDiscardCard &&
+            !(gameState as { eliminationUsedThisRound?: boolean } | null)?.eliminationUsedThisRound &&
+            !drawnCard &&
+            !(activePower && usingPower) &&
+            !eliminationCardSelection?.isActive &&
+            activeCardCount > 0,
+          canDeclare,
+          turnPlayerName: turnOpponent?.name ?? null,
+        })
+      : null;
+  // News that matters (time ran out, an elimination, a declare) still beats the beginner hint;
+  // routine draws/discards and "{name} is choosing" give way to it.
+  const notable =
+    !!event &&
+    !!lastAction &&
+    (!!(lastAction as { auto?: boolean }).auto ||
+      ["elimination", "elimination-transfer", "declare"].includes(lastAction.type));
   const chip: (ChipModel & { kind: "hint" | "event" | "turn" }) | null = hint
     ? { ...hint, kind: "hint" }
+    : coach && !notable
+    ? { text: coach.text, icon: coach.icon, power: "plain", kind: "hint" }
     : turnOpponent && (!event || !lastAction || (lastAction.playerId === turnOpponent.id && !(lastAction as { auto?: boolean }).auto))
       ? { text: `${turnOpponent.name} is choosing…`, power: "plain", icon: "hourglass", kind: "turn" }
       : event
@@ -683,7 +738,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         myId={currentSocketId}
         isHost={isHost}
         onStart={handleStartGame}
-        menu={onLeave ? <TableMenu onLeave={onLeave} onHelp={onHelp} /> : undefined}
+        menu={onLeave ? <TableMenu onLeave={onLeave} onHelp={onHelp} hintsOn={hintsOn} onToggleHints={setHintsOn} /> : undefined}
       />
     );
   }
@@ -703,7 +758,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         <Wordmark size="sm" showMark={false} />
         <div className="table-topbar__right">
           <span className="table-topbar__room">Room {initialRoomId}</span>
-          {onLeave && <TableMenu onLeave={onLeave} onHelp={onHelp} />}
+          {onLeave && <TableMenu onLeave={onLeave} onHelp={onHelp} hintsOn={hintsOn} onToggleHints={setHintsOn} />}
         </div>
       </header>
 

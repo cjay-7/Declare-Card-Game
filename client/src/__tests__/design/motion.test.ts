@@ -82,3 +82,45 @@ describe("screen-motion.css", () => {
     expect(readText(join(SRC_DIR, "main.tsx"))).toContain('import "./screen-motion.css"');
   });
 });
+
+describe("motion/motion.css (card flights)", () => {
+  const css = readText(join(SRC_DIR, "motion", "motion.css"));
+  const keyframes = [...css.matchAll(/@keyframes\s+(\w+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
+
+  it("defines keyframes that animate only transform and opacity", () => {
+    expect(keyframes.length).toBeGreaterThan(0);
+    for (const [, name, body] of keyframes) {
+      const props = [...body.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+      for (const p of props) expect(["transform", "opacity"], `${name} animates ${p}`).toContain(p);
+    }
+  });
+
+  it("transitions nothing but transform and opacity", () => {
+    for (const m of css.matchAll(/transition(?:-property)?\s*:\s*([^;]+);/g)) {
+      const v = m[1].replace(/!important/, "").trim();
+      if (v === "none") continue;
+      expect(v).toMatch(/^(transform|opacity)\b/);
+    }
+  });
+
+  it("uses tokens: no raw hex colours, motion tokens for timing", () => {
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    for (const m of css.matchAll(/animation\s*:\s*motion\w+\s+([^;]+);/g)) {
+      expect(m[1]).toMatch(/var\(--motion-dur-(fast|base|slow)\)/);
+      expect(m[1]).toMatch(/var\(--motion-ease-/);
+    }
+  });
+
+  it("hides the flight layer and every flip under prefers-reduced-motion", () => {
+    const block = reducedMotionBlock(css);
+    expect(block).not.toBeNull();
+    expect(block).toMatch(/\.flight-layer\s*\{[^}]*display\s*:\s*none\s*!important/);
+    expect(block).toMatch(/animation\s*:\s*none\s*!important/);
+    expect(block).toMatch(/transform\s*:\s*none\s*!important/);
+  });
+
+  it("keeps the hidden destination card in place (opacity only) and the layer click-through", () => {
+    expect(css).toMatch(/\[data-flight-hidden\]\s*\{\s*opacity\s*:\s*0\s*!important;\s*\}/);
+    expect(css).toMatch(/\.flight-layer\s*\{[^}]*pointer-events\s*:\s*none/);
+  });
+});

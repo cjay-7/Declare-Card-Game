@@ -1,5 +1,5 @@
 // Updated App.tsx with auth routing
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import Login from "./pages/Login";
@@ -349,11 +349,28 @@ function GameApp() {
   );
 }
 
+// Motion Lab (/motion-lab): picks the card-motion feel. Its own chunk, so the main bundle does
+// not grow; open in dev builds, or in any build with ?lab in the URL.
+const MotionLab = lazy(() => import("./pages/MotionLab"));
+
+function Root() {
+  const { pathname, search } = useLocation();
+  const labOn = import.meta.env.DEV || new URLSearchParams(search).has("lab");
+  if (pathname === "/motion-lab" && labOn) {
+    return (
+      <Suspense fallback={null}>
+        <MotionLab />
+      </Suspense>
+    );
+  }
+  return <GameApp />;
+}
+
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <GameApp />
+        <Root />
       </BrowserRouter>
     </AuthProvider>
   );

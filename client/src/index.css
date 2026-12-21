@@ -147,6 +147,14 @@
   --transition-base: 0.2s ease;
   --transition-slow: 0.3s ease;
 
+  /* Screen motion (screen-motion.css): transform and opacity only, 150-300ms */
+  --motion-dur-fast: 150ms;
+  --motion-dur-base: 220ms;
+  --motion-dur-slow: 300ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --motion-stagger: 50ms;
+
   /* Container widths */
   --container-xs: 20rem;   /* 320px */
   --container-sm: 24rem;   /* 384px */

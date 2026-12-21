@@ -1,0 +1,80 @@
+/* Screen transitions: dialogs, waiting room, results, lobby, route changes.
+   transform and opacity only, 150-300ms, never blocks input (pointer events stay live).
+   Tokens live in index.css (--motion-*). Reduced motion turns it all off at the end. */
+
+@keyframes screenFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes screenPopIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes screenSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes screenWake {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Route changes: cross-fade (opacity only, so no stacking-context trap for fixed children) */
+.route-fade { animation: screenFadeIn var(--motion-dur-base) ease-out; }
+
+/* Dialogs: backdrop fades, card fades and scales 0.96 -> 1 */
+.end-dialog-backdrop,
+.rules-dialog-backdrop { animation: screenFadeIn var(--motion-dur-fast) ease-out; }
+.end-dialog,
+.rules-dialog,
+.closeup--peek {
+  animation: screenPopIn var(--motion-dur-base) var(--motion-ease-out);
+}
+
+/* Waiting room: a filled seat pops in when a player joins (open seats stay still) */
+.wr-seat__block[data-filled="true"] {
+  animation: screenPopIn var(--motion-dur-base) var(--motion-ease-spring) both;
+}
+/* Start button: one gentle wake each time it becomes enabled */
+.wr-start:not(:disabled) { animation: screenWake var(--motion-dur-slow) var(--motion-ease-out) 1; }
+
+/* Results / round over: panel slides up, ranking rows stagger (--i set inline) */
+.end-panel { animation: screenSlideUp var(--motion-dur-slow) var(--motion-ease-out) both; }
+.end-row {
+  animation: screenSlideUp var(--motion-dur-base) var(--motion-ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * var(--motion-stagger));
+}
+
+/* Lobby: press feedback and hover lift. Primary/declare buttons keep their own pressed-shadow feel. */
+.lobby-panel .dc-btn:not(.dc-btn-primary):not(.dc-btn-declare),
+.lobby-player .dc-btn:not(.dc-btn-primary):not(.dc-btn-declare),
+.lobby-panel .dc-icon-btn,
+.lobby-player .dc-icon-btn {
+  transition: transform var(--motion-dur-fast) var(--motion-ease-out),
+              box-shadow 80ms ease, background-color 120ms ease;
+}
+@media (hover: hover) {
+  .lobby-panel .dc-btn:not(:disabled):not(.dc-btn-primary):not(.dc-btn-declare):hover,
+  .lobby-player .dc-btn:not(:disabled):not(.dc-btn-primary):not(.dc-btn-declare):hover,
+  .lobby-panel .dc-icon-btn:not(:disabled):hover,
+  .lobby-player .dc-icon-btn:not(:disabled):hover { transform: translateY(-2px); }
+}
+.lobby-panel .dc-btn:not(:disabled):not(.dc-btn-primary):not(.dc-btn-declare):active,
+.lobby-player .dc-btn:not(:disabled):not(.dc-btn-primary):not(.dc-btn-declare):active,
+.lobby-panel .dc-icon-btn:not(:disabled):active,
+.lobby-player .dc-icon-btn:not(:disabled):active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fade,
+  .end-dialog-backdrop,
+  .rules-dialog-backdrop,
+  .end-dialog,
+  .rules-dialog,
+  .closeup--peek,
+  .wr-seat__block[data-filled="true"],
+  .wr-start,
+  .end-panel,
+  .end-row { animation: none !important; }
+  .lobby-panel .dc-btn,
+  .lobby-player .dc-btn,
+  .lobby-panel .dc-icon-btn,
+  .lobby-player .dc-icon-btn { transition: none !important; transform: none !important; }
+}

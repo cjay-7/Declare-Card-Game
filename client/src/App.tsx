@@ -42,7 +42,8 @@ const loadSavedSession = (): { roomId: string; playerName: string } | null => {
 function GameApp() {
   const { user, token, loading, logout } = useAuth();
   const navigate = useNavigate();
-  const onGameScreen = useLocation().pathname === "/game";
+  const { pathname } = useLocation();
+  const onGameScreen = pathname === "/game";
   const [saved] = useState(loadSavedSession);
   const [joinedRoom, setJoinedRoom] = useState(!!saved);
   const [roomInfo, setRoomInfo] = useState(saved ?? { roomId: "", playerName: "" });
@@ -234,6 +235,7 @@ function GameApp() {
             {/* King Power Notification */}
             <KingPowerNotification />
 
+            <div key={pathname} className="route-fade">
             <Routes>
               {/* Home: everyone (guests included) goes straight to the lobby */}
               <Route path="/" element={<Navigate to="/lobby" replace />} />
@@ -281,6 +283,7 @@ function GameApp() {
               {/* 404 page */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </div>
 
             {/* Test Control Panel - toggle with Alt+T */}
             {showTestPanel && <TestControlPanel />}

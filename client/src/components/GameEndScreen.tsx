@@ -123,6 +123,7 @@ const GameEndScreen: React.FC<GameEndScreenProps> = ({ onPlayAgain, onReturnToLo
           <li
             key={p.id}
             className="end-row"
+            style={{ ["--i" as string]: i }}
             data-you={p.id === myPlayer?.id ? "true" : undefined}
             data-winner={p.isWinner ? "true" : undefined}
           >

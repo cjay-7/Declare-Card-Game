@@ -264,6 +264,25 @@ Interface transitions use 150ms (`--transition-fast`), 200ms (base) or 300ms (sl
 - The handoff named 500/500/800/400ms and `cardReveal`; the shipped values above are what the code uses and what `motion.test.ts` guards.
 - Animate only `transform` and `opacity`. Never block input while an animation plays. Everything drops to 0.01ms under `prefers-reduced-motion`.
 
+### Screen motion tokens (`index.css`, used by `client/src/screen-motion.css`)
+
+| Token | Value | Use |
+|---|---|---|
+| `--motion-dur-fast` | 150ms | backdrop fade, press and hover feedback |
+| `--motion-dur-base` | 220ms | dialogs, seats, route fade, result rows |
+| `--motion-dur-slow` | 300ms | results panel slide, Start button wake |
+| `--motion-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | default entrance |
+| `--motion-ease-spring` | `cubic-bezier(0.34, 1.4, 0.64, 1)` | seat pop (slight overshoot) |
+| `--motion-stagger` | 50ms | delay per ranking row (`--i` set inline) |
+
+Screen-transition rules:
+- Dialogs (rules, points breakdown, King, hand close-up, spy peek): backdrop fades, card fades and scales 0.96 to 1.
+- Waiting room: a filled seat pops in (scale and fade) when a player joins; open seats stay still. The Start button wakes once (a 1.05 scale pulse) when it becomes enabled; never an infinite loop.
+- Results: the panel slides up 16px and fades in; ranking rows stagger by `--motion-stagger` after a 120ms lead.
+- Lobby: secondary buttons lift 2px on hover (hover-capable devices only, decorative) and press to 0.97. Primary and declare buttons keep their pressed-shadow.
+- Route changes: the route container cross-fades (opacity only).
+- `screen-motion.css` ends with a `prefers-reduced-motion: reduce` block that sets `animation: none` and `transition: none`; `motion.test.ts` guards it.
+
 ## Do's and Don'ts
 
 Do:

@@ -50,3 +50,35 @@ describe("reduced motion", () => {
     expect(shadow).toMatch(/0 0 0 5px var\(--ink\),\s*0 0 0 7px var\(--primary\)/);
   });
 });
+
+describe("screen-motion.css", () => {
+  const css = readText(join(SRC_DIR, "screen-motion.css"));
+  const keyframes = [...css.matchAll(/@keyframes\s+(\w+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
+
+  it("defines keyframes that animate only transform and opacity", () => {
+    expect(keyframes.length).toBeGreaterThan(0);
+    for (const [, name, body] of keyframes) {
+      const props = [...body.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+      for (const p of props) expect(["transform", "opacity"], `${name} animates ${p}`).toContain(p);
+    }
+  });
+
+  it("uses motion tokens for durations and no raw hex colors", () => {
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    for (const m of css.matchAll(/animation\s*:\s*screen\w+\s+([^\s;]+)/g)) {
+      expect(m[1]).toMatch(/^var\(--motion-dur-(fast|base|slow)\)$/);
+    }
+  });
+
+  it("turns every animation off under prefers-reduced-motion", () => {
+    const block = reducedMotionBlock(css);
+    expect(block).not.toBeNull();
+    expect(block).toMatch(/animation\s*:\s*none\s*!important/);
+    expect(block).toMatch(/transition\s*:\s*none\s*!important/);
+    expect(block).toMatch(/transform\s*:\s*none\s*!important/);
+  });
+
+  it("is imported once from main.tsx", () => {
+    expect(readText(join(SRC_DIR, "main.tsx"))).toContain('import "./screen-motion.css"');
+  });
+});

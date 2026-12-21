@@ -37,6 +37,16 @@ interface KingPowerReveal {
   showConfirmation?: boolean;
 }
 
+/** A Queen/King swap everyone sees: which two slots traded cards (no ranks). */
+export interface SwapEvent {
+  id: number;
+  power: string;
+  byId: string;
+  byName: string;
+  a: { playerId: string; index: number };
+  b: { playerId: string; index: number };
+}
+
 interface GameContextType {
   // Basic state
   playerName: string;
@@ -99,6 +109,8 @@ interface GameContextType {
 
   // King power reveal state
   kingPowerReveal: KingPowerReveal | null;
+  /** The last Q/K swap, for the swap animation (cleared a few seconds later). */
+  lastSwap: SwapEvent | null;
   setKingPowerReveal: (reveal: KingPowerReveal | null) => void;
 
   // Game actions
@@ -202,6 +214,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   } | null>(null);
 
   // King power reveal state
+  const [lastSwap, setLastSwap] = useState<SwapEvent | null>(null);
   const [kingPowerReveal, setKingPowerReveal] =
     useState<KingPowerReveal | null>(null);
 
@@ -670,11 +683,27 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       swapDetails: {
         player1Name: string;
         player2Name: string;
-        card1Rank: string;
-        card2Rank: string;
+        card1PlayerId?: string;
+        card1Index?: number;
+        card2PlayerId?: string;
+        card2Index?: number;
       };
     }) => {
       console.log(`[${currentPlayerId}] Power swap completed:`, data);
+      const d = data.swapDetails;
+      if (d && d.card1PlayerId && d.card2PlayerId && typeof d.card1Index === "number" && typeof d.card2Index === "number") {
+        const id = Date.now();
+        setLastSwap({
+          id,
+          power: data.power,
+          byId: data.powerUserId,
+          byName: data.powerUserName,
+          a: { playerId: d.card1PlayerId, index: d.card1Index },
+          b: { playerId: d.card2PlayerId, index: d.card2Index },
+        });
+        // Long enough to read the line under the piles; the flight itself takes under a second.
+        setTimeout(() => setLastSwap((cur) => (cur?.id === id ? null : cur)), 4500);
+      }
 
       // Clear the King power reveal state
       setKingPowerReveal(null);
@@ -1353,6 +1382,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         opponentRevealedCard,
         setOpponentRevealedCard,
         kingPowerReveal,
+        lastSwap,
         setKingPowerReveal,
         swapSelections,
         setSwapSelections,

@@ -1678,6 +1678,11 @@ io.on("connection", (socket) => {
           swapDetails: {
             player1Name,
             player2Name,
+            // Which two slots moved (public: everyone sees where cards sit), for the swap animation
+            card1PlayerId,
+            card1Index,
+            card2PlayerId,
+            card2Index,
           },
         });
 
@@ -1780,6 +1785,11 @@ io.on("connection", (socket) => {
         swapDetails: {
           player1Name,
           player2Name,
+          // Which two slots moved (public: everyone sees where cards sit), for the swap animation
+          card1PlayerId,
+          card1Index,
+          card2PlayerId,
+          card2Index,
         },
       });
 

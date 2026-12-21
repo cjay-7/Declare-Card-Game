@@ -628,3 +628,15 @@
   font-weight: 600;
 }
 .closeup-dialog__actions { display: flex; justify-content: center; margin-top: 12px; }
+
+/* Queen/King swap (SwapFlight): the two slots that traded cards glow in the power's colour. */
+@keyframes swap-glow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  35% { box-shadow: 0 0 0 3px var(--swap-color), 0 0 18px 4px var(--swap-color); }
+}
+.hand-slot[data-swapped] { border-radius: var(--radius-md, 8px); animation: swap-glow 0.8s ease-in-out 0.75s 2; }
+.hand-slot[data-swapped="blind"] { --swap-color: var(--power-blind); }
+.hand-slot[data-swapped="seen"] { --swap-color: var(--power-seen); }
+@media (prefers-reduced-motion: reduce) {
+  .hand-slot[data-swapped] { animation-delay: 0s; }
+}

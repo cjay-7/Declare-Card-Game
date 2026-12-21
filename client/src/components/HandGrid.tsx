@@ -57,7 +57,17 @@ const HandGrid: React.FC<HandGridProps> = memo(({
     handleCardClick,
     handleEliminateCard,
     handleEliminationCardSelected,
+    lastSwap,
   } = useGameContext();
+  // A Queen/King swap just moved a card into this slot: it glows (SwapFlight draws the flight).
+  const swappedHere = (index: number) =>
+    lastSwap &&
+    ((lastSwap.a.playerId === playerId && lastSwap.a.index === index) ||
+      (lastSwap.b.playerId === playerId && lastSwap.b.index === index))
+      ? lastSwap.power === "K"
+        ? "seen"
+        : "blind"
+      : undefined;
 
   // Use server's firstCardDrawn flag instead of local state (not in the GameState type)
   const hasDrawnFirstCard =
@@ -206,6 +216,9 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           <div
             key={`eliminated-${index}`}
             className="hand-slot"
+            data-slot-player={playerId}
+            data-slot-index={index}
+            data-swapped={swappedHere(index)}
             style={slotStyle(index)}
           >
             <div className="cursor-not-allowed">
@@ -306,6 +319,9 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           <div
             key={card.id}
             className="hand-slot"
+            data-slot-player={playerId}
+            data-slot-index={index}
+            data-swapped={swappedHere(index)}
             style={slotStyle(index)}
           >
             <div

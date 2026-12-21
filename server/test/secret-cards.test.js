@@ -344,6 +344,12 @@ describe("peeks travel only to the peeker", () => {
     a.emit("confirm-king-power-swap", { roomId: g.id, swapData: swap });
     const msg = await done;
     assert.equal(msg.power, "K");
+    // Everyone learns which two slots moved (for the swap animation), never what is on them
+    assert.deepEqual(
+      { p1: msg.swapDetails.card1PlayerId, i1: msg.swapDetails.card1Index, p2: msg.swapDetails.card2PlayerId, i2: msg.swapDetails.card2Index },
+      { p1: b.id, i1: 0, p2: c.id, i2: 1 }
+    );
+    assert.doesNotMatch(JSON.stringify(msg), /"(rank|suit)"/);
     await sleep(150);
     const after = await raw(a, g.id);
     assert.equal(after.players[1].hand[0].id, pv.card2.card.id, "the swap happened");

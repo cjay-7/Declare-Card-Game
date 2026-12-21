@@ -40,6 +40,8 @@ import {
 } from "../utils/tableLayout";
 import { handColumns } from "../utils/handGrid";
 import { coachHint, useCoachHints } from "../utils/coachHint";
+import { SwapFlight } from "./SwapFlight";
+import { swapText } from "../utils/swapText";
 import "../table.css";
 
 interface GameBoardProps {
@@ -434,6 +436,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     opponentRevealedCard,
     kingPowerReveal,
     eliminationCardSelection,
+    lastSwap,
   } = useGameContext();
 
   // Beginner hints (first rounds, or switched on in the menu)
@@ -744,10 +747,22 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   );
   // No room for the callout without covering a hand (phones): the seat already shows the card
   // face up, and the chip line names it.
+  // A Queen/King swap is news for every player (the cards fly; this line says whose they were).
+  const swapChip: typeof chip =
+    lastSwap && !gameEnded
+      ? {
+          text: swapText(lastSwap, myPlayer?.id, (id) => allPlayers.find((p) => p.id === id)?.name ?? "Someone"),
+          power: lastSwap.power === "K" ? "seen" : "blind",
+          icon: "swap",
+          kind: "event",
+        }
+      : null;
   const lineChip: typeof chip =
     peek && peekSpot && !peekSpot.clear
       ? { text: `${peek.ownerName}'s card ${peek.cardIndex + 1}: ${spoken(peek.card)}`, power: "spy", icon: "eye", kind: "hint" }
-      : chip;
+      : hint
+        ? chip
+        : swapChip ?? chip;
   const zoomPlayer = gameEnded && zoomId ? opponents.find((o) => o.id === zoomId) : undefined;
 
   if (!gameStarted) {
@@ -894,6 +909,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </div>
 
+      <SwapFlight swap={gameEnded ? null : lastSwap} />
       {peekSpot?.clear && <PeekCloseUp peek={peek} left={peekSpot.left} top={peekSpot.top} cardW={peekSpot.cardW} />}
 
       {/* Round over: results beside the table (side panel) or under it (bottom sheet) */}

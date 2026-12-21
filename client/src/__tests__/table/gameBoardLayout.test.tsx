@@ -331,3 +331,15 @@ describe("the 9/10 peek callout never covers a hand or its red crosses", () => {
     }
   }
 });
+
+describe("a Queen/King swap is shown to everyone", () => {
+  it("both slots are marked, and the line under the piles says whose cards traded places", () => {
+    setScenario({ players: 3, isPlayerTurn: false });
+    ctx.lastSwap = { id: 7, power: "Q", byId: "op1", byName: "Opp1", a: { playerId: "op2", index: 1 }, b: { playerId: ctx.myPlayer.id, index: 2 } };
+    const { container } = mount();
+    expect(screen.getByText("Opp1 swapped Opp2's card 2 with your card 3")).toBeInTheDocument();
+    expect(container.querySelector(`[data-slot-player="op2"][data-slot-index="1"]`)).toHaveAttribute("data-swapped", "blind");
+    expect(container.querySelector(`[data-slot-player="${ctx.myPlayer.id}"][data-slot-index="2"]`)).toHaveAttribute("data-swapped", "blind");
+    ctx.lastSwap = null;
+  });
+});

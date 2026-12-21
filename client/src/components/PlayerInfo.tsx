@@ -15,6 +15,8 @@ interface PlayerInfoProps {
   handTotal?: number;
   /** The server's turn clock, shown on the plate on this player's turn. */
   timer?: TurnTimerInfo | null;
+  /** data-anchor for card motion (the seat's hold spot sits over its plate: "hold:<seat>"). */
+  anchor?: string;
 }
 
 /**
@@ -30,9 +32,11 @@ const PlayerInfo: React.FC<PlayerInfoProps> = ({
   vertical,
   handTotal,
   timer,
+  anchor,
 }) => (
   <div
     className="player-info"
+    data-anchor={anchor}
     data-host={isHost ? "true" : undefined}
     data-you={isCurrentPlayer ? "true" : undefined}
     style={

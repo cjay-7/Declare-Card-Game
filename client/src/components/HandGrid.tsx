@@ -238,10 +238,9 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           ? // Current player logic
             (card.isRevealed && !(isStartingCard && hasDrawnFirstCard)) || // Show revealed cards, but hide initial cards 3&4 after first draw
             (isStartingCard && !hasDrawnFirstCard) || // Cards 3 & 4 visible only before first draw
-            temporaryRevealedCards.includes(index) // Temporary power reveals
+            temporaryRevealedCards.includes(card.id) // Temporary power reveals (by card id)
           : // Opponent logic - ONLY show power-revealed cards
-            (opponentRevealedCard?.playerId === playerId &&
-              opponentRevealedCard?.cardIndex === index)); // Opponent card revealed by power
+            opponentRevealedCard?.card.id === card.id); // Opponent card revealed by power (by card id)
 
 
         // Check if this card matches the top discard card rank for elimination
@@ -298,18 +297,18 @@ const HandGrid: React.FC<HandGridProps> = memo(({
         const showReplaceGlow = drawnCard && isCurrentPlayer && !(activePower && usingPower);
 
         // Check if this is a temporarily revealed opponent card by power
+        // Reveals follow the card id, not the slot: a card moved into this slot never shows
+        // the face of the card that was peeked here before
         const isTemporarilyRevealedOpponentCard =
-          !isCurrentPlayer &&
-          opponentRevealedCard?.playerId === playerId &&
-          opponentRevealedCard?.cardIndex === index;
+          !isCurrentPlayer && !!opponentRevealedCard && opponentRevealedCard.card.id === card.id;
 
         // A peeked face comes from the peek event, never from the hand in the game state
         // (the server sends face-down cards without rank or suit)
         const peekedOwnCard =
-          isCurrentPlayer && temporaryRevealedCards.includes(index)
-            ? temporaryRevealedCardData?.[index]
+          isCurrentPlayer && temporaryRevealedCards.includes(card.id)
+            ? temporaryRevealedCardData?.[card.id]
             : undefined;
-        const displayCard = isTemporarilyRevealedOpponentCard
+        const displayCard = isTemporarilyRevealedOpponentCard && opponentRevealedCard
           ? opponentRevealedCard.card
           : peekedOwnCard ?? card;
         // Nothing to show face up without a face: stay face down
@@ -319,6 +318,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
           <div
             key={card.id}
             className="hand-slot"
+            data-card-id={card.id}
             data-slot-player={playerId}
             data-slot-index={index}
             data-swapped={swappedHere(index)}
@@ -351,7 +351,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
                   canActOnCards ? () => handleCardClickWithValidation(index) : undefined
                 }
                 animate={
-                  (isCurrentPlayer && temporaryRevealedCards.includes(index)) ||
+                  (isCurrentPlayer && temporaryRevealedCards.includes(card.id)) ||
                   isTemporarilyRevealedOpponentCard
                     ? "reveal"
                     : undefined

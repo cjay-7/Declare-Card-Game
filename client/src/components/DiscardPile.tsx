@@ -37,7 +37,7 @@ const DiscardPile: React.FC<DiscardPileProps> = ({
   const isClickable = !!onDiscardClick;
 
   return (
-    <div className="pile" data-count={count}>
+    <div className="pile" data-count={count} data-anchor="pile" data-card-id={topCard?.id}>
       {topCard ? (
         <Card
           suit={topCard.suit}

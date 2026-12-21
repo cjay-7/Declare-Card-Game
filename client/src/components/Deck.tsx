@@ -2,6 +2,7 @@ import React from "react";
 import Card from "./Card";
 
 interface CardType {
+  id?: string;
   suit: "hearts" | "diamonds" | "clubs" | "spades";
   rank: "A" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K";
 }
@@ -11,6 +12,11 @@ interface DeckProps {
   /** The draw callback; only called while the deck is drawable. */
   onDeckClick?: () => void;
   drawnCard?: CardType | null;
+  /**
+   * The drawn card I just played, shown (not actionable, data-pending) until the server's
+   * state says where it went. Ignored while drawnCard is set.
+   */
+  pendingCard?: CardType | null;
   onDrawnCardSwipe?: () => void;
   canDiscardDrawnCard?: boolean;
   isPlayerTurn?: boolean;
@@ -32,21 +38,24 @@ const Deck: React.FC<DeckProps> = ({
   cardsRemaining,
   onDeckClick,
   drawnCard,
+  pendingCard,
   onDrawnCardSwipe,
   canDiscardDrawnCard = false,
   isPlayerTurn = false,
   canDraw,
   showCaption = true,
 }) => {
-  const drawable = (canDraw ?? true) && !!onDeckClick && !drawnCard;
-  const showDrawnCard = !!drawnCard;
+  const shownCard = drawnCard ?? pendingCard ?? null;
+  const pending = !drawnCard && !!pendingCard;
+  const drawable = (canDraw ?? true) && !!onDeckClick && !shownCard;
+  const showDrawnCard = !!shownCard;
 
   const draw = () => {
     if (drawable) onDeckClick?.();
   };
 
   return (
-    <div className="deck">
+    <div className="deck" data-anchor="deck">
       <div
         role="button"
         aria-label="Draw a card"
@@ -71,15 +80,19 @@ const Deck: React.FC<DeckProps> = ({
       </div>
 
       {/* Drawn card: on top of the deck, swipe right to discard */}
-      {showDrawnCard && drawnCard && (
-        <div className="deck__drawn animate-cardFlip">
+      {showDrawnCard && shownCard && (
+        <div
+          className={pending ? "deck__drawn" : "deck__drawn animate-cardFlip"}
+          data-card-id={shownCard.id}
+          data-pending={pending ? "true" : undefined}
+        >
           <Card
-            suit={drawnCard.suit}
-            rank={drawnCard.rank}
+            suit={shownCard.suit}
+            rank={shownCard.rank}
             isRevealed={true}
             isSelected={false}
-            swipeable={isPlayerTurn && canDiscardDrawnCard}
-            onSwipeDown={isPlayerTurn && canDiscardDrawnCard ? onDrawnCardSwipe : undefined}
+            swipeable={!pending && isPlayerTurn && canDiscardDrawnCard}
+            onSwipeDown={!pending && isPlayerTurn && canDiscardDrawnCard ? onDrawnCardSwipe : undefined}
           />
         </div>
       )}

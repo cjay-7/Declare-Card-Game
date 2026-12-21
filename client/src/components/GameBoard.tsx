@@ -42,6 +42,7 @@ import { handColumns } from "../utils/handGrid";
 import { coachHint, useCoachHints } from "../utils/coachHint";
 import { SwapFlight } from "./SwapFlight";
 import { swapText } from "../utils/swapText";
+import { holdAnchor, seatAnchor } from "../motion/types";
 import "../table.css";
 
 interface GameBoardProps {
@@ -123,7 +124,9 @@ const SeatBlock: React.FC<{
   onZoom?: () => void;
   /** The block was widened for penalty columns: they keep full size instead of squeezing in. */
   grow?: boolean;
-}> = ({ player, isTheirTurn, revealAll, rect, cardW, timer, onZoom, grow = false }) => {
+  /** This player's index in gameState.players (card-motion anchors address seats by index). */
+  seat: number;
+}> = ({ player, isTheirTurn, revealAll, rect, cardW, timer, onZoom, grow = false, seat }) => {
   // Round over: the revealed hand's total goes on the plate ("Name · 23")
   const results = useRoundResults();
   const handTotal = revealAll ? results?.players.find((p) => p.id === player.id)?.roundScore : undefined;
@@ -131,6 +134,7 @@ const SeatBlock: React.FC<{
   <div
     className="seat-block"
     data-seat-block=""
+    data-anchor={seatAnchor(seat)}
     data-active={isTheirTurn ? "true" : undefined}
     style={{
       left: px(rect.x),
@@ -172,6 +176,7 @@ const SeatBlock: React.FC<{
       isCurrentPlayer={false}
       handTotal={handTotal}
       timer={timer}
+      anchor={holdAnchor(seat)}
     />
   </div>
   );
@@ -423,6 +428,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     handleConfirmDeclare,
     handleDiscardDrawnCard,
     drawnCard,
+    pendingDrawnCard,
     selectedPower,
     showDeclareModal,
     setShowDeclareModal,
@@ -585,6 +591,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     myIndex >= 0
       ? [...allPlayers.slice(myIndex + 1), ...allPlayers.slice(0, myIndex)]
       : allPlayers.filter((p) => p.id !== myPlayer?.id);
+  // Card-motion anchors name seats by their index in gameState.players
+  const seatIndex = (id: string) => allPlayers.findIndex((p) => p.id === id);
+  const mySeat = myIndex;
 
   // ---- Turn state ----
   const turnPlayerId = gameState?.players[gameState.currentPlayerIndex]?.id;
@@ -811,6 +820,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               timer={turnTimer}
               onZoom={gameEnded ? () => setZoomId(opp.id) : undefined}
               grow={(layout.seatCols?.[i] ?? 2) > 2}
+              seat={seatIndex(opp.id)}
             />
           ) : null
         )}
@@ -840,6 +850,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 onDeckClick={canDraw ? handleDrawCard : undefined}
                 canDraw={canDraw}
                 drawnCard={drawnCard}
+                pendingCard={pendingDrawnCard}
                 onDrawnCardSwipe={isPlayerTurn && canDiscardDrawnCard ? handleDiscardDrawnCard : undefined}
                 canDiscardDrawnCard={canDiscardDrawnCard}
                 isPlayerTurn={isPlayerTurn}
@@ -860,6 +871,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         <div
           className="own-panel"
           data-own-panel=""
+          data-anchor={seatAnchor(mySeat)}
           data-active={!gameEnded && isPlayerTurn ? "true" : undefined}
           style={{
             left: px(zone.x),
@@ -871,7 +883,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             ["--hand-card-w" as string]: px(own.w),
           }}
         >
-          <div className="own-panel__label">
+          <div className="own-panel__label" data-anchor={holdAnchor(mySeat)}>
             <TurnBanner isMyTurn={!gameEnded && isPlayerTurn} timer={turnTimer} myId={myPlayer?.id} />
             <YouLabel cardCount={activeCardCount} showYou={gameEnded || !isPlayerTurn} />
           </div>

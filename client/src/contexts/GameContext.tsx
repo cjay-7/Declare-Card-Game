@@ -6,11 +6,15 @@ import React, {
   useState,
   useContext,
   useEffect,
+  useRef,
   type ReactNode,
 } from "react";
 import socket from "../socket";
 import { type Card, type CardSelection } from "../utils/cardUtils";
 import type { GameState, Player, GameAction } from "../utils/gameLogic";
+import { diffMoves, type DiffState } from "../motion/diffMoves";
+import { createMoveBus, MoveBusContext } from "../motion/useCardMoves";
+import type { MoveHints } from "../motion/types";
 
 interface KingPowerReveal {
   powerUserId: string;
@@ -58,6 +62,12 @@ interface GameContextType {
   setSelectedCard: (selection: CardSelection | null | ((prev: CardSelection | null) => CardSelection | null)) => void;
   drawnCard: Card | null;
   setDrawnCard: (card: Card | null) => void;
+  /**
+   * The drawn card I just played (replace or discard), kept until the server's next state
+   * says where it went, so the deck never flashes empty while the request is in flight.
+   * Not actionable: drawnCard is already null.
+   */
+  pendingDrawnCard: Card | null;
   roomId: string | null;
   setRoomId: (id: string) => void;
   handleActivatePower: (powerType: string) => void;
@@ -91,13 +101,18 @@ interface GameContextType {
   ) => void;
 
   // Temporary reveal state
-  temporaryRevealedCards: number[];
-  setTemporaryRevealedCards: (indices: number[]) => void;
+  /** Ids of my own cards shown face up for now (a peek, a King preview, the starting look). */
+  temporaryRevealedCards: string[];
+  setTemporaryRevealedCards: (cardIds: string[]) => void;
   /**
-   * Faces of my own cards shown by a peek (7/8, King), by hand index. They come from the
+   * Faces of my own cards shown by a peek (7/8, King), by card id. They come from the
    * one-off event: the shared game state never carries the face of a face-down card.
    */
-  temporaryRevealedCardData: Record<number, Card>;
+  temporaryRevealedCardData: Record<string, Card>;
+  /**
+   * An opponent's card shown by a peek (9/10, King). The board reveals the hand card whose id
+   * is card.id; cardIndex only places the close-up. A move of that card ends the reveal.
+   */
   opponentRevealedCard: {
     playerId: string;
     cardIndex: number;
@@ -169,6 +184,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [selectedCard, setSelectedCard] = useState<CardSelection | null>(null);
   const [drawnCard, setDrawnCard] = useState<Card | null>(null);
+  const [pendingDrawnCard, setPendingDrawnCard] = useState<Card | null>(null);
   const [currentPlayerId, setCurrentPlayerId] = useState(
     socket.getCurrentPlayer()
   );
@@ -193,13 +209,24 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   // UI states
   const [showDeclareModal, setShowDeclareModal] = useState(false);
 
-  // Temporary revealed cards (for viewing bottom cards at game start)
+  // Temporary revealed cards (for viewing bottom cards at game start), by card id
   const [temporaryRevealedCards, setTemporaryRevealedCards] = useState<
-    number[]
+    string[]
   >([]);
   const [temporaryRevealedCardData, setTemporaryRevealedCardData] = useState<
-    Record<number, Card>
+    Record<string, Card>
   >({});
+
+  // ---- Card motion: the last payload, the hints for the next diff, and the move queue ----
+  const prevPayloadRef = useRef<DiffState | null>(null);
+  const hintsRef = useRef<Required<MoveHints>>({ swaps: [], penalties: [] });
+  const [moveBus] = useState(createMoveBus);
+
+  /** Id of the card at `index` of `playerId`'s hand in the last payload (for events that name a slot). */
+  const cardIdAt = (playerId: string | undefined, index: number): string | undefined => {
+    const hand = prevPayloadRef.current?.players?.find((p) => p.id === playerId)?.hand;
+    return hand?.[index]?.id ?? undefined;
+  };
 
   // A peeked face lives only as long as its reveal
   useEffect(() => {
@@ -380,7 +407,26 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         `normalized=${normalizedState.eliminationUsedThisRound}`
       );
       
+      // Card motion: where did each card go since the last payload? (ids only, never ranks)
+      const hints = hintsRef.current;
+      hintsRef.current = { swaps: [], penalties: [] };
+      const moves = diffMoves(prevPayloadRef.current, updatedState, socket.getId(), hints);
+      prevPayloadRef.current = updatedState;
+
       setGameState(normalizedState);
+
+      // A reveal belongs to a card, not a slot: any card that moved stops showing its face
+      if (moves.length > 0) {
+        const moved = new Set(moves.map((m) => m.cardId).filter((id): id is string => !!id));
+        setTemporaryRevealedCards((prev) => (prev.some((id) => moved.has(id)) ? prev.filter((id) => !moved.has(id)) : prev));
+        setOpponentRevealedCard((prev) => (prev && moved.has(prev.card.id) ? null : prev));
+      }
+
+      // My played drawn card stays shown until the server no longer holds it as mine
+      const heldId = (updatedState.drawnCard as Card | null | undefined)?.id;
+      setPendingDrawnCard((prev) => (prev && prev.id !== heldId ? null : prev));
+
+      moveBus.publish(moves);
 
       // Update last action
       if (updatedState.lastAction) {
@@ -525,6 +571,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       playerId: string;
       penaltyCard: Card;
     }) => {
+      // A hint for the next diff (who took the penalty); the card itself arrives face down
+      hintsRef.current.penalties.push({ playerId: data.playerId, cardId: data.penaltyCard?.id });
       if (data.playerId === socket.getId()) {
         console.log(
           `[${currentPlayerId}] Received penalty card:`,
@@ -548,10 +596,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
       // For own cards (7/8), reveal the card in our own hand
       if (data.targetPlayer.includes("(You)") || !data.targetPlayerId) {
-        console.log(`[${currentPlayerId}] Setting temporaryRevealedCards to [${data.cardIndex}]`);
+        // Keyed by card id: if the card moves, the reveal does not follow the slot
+        const id = data.card?.id ?? cardIdAt(socket.getId(), data.cardIndex);
+        console.log(`[${currentPlayerId}] Setting temporaryRevealedCards to [${id}]`);
         // The face comes from this event only; my hand in the game state stays face down
-        setTemporaryRevealedCardData({ [data.cardIndex]: data.card });
-        setTemporaryRevealedCards([data.cardIndex]);
+        if (id) {
+          setTemporaryRevealedCardData({ [id]: data.card });
+          setTemporaryRevealedCards([id]);
+        }
       } else {
         // For opponent cards (9/10), we need to track which opponent's card to reveal
         console.log(
@@ -562,7 +614,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setOpponentRevealedCard({
           playerId: data.targetPlayerId,
           cardIndex: data.cardIndex,
-          card: data.card,
+          card: { ...data.card, id: data.card?.id ?? cardIdAt(data.targetPlayerId, data.cardIndex) ?? "" },
         });
       }
 
@@ -597,21 +649,22 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
       // Also set temporary revealed cards if this affects the current player
       const myPlayerId = socket.getId();
-      const revealedIndices: number[] = [];
-      const revealedFaces: Record<number, Card> = {};
+      const revealedIds: string[] = [];
+      const revealedFaces: Record<string, Card> = {};
+      const idOf = (c: { card: Card; playerId: string; cardIndex: number }) =>
+        c.card?.id ?? cardIdAt(c.playerId, c.cardIndex);
 
-      if (data.card1.playerId === myPlayerId) {
-        revealedIndices.push(data.card1.cardIndex);
-        revealedFaces[data.card1.cardIndex] = data.card1.card;
-      }
-      if (data.card2.playerId === myPlayerId) {
-        revealedIndices.push(data.card2.cardIndex);
-        revealedFaces[data.card2.cardIndex] = data.card2.card;
+      for (const c of [data.card1, data.card2]) {
+        const id = c.playerId === myPlayerId ? idOf(c) : undefined;
+        if (id) {
+          revealedIds.push(id);
+          revealedFaces[id] = c.card;
+        }
       }
 
-      if (revealedIndices.length > 0) {
+      if (revealedIds.length > 0) {
         setTemporaryRevealedCardData(revealedFaces);
-        setTemporaryRevealedCards(revealedIndices);
+        setTemporaryRevealedCards(revealedIds);
       }
 
       // For opponent cards, set the opponent revealed card state
@@ -619,7 +672,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setOpponentRevealedCard({
           playerId: data.card1.playerId,
           cardIndex: data.card1.cardIndex,
-          card: data.card1.card,
+          card: { ...data.card1.card, id: idOf(data.card1) ?? "" },
         });
       }
       if (
@@ -631,7 +684,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setOpponentRevealedCard({
           playerId: data.card2.playerId,
           cardIndex: data.card2.cardIndex,
-          card: data.card2.card,
+          card: { ...data.card2.card, id: idOf(data.card2) ?? "" },
         });
       }
     };
@@ -692,6 +745,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       console.log(`[${currentPlayerId}] Power swap completed:`, data);
       const d = data.swapDetails;
       if (d && d.card1PlayerId && d.card2PlayerId && typeof d.card1Index === "number" && typeof d.card2Index === "number") {
+        // A hint for the next diff (who swapped); the diff itself finds the two cards by id
+        hintsRef.current.swaps.push({
+          powerUserId: data.powerUserId,
+          power: data.power,
+          card1PlayerId: d.card1PlayerId,
+          card1Index: d.card1Index,
+          card2PlayerId: d.card2PlayerId,
+          card2Index: d.card2Index,
+        });
         const id = Date.now();
         setLastSwap({
           id,
@@ -716,19 +778,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       console.log(`[${currentPlayerId}] Received update-players event:`, players.length, "players");
       console.log(`[${currentPlayerId}] Players:`, players.map(p => ({ id: p.id, name: p.name })));
       
-      // Update game state with new players list
-      if (gameState) {
-        setGameState({
-          ...gameState,
-          players: players,
-        });
-      } else {
-        // If no game state yet, create a minimal one with players
-        setGameState({
-          ...defaultGameState,
-          players: players,
-        });
-      }
+      // Update the players list on the latest state (never on a state captured when this
+      // effect mounted: spreading that stale copy made the table jump back in time)
+      setGameState((prev) => ({ ...(prev ?? defaultGameState), players }));
     };
 
     socket.on("update-players", handleUpdatePlayers);
@@ -819,7 +871,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         handleEliminationCardSelectionRequired
       );
     };
-  }, [currentPlayerId]); // Add currentPlayerId as dependency
+  }, [currentPlayerId, moveBus]); // moveBus never changes (created once per provider)
 
   // Helper function to get power choice instructions (when power is available but not being used)
   const getPowerChoiceInstructions = (power: string): string => {
@@ -994,8 +1046,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       handCardId: handCardId,
     });
 
-    // Reset selections
+    // Reset selections. The card stays shown (pending) until the server's state arrives.
     setSelectedCard(null);
+    setPendingDrawnCard(drawnCard);
     setDrawnCard(null);
     setSelectedPower(null);
     setPowerInstructions(null);
@@ -1019,7 +1072,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setCardAnimation("discard");
     setAnimatingCardId(cardToDiscard.id);
 
-    // Clear drawn card immediately to prevent double calls
+    // Clear drawn card immediately to prevent double calls; it stays shown (pending) until
+    // the server's state arrives
+    setPendingDrawnCard(cardToDiscard);
     setDrawnCard(null);
 
     socket.emit("discard-drawn-card", {
@@ -1327,15 +1382,17 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // Get the indices of the bottom two cards (indices 2 and 3)
-    const bottomCardIndices = [2, 3];
+    // The bottom two cards (indices 2 and 3), by id
+    const bottomCardIds = [2, 3]
+      .map((i) => myPlayer.hand[i]?.id)
+      .filter((id): id is string => !!id);
 
     // Temporarily reveal these cards
-    setTemporaryRevealedCards(bottomCardIndices);
+    setTemporaryRevealedCards(bottomCardIds);
 
     console.log(
       `[${currentPlayerId}] Viewing bottom cards:`,
-      bottomCardIndices
+      bottomCardIds
     );
   };
 
@@ -1343,6 +1400,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const resetGame = () => {
     setSelectedCard(null);
     setDrawnCard(null);
+    setPendingDrawnCard(null);
     setCardAnimation(null);
     setAnimatingCardId(null);
     setSelectedPower(null);
@@ -1368,6 +1426,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setSelectedCard,
         drawnCard,
         setDrawnCard,
+        pendingDrawnCard,
         roomId,
         setRoomId,
         cardAnimation,
@@ -1410,7 +1469,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         handleCancelKingPowerSwap,
       }}
     >
-      {children}
+      <MoveBusContext.Provider value={moveBus}>{children}</MoveBusContext.Provider>
     </GameContext.Provider>
   );
 };

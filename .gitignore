@@ -10,3 +10,6 @@ server/dist/
 nul
 .neon
 .env.local
+
+# macOS folder-icon files (Icon + carriage return) dropped by Finder or sync tools
+Icon?

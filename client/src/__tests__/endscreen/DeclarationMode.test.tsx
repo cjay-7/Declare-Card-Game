@@ -39,6 +39,24 @@ describe("DeclarationMode dialog", () => {
     expect(onConfirm).toHaveBeenCalledWith(["A", "2", "K", "K"]);
   });
 
+  it("a hand with a penalty card needs all 5 ranks before Declare works", () => {
+    const onConfirm = vi.fn();
+    const hand5 = [...hand4, card("9", "clubs")];
+    render(<DeclarationMode cards={hand5} onConfirm={onConfirm} onCancel={vi.fn()} />);
+    const declare = () => screen.getByRole("button", { name: /Declare \(5 cards\)/ });
+    pick("A");
+    pick("2");
+    pick("3");
+    pick("4");
+    expect(declare()).toBeDisabled();
+    fireEvent.click(declare());
+    expect(onConfirm).not.toHaveBeenCalled();
+    pick("9");
+    expect(declare()).toBeEnabled();
+    fireEvent.click(declare());
+    expect(onConfirm).toHaveBeenCalledWith(["A", "2", "3", "4", "9"]);
+  });
+
   it("skips eliminated cards", () => {
     const onConfirm = vi.fn();
     render(<DeclarationMode cards={[card("5", "clubs"), null, card("6", "hearts"), null]} onConfirm={onConfirm} onCancel={vi.fn()} />);

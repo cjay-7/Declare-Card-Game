@@ -31,12 +31,12 @@ const RANK_OPTIONS = [
  * advances to the next empty one, so the whole step fits on any screen without scrolling.
  */
 export const DeclarationMode: React.FC<DeclarationModeProps> = ({ cards, onConfirm, onCancel }) => {
-  const [selectedRanks, setSelectedRanks] = useState<string[]>(new Array(4).fill(""));
+  const [selectedRanks, setSelectedRanks] = useState<string[]>(() => new Array(cards.length).fill(""));
   const actualIndices = cards.map((c, i) => (c !== null ? i : -1)).filter((i) => i >= 0);
   const [active, setActive] = useState<number>(actualIndices[0] ?? 0);
   const firstPaletteButton = useRef<HTMLButtonElement>(null);
 
-  const canConfirm = actualIndices.every((i) => selectedRanks[i] !== "");
+  const canConfirm = actualIndices.every((i) => !!selectedRanks[i]);
   const total = actualIndices.reduce(
     (sum, i) => sum + (RANK_OPTIONS.find((o) => o.value === selectedRanks[i])?.points ?? 0),
     0
@@ -59,14 +59,14 @@ export const DeclarationMode: React.FC<DeclarationModeProps> = ({ cards, onConfi
     next[active] = rank;
     setSelectedRanks(next);
     // Move on to the next card that still needs a rank
-    const following = actualIndices.find((i) => i !== active && next[i] === "" && i > active)
-      ?? actualIndices.find((i) => i !== active && next[i] === "");
+    const following = actualIndices.find((i) => i !== active && !next[i] && i > active)
+      ?? actualIndices.find((i) => i !== active && !next[i]);
     if (following !== undefined) setActive(following);
   };
 
   const confirm = () => {
     if (!canConfirm) return;
-    onConfirm(actualIndices.map((i) => (selectedRanks[i].startsWith("K") ? "K" : selectedRanks[i])));
+    onConfirm(actualIndices.map((i) => (selectedRanks[i]?.startsWith("K") ? "K" : selectedRanks[i])));
   };
 
   return createPortal(

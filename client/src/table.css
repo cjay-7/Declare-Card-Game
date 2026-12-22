@@ -238,6 +238,7 @@
 .table-chipline {
   flex: none;
   height: 30px;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -557,9 +558,13 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: var(--chip-lines, 2);
+  line-clamp: var(--chip-lines, 2);
 }
+/* A chip with more than 2 lines grows downward from the top of its 30px row (GameBoard checked
+   that the space below is free); 2-line chips stay centred in the row as before. */
+.table-chipline[data-tall] { align-items: flex-start; }
+.table-chipline[data-tall] .table-chip { max-height: none; border-radius: var(--radius-lg); }
 .table-chip[data-power="peek"] { --chip-color: var(--power-peek); }
 .table-chip[data-power="spy"] { --chip-color: var(--power-spy); }
 .table-chip[data-power="skip"] { --chip-color: var(--power-skip); }

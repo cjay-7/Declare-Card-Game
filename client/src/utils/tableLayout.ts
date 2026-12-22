@@ -104,6 +104,22 @@ export function freeSpan(cx: number, top: number, bottom: number, W: number, pad
   return Math.max(0, 2 * Math.min(cx - left, right - cx));
 }
 
+/**
+ * How many lines the table chip may use: 2 always fit its 30px row; on a narrow centre column
+ * (6 players on a phone) it may grow downward to 6 lines, but only into space no seat, panel or
+ * board edge uses. `x0..x1` is the chip's width, `top` its row's top, `H` the board height.
+ */
+export function chipLines(x0: number, x1: number, top: number, H: number, rects: Rect[]): number {
+  let below = H;
+  for (const r of rects) {
+    if (r.x >= x1 || r.x + r.w <= x0) continue; // not under the chip
+    if (r.y + r.h <= top) continue; // entirely above it
+    below = Math.min(below, Math.max(top, r.y));
+  }
+  const room = below - top - GAP;
+  return Math.max(2, Math.min(6, Math.floor((room - 6) / 13)));
+}
+
 interface PlaceOpts {
   /** Smallest pile card (handoff: 54). */
   deckMin: number;

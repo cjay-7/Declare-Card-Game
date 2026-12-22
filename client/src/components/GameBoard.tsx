@@ -31,6 +31,7 @@ import {
   blockSize,
   deckBlockSize,
   freeSpan,
+  chipLines,
   layoutTableAnyCount,
   ownCardWidth,
   viewParams,
@@ -754,6 +755,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       layout.zone,
     ])
   );
+  // A narrow chip may wrap past 2 lines into free space below its row (never over a seat).
+  const chipW = Math.max(deckRect.w, chipMaxW);
+  const chipTop = deckRect.y + deckRect.h - 30;
+  const chipLineCount = chipLines(
+    layout.deck.cx - chipW / 2,
+    layout.deck.cx + chipW / 2,
+    chipTop,
+    boardH,
+    [...seatRects, layout.zone]
+  );
+  const chipTall = chipLineCount > 2 ? "" : undefined;
+  const chipStyle = { width: px(chipW), ["--chip-lines" as string]: chipLineCount } as React.CSSProperties;
   const zone = layout.zone;
   // Penalty columns: landscape panels widened for them; on phones the cards shrink to fit.
   const own = ownCardWidth(layout, ownCols);
@@ -930,7 +943,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 onDiscardClick={discardTarget}
               />
             </div>
-            <div className="table-chipline" role="status" aria-live="polite" style={{ width: px(Math.max(deckRect.w, chipMaxW)) }}>
+            <div
+              className="table-chipline"
+              role="status"
+              aria-live="polite"
+              data-lines={chipLineCount}
+              data-tall={chipTall}
+              style={chipStyle}
+            >
               {lineChip && <Chip {...lineChip} />}
             </div>
           </div>

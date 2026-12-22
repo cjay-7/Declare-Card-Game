@@ -10,12 +10,14 @@ let instances: FakeCtx[] = [];
 let startCalls: number[] = [];
 
 class FakeCtx {
-  state = 'running';
+  static startState = 'running';
+  static resumeWorks = true;
+  state = FakeCtx.startState;
   currentTime = 10;
   sampleRate = 8000;
   destination = {};
   resume = vi.fn(() => {
-    this.state = 'running';
+    if (FakeCtx.resumeWorks) this.state = 'running';
     return Promise.resolve();
   });
   constructor() {
@@ -122,11 +124,38 @@ describe('unlock', () => {
     expect(startCalls).toHaveLength(0);
     expect(instances[0].resume).toHaveBeenCalled();
   });
-  it('installAudioUnlock unlocks on first gesture', () => {
+  it('installAudioUnlock unlocks on a real activation gesture, not touch pointerdown', () => {
     sfx.installAudioUnlock();
     expect(instances).toHaveLength(0);
     document.dispatchEvent(new Event('pointerdown'));
+    expect(instances).toHaveLength(0);
+    document.dispatchEvent(new Event('pointerup'));
     expect(instances).toHaveLength(1);
+  });
+  it('installAudioUnlock keeps listening until the context is running', async () => {
+    // Browser refuses the first resume: the context stays suspended
+    FakeCtx.startState = 'suspended';
+    FakeCtx.resumeWorks = false;
+    try {
+      sfx.installAudioUnlock();
+      document.dispatchEvent(new Event('touchend'));
+      const ctx = instances[0];
+      await Promise.resolve(); await Promise.resolve();
+      expect(ctx.state).toBe('suspended');
+      // A later gesture tries again, and once it works the listeners go away
+      FakeCtx.resumeWorks = true;
+      const before = ctx.resume.mock.calls.length;
+      document.dispatchEvent(new Event('click'));
+      expect(ctx.resume.mock.calls.length).toBeGreaterThan(before);
+      await Promise.resolve(); await Promise.resolve();
+      expect(ctx.state).toBe('running');
+      const after = ctx.resume.mock.calls.length;
+      document.dispatchEvent(new Event('keydown'));
+      expect(ctx.resume.mock.calls.length).toBe(after);
+    } finally {
+      FakeCtx.startState = 'running';
+      FakeCtx.resumeWorks = true;
+    }
   });
 });
 

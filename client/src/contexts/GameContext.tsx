@@ -766,6 +766,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     socket.on("update-players", handleUpdatePlayers);
     socket.on("game-state-update", handleGameStateUpdate);
+    // A rejected move gets only an "error" and no new state: stop showing the played card
+    const handleSocketError = () => setPendingDrawnCard(null);
+    socket.on("error", handleSocketError);
     socket.on("card-drawn", handleCardDrawn);
     socket.on("game-ended", handleGameEnded);
     socket.on("penalty-card", handlePenaltyCard);
@@ -837,6 +840,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       socket.off("update-players", handleUpdatePlayers);
       socket.off("game-state-update", handleGameStateUpdate);
+      socket.off("error", handleSocketError);
       socket.off("card-drawn", handleCardDrawn);
       socket.off("game-ended", handleGameEnded);
       socket.off("penalty-card", handlePenaltyCard);

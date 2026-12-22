@@ -75,17 +75,36 @@ export function unlockAudio(): void {
   }
 }
 
-/** Adds one-time gesture listeners that unlock audio. Safe to call repeatedly. */
+/**
+ * Adds gesture listeners that unlock audio. Safe to call repeatedly.
+ * Touch `pointerdown` is not a user activation, so we listen for the events
+ * that are (pointerup, touchend, click, keydown) and keep listening until the
+ * context is actually running: a failed or not-yet-allowed resume() leaves
+ * the listeners in place for the next gesture.
+ */
 export function installAudioUnlock(): void {
   if (installed || typeof document === 'undefined') return;
   installed = true;
-  const events = ['pointerdown', 'touchend', 'keydown'] as const;
-  const handler = () => {
-    unlockAudio();
-    // A suspended/interrupted context may need a later gesture too, but the
-    // first one creates it; resume-on-next-gesture is handled in playSfx.
+  const events = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+  const remove = () => {
     events.forEach((e) => document.removeEventListener(e, handler, true));
     installed = false;
+  };
+  const handler = () => {
+    unlockAudio();
+    const c = ensureContext();
+    if (!c) return remove(); // no Web Audio: nothing to unlock
+    const check = () => {
+      if ((c.state as string) === 'running') remove();
+    };
+    if ((c.state as string) === 'running') return remove();
+    // resume() settles asynchronously; re-check once it has.
+    try {
+      const p = c.resume();
+      if (p && typeof p.then === 'function') p.then(check, () => undefined);
+    } catch {
+      /* ignore */
+    }
   };
   events.forEach((e) => document.addEventListener(e, handler, true));
 }

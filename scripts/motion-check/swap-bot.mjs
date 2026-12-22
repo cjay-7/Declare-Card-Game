@@ -6,8 +6,14 @@ import { fileURLToPath } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(path.join(here, "../../client/package.json"));
 const { io } = require("socket.io-client");
+const URL_ = process.env.DECLARE_URL || "http://localhost:4000";
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(URL_)) {
+  console.error("Refusing to connect to " + URL_ + ": local test servers only.");
+  process.exit(1);
+}
+
 const room = process.argv[2];
-const s = io(process.env.DECLARE_URL || "http://localhost:4000", { auth: { clientId: "swapbot-" + room } });
+const s = io(URL_, { auth: { clientId: "swapbot-" + room } });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let acting = false, turns = 0;
 s.on("connect", () => s.emit("join-room", { roomId: room, playerName: "SwapBot" }));

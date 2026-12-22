@@ -48,6 +48,7 @@ import { PRESETS, dealStaggerMs } from "../motion/presets";
 import { useMotionPreset } from "../motion/motionSetting";
 import { createMoveSoundPlayer, useTableSounds } from "../sound/tableSounds";
 import { useSoundMuted } from "../sound/useSoundMuted";
+import { unlockAudio } from "../sound/sfx";
 import "../table.css";
 
 interface GameBoardProps {
@@ -427,7 +428,7 @@ const TableMenu: React.FC<{
             className="table-menu__item"
             data-menu="sound"
             title="Table sounds on this device. On iPhone and iPad the silent switch mutes them too."
-            onClick={() => setMuted(!muted)}
+            onClick={() => { unlockAudio(); setMuted(!muted); }}
           >
             <Icon name={muted ? "sound-off" : "sound"} size={18} />
             Sound: {muted ? "off" : "on"}

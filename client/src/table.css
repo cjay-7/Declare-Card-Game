@@ -606,9 +606,17 @@
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--on-surface);
+  line-height: 1.2;
+}
+/* Two lines fit the 44px head, so "Name's card 3" wraps instead of being cut on a narrow callout. */
+.closeup__title-text {
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .closeup__title svg { flex: none; color: var(--power-spy); }
 .closeup__close {

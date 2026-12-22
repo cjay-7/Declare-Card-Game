@@ -84,7 +84,7 @@ export const PeekCloseUp: React.FC<PeekCloseUpProps> = ({ peek, left, top, cardW
     >
       <div className="closeup__head">
         <span className="closeup__title">
-          <Icon name="eye" size={16} /> {title}
+          <Icon name="eye" size={16} /> <span className="closeup__title-text">{title}</span>
         </span>
         <button
           type="button"

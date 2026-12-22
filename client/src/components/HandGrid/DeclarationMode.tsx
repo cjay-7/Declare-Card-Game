@@ -71,7 +71,7 @@ export const DeclarationMode: React.FC<DeclarationModeProps> = ({ cards, onConfi
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1000000] flex items-center justify-center p-2 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)]"
+      className="fixed inset-0 z-[var(--z-dialog)] flex items-center justify-center p-2 bg-[color-mix(in_srgb,var(--ink)_80%,transparent)]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}

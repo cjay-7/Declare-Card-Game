@@ -63,6 +63,11 @@ export interface FlightSpec {
   rotate: number;
   /** Landing overshoot, as a fraction of the card's width (0 = none). */
   overshoot: number;
+  /**
+   * Set when a face-down ghost lands on the face-up pile: on landing the real top card turns
+   * over (.motion-flip) for this long. The pile's top card is public, so nothing is revealed.
+   */
+  flipMs?: number;
 }
 
 export interface PlanOptions {
@@ -175,6 +180,7 @@ export function planFlights(
       ghost: ghostKind(move),
       rotate: preset.tiltDeg === 0 ? 0 : dx < 0 ? -preset.tiltDeg : preset.tiltDeg,
       overshoot: preset.overshoot,
+      ...(move.to === "pile" && ghostKind(move) === "back" ? { flipMs: preset.flipMs } : {}),
     };
 
     if (move.kind === "reshuffle") {

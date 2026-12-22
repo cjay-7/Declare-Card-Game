@@ -283,6 +283,37 @@ Screen-transition rules:
 - Route changes: the route container cross-fades (opacity only).
 - `screen-motion.css` ends with a `prefers-reduced-motion: reduce` block that sets `animation: none` and `transition: none`; `motion.test.ts` guards it.
 
+### Card flights (`client/src/motion/`, `motion.css`)
+
+Every card move at the table flies: deal, draw, discard, replace, eliminate, penalty, transfer, Queen/King swap and reshuffle. `GameContext` diffs card ids between game states (`diffMoves`) and publishes the moves; one `<FlightLayer>` on the board (mounted in the same place for the waiting room and the table, so the first deal is caught) plans and runs them.
+
+| Preset | Flight | Arc | Flip | Tilt / overshoot | Deal stagger |
+|---|---|---|---|---|---|
+| **Quick** (default) | 350ms | 24px | 240ms | none | 80ms |
+| Showy | 700ms | 60px | 420ms | ±8°, 4% | 84ms |
+
+Rules:
+- A ghost (an inert copy, `aria-hidden`, no ids or buttons) flies in a fixed overlay; the real card waits in place at opacity 0 (`[data-flight-hidden]`) and stays clickable. Only `transform` and `opacity` animate (Web Animations API).
+- Hidden information: a ghost shows a face only when the viewer already saw that face at the origin (your drawn card, your own face-up card). Everything else, including every opponent draw and every swapped card, flies face down. A face-down ghost that lands on the face-up pile hands over to the real top card turning over (`.motion-flip`, `--flip-ms` = the preset's flip time).
+- The pile draws its previous top card underneath (`.pile__under`, visible only while the new top is flight-hidden), so the pile never looks empty mid-flight. Only the top card carries `data-card-id`; the caption never hides.
+- Anchors: `data-anchor = deck | pile | seat:<i> | hold:<i>`. An opponent's drawn card lands on their **hold spot**: an invisible card-sized box at the bottom centre of their own seat block, over the name plate, so it never covers another seat (6 players at 390×844 included). Your own drawn card lands on the deck (`.deck__drawn`).
+- The deal comes off the deck one card at a time, round the table seat by seat (80ms apart, so each deal tick sounds on its own).
+- A Queen/King swap: the two cards fly to each other's slots, then both slots glow in the power colour (`--power-blind` / `--power-seen`) for two 0.8s pulses. The glow is a static ring on `.hand-slot[data-swapped]::after` whose **opacity** animates; under reduced motion it is a steady ring. The chip line says whose cards traded places (`swapText`).
+- Reduced motion: no flights at all (the layer is `display: none`); sounds still play. A hidden tab jumps every flight to its end.
+- Stacking (`index.css`): `--z-flight` 80 (the flight layer, portalled to `<body>`) < `--z-topbar` 85 (top bar and its menu) < `--z-closeup` 90 (the 9/10 peek callout) < `--z-dialog` 1000000 (rules, points breakdown, King, hand close-up, declaration). Material Tailwind overlays sit above the flight layer too.
+
+### Sound (`client/src/sound/`)
+
+Synthesised with Web Audio (no files, no CSP change). The first tap or key anywhere unlocks audio (`installAudioUnlock()` in `main.tsx`). At most 4 sounds overlap; a hidden tab plays only the your-turn ping.
+- Card moves sound when their flight takes off: deal and reshuffle `deal` (ticks at least 80ms apart on the audio clock), draw `draw`, discard / replace / transfer `place`, eliminate `eliminate`, penalty `penalty`, swap `swap`. A two-legged move (swap, replace) sounds once.
+- `yourTurn` once when the turn passes to you; `tick` once a second in the last 5 seconds of your own clock; `win` or `lose` once when the round ends.
+
+### Table menu settings
+
+- **Card motion: Quick / Showy**: one item that switches between the two; saved in `localStorage` `declare.motion` (default `quick`).
+- **Sound: on / off**: a `menuitemcheckbox`; saved in `localStorage` `declare.sound`. Its tooltip and the rules dialog ("Motion and sound") say that the iPhone/iPad silent switch mutes sound too.
+- Both change in place (the menu stays open) and apply to every table on that device.
+
 ## Do's and Don'ts
 
 Do:

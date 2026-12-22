@@ -165,6 +165,14 @@ const GameInstructionsModal: React.FC<GameInstructionsModalProps> = ({ isOpen, o
               <li>The winner gains the sum of everyone else&rsquo;s round scores, and each loser loses their own.</li>
             </ul>
           </section>
+
+          <section>
+            <h3 className="rules-dialog__section-title">Motion and sound</h3>
+            <ul>
+              <li>Cards fly between the deck, the pile and the hands so you can follow every move. The menu switches between Quick and Showy.</li>
+              <li>The menu also turns sound on or off. On iPhone and iPad, the silent switch mutes sound too.</li>
+            </ul>
+          </section>
         </div>
 
         <div className="rules-dialog__foot">

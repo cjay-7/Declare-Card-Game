@@ -80,7 +80,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 50;
+  z-index: var(--z-topbar);
   height: 58px;
   box-sizing: border-box;
   padding: 7px 12px;
@@ -184,6 +184,19 @@
 }
 .seat-block__zoom:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .seat-block .player-info { max-width: 100%; min-width: 0; display: flex; justify-content: center; }
+/* Hold spot (card motion): an invisible, card-sized box at the bottom centre of the block, over
+   the name plate. An opponent's drawn card lands here face down. It stays inside the block's own
+   rect, so a landing card never covers another seat. */
+.seat-hold {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  pointer-events: none;
+  visibility: hidden;
+}
+.seat-hold__card { width: var(--card-w); height: calc(var(--card-w) * 26 / 18); }
 .seat-block .name-plate {
   height: 22px;
   max-width: 100%;
@@ -478,6 +491,18 @@
 }
 
 .pile { display: flex; flex-direction: column; align-items: center; }
+/* The top card, and under it the previous top: shown only while a card flies onto the pile
+   (the animator hides the new top with data-flight-hidden until its ghost lands). */
+.pile__stack { position: relative; isolation: isolate; }
+.pile__top { position: relative; z-index: 1; }
+.pile__under {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pile__top[data-flight-hidden] + .pile__under { visibility: visible; }
 .pile__empty {
   display: flex;
   align-items: center;
@@ -547,7 +572,7 @@
 
 .closeup {
   position: absolute;
-  z-index: 50;
+  z-index: var(--z-closeup);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -629,14 +654,27 @@
 }
 .closeup-dialog__actions { display: flex; justify-content: center; margin-top: 12px; }
 
-/* Queen/King swap (SwapFlight): the two slots that traded cards glow in the power's colour. */
+/* Queen/King swap: once the card flights land, the two slots that traded cards glow in the
+   power's colour. The ring is a static box-shadow on a pseudo-element; only its opacity animates. */
 @keyframes swap-glow {
-  0%, 100% { box-shadow: 0 0 0 0 transparent; }
-  35% { box-shadow: 0 0 0 3px var(--swap-color), 0 0 18px 4px var(--swap-color); }
+  0%, 100% { opacity: 0; }
+  35% { opacity: 1; }
 }
-.hand-slot[data-swapped] { border-radius: var(--radius-md, 8px); animation: swap-glow 0.8s ease-in-out 0.75s 2; }
+.hand-slot[data-swapped] { border-radius: var(--radius-md, 8px); }
+.hand-slot[data-swapped]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--swap-color), 0 0 18px 4px var(--swap-color);
+  opacity: 0;
+  pointer-events: none;
+  animation: swap-glow 0.8s ease-in-out 0.4s 2;
+}
 .hand-slot[data-swapped="blind"] { --swap-color: var(--power-blind); }
 .hand-slot[data-swapped="seen"] { --swap-color: var(--power-seen); }
 @media (prefers-reduced-motion: reduce) {
-  .hand-slot[data-swapped] { animation-delay: 0s; }
+  /* No pulse: a steady ring for as long as the slot is marked. */
+  .hand-slot[data-swapped]::after { animation: none; opacity: 1; }
 }

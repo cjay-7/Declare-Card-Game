@@ -128,6 +128,25 @@ describe("FlightAnimator flights", () => {
     expect(layer.children).toHaveLength(0);
   });
 
+  it("a face-down ghost landing on the pile hands over to the top card turning face up", () => {
+    const a = new FlightAnimator(layer);
+    a.run(1, [spec({ flipMs: 240 })]);
+    const dest = table.querySelector<HTMLElement>('[data-card-id="c1"]')!;
+    expect(dest.classList.contains("motion-flip")).toBe(false);
+    anims[0].onfinish?.();
+    expect(dest.classList.contains("motion-flip")).toBe(true);
+    expect(dest.style.getPropertyValue("--flip-ms")).toBe("240ms");
+    dest.dispatchEvent(new Event("animationend"));
+    expect(dest.classList.contains("motion-flip")).toBe(false);
+  });
+
+  it("a cancelled flight does not flip", () => {
+    const a = new FlightAnimator(layer);
+    a.run(1, [spec({ flipMs: 240 })]);
+    anims[0].oncancel?.();
+    expect(table.querySelector(".motion-flip")).toBeNull();
+  });
+
   it("clears the hidden flag on cancel", () => {
     const a = new FlightAnimator(layer);
     a.run(1, [spec()]);

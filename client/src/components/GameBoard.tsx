@@ -40,9 +40,14 @@ import {
 } from "../utils/tableLayout";
 import { handColumns } from "../utils/handGrid";
 import { coachHint, useCoachHints } from "../utils/coachHint";
-import { SwapFlight } from "./SwapFlight";
 import { swapText } from "../utils/swapText";
 import { holdAnchor, seatAnchor } from "../motion/types";
+import type { MotionPreset } from "../motion/types";
+import { FlightLayer } from "../motion/FlightLayer";
+import { PRESETS, dealStaggerMs } from "../motion/presets";
+import { useMotionPreset } from "../motion/motionSetting";
+import { createMoveSoundPlayer, useTableSounds } from "../sound/tableSounds";
+import { useSoundMuted } from "../sound/useSoundMuted";
 import "../table.css";
 
 interface GameBoardProps {
@@ -176,8 +181,12 @@ const SeatBlock: React.FC<{
       isCurrentPlayer={false}
       handTotal={handTotal}
       timer={timer}
-      anchor={holdAnchor(seat)}
     />
+    {/* Hold spot: where this player's drawn card lands (face down). A card-sized box inside the
+        block's own rect, over the name plate, so it never covers another seat. */}
+    <div className="seat-hold" data-anchor={holdAnchor(seat)} aria-hidden="true">
+      <div className="seat-hold__card" data-motion-card="" />
+    </div>
   </div>
   );
 };
@@ -305,13 +314,22 @@ const Chip: React.FC<ChipModel & { kind: "hint" | "event" | "turn" }> = ({ text,
   </span>
 );
 
-/** Top bar menu: a 44px button; its menu holds Leave room (same confirm as the old pill). */
+const MOTION_LABEL: Record<MotionPreset, string> = { quick: "Quick", showy: "Showy" };
+
+/**
+ * Top bar menu: a 44px button; its menu holds How to play, Hints, Card motion (Quick/Showy),
+ * Sound (on/off) and Leave room (same confirm as the old pill). Card motion and Sound change in
+ * place (the menu stays open); the others close it.
+ */
 const TableMenu: React.FC<{
   onLeave: () => void;
   onHelp?: () => void;
   hintsOn?: boolean;
   onToggleHints?: (on: boolean) => void;
 }> = ({ onLeave, onHelp, hintsOn, onToggleHints }) => {
+  // Card motion feel and sound: saved on this device (localStorage), shared by every table
+  const [motion, setMotion] = useMotionPreset();
+  const [muted, setMuted] = useSoundMuted();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -391,6 +409,29 @@ const TableMenu: React.FC<{
               Hints: {hintsOn ? "on" : "off"}
             </button>
           )}
+          <button
+            type="button"
+            role="menuitem"
+            className="table-menu__item"
+            data-menu="motion"
+            title="How cards fly between the deck, the pile and the hands. Quick is snappy; Showy is slower, with an arc and a tilt."
+            onClick={() => setMotion(motion === "quick" ? "showy" : "quick")}
+          >
+            <Icon name="swap" size={18} />
+            Card motion: {MOTION_LABEL[motion]}
+          </button>
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={!muted}
+            className="table-menu__item"
+            data-menu="sound"
+            title="Table sounds on this device. On iPhone and iPad the silent switch mutes them too."
+            onClick={() => setMuted(!muted)}
+          >
+            <Icon name={muted ? "sound-off" : "sound"} size={18} />
+            Sound: {muted ? "off" : "on"}
+          </button>
           <button
             ref={onHelp ? undefined : firstItemRef}
             type="button"
@@ -774,8 +815,31 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         : swapChip ?? chip;
   const zoomPlayer = gameEnded && zoomId ? opponents.find((o) => o.id === zoomId) : undefined;
 
+  // ---- Card motion and sound ----
+  // Every card move flies (FlightLayer), with its sound; your turn, the last 5 seconds of your
+  // clock and the round's result sound on their own (useTableSounds).
+  const [cardMotion] = useMotionPreset();
+  const planOptions = useMemo(() => ({ staggerMs: dealStaggerMs(PRESETS[cardMotion]) }), [cardMotion]);
+  const [moveSound] = useState(() => createMoveSoundPlayer());
+  const myResult = roundResults?.players.find((p) => p.id === myPlayer?.id);
+  useTableSounds({
+    playing: gameState?.gameStatus === "playing",
+    isMyTurn: isPlayerTurn,
+    myId: myPlayer?.id,
+    timer: turnTimer,
+    ended: gameEnded,
+    iWon: gameEnded && roundResults && roundResults.winnerIds.length > 0 && myResult ? myResult.isWinner : null,
+  });
+  // Mounted once, in the same place for the waiting room and the table, so the first deal
+  // (published while the waiting room is still on screen) is not missed.
+  const flights = (
+    <FlightLayer preset={cardMotion} stateKey={gameState} onFlightStart={moveSound} planOptions={planOptions} />
+  );
+
   if (!gameStarted) {
     return (
+      <>
+      {flights}
       <WaitingRoom
         roomId={initialRoomId}
         players={allPlayers}
@@ -784,12 +848,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         onStart={handleStartGame}
         menu={onLeave ? <TableMenu onLeave={onLeave} onHelp={onHelp} hintsOn={hintsOn} onToggleHints={setHintsOn} /> : undefined}
       />
+      </>
     );
   }
 
   const discardTarget = drawnCard && isPlayerTurn ? handleDiscardDrawnCard : undefined;
 
   return (
+    <>
+    {flights}
     <div
       ref={setRootEl}
       className="table-root"
@@ -857,6 +924,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               />
               <DiscardPile
                 topCard={topDiscardCard}
+                underCard={gameState && gameState.discardPile.length > 1 ? gameState.discardPile[gameState.discardPile.length - 2] : null}
                 count={gameState?.discardPile.length || 0}
                 onDiscardClick={discardTarget}
               />
@@ -921,7 +989,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
       </div>
 
-      <SwapFlight swap={gameEnded ? null : lastSwap} />
       {peekSpot?.clear && <PeekCloseUp peek={peek} left={peekSpot.left} top={peekSpot.top} cardW={peekSpot.cardW} />}
 
       {/* Round over: results beside the table (side panel) or under it (bottom sheet) */}
@@ -940,5 +1007,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         />
       )}
     </div>
+    </>
   );
 };

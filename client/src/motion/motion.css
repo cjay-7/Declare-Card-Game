@@ -2,11 +2,12 @@
    Ghosts move with the Web Animations API (transform and opacity only); this file only places
    them. Colours come from tokens in index.css. */
 
-/* Fixed overlay above the table (its blocks reach z-index 60), below dialogs. Never takes input. */
+/* Fixed overlay above the table, below the top bar, close-ups and dialogs (--z-* tokens in
+   index.css). Never takes input. */
 .flight-layer {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: var(--z-flight, 80);
   pointer-events: none;
   overflow: hidden;
   contain: strict;

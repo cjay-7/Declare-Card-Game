@@ -66,6 +66,13 @@ const ICONS = {
     path("m16 17 5-5-5-5"),
     path("M21 12H9"),
   ],
+  // Table menu: Sound on / off (Lucide volume-2 / volume-x)
+  sound: [
+    path("M11 5 6 9H2v6h4l5 4V5z"),
+    path("M15.5 8.5a5 5 0 0 1 0 7"),
+    path("M19 5a10 10 0 0 1 0 14"),
+  ],
+  "sound-off": [path("M11 5 6 9H2v6h4l5 4V5z"), path("m22 9-6 6"), path("m16 9 6 6")],
 } satisfies Record<string, Shape[]>;
 
 export type IconName = keyof typeof ICONS;

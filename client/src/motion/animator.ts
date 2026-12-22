@@ -70,6 +70,24 @@ export function cloneForGhost(source: Element): HTMLElement {
   return sanitizeGhost(copy);
 }
 
+export const FLIP_CLASS = "motion-flip";
+
+/** Turn a card over in place (.motion-flip, rotateY); the class goes again when it is done. */
+export function flipIn(el: Element, ms: number): void {
+  const h = el as HTMLElement;
+  if (!h.style) return;
+  h.classList.remove(FLIP_CLASS);
+  h.style.setProperty("--flip-ms", `${ms}ms`);
+  void h.offsetWidth; // restart the animation when it is already running
+  h.classList.add(FLIP_CLASS);
+  const done = () => {
+    h.classList.remove(FLIP_CLASS);
+    h.removeEventListener("animationend", done);
+  };
+  h.addEventListener("animationend", done);
+  setTimeout(done, ms + 100);
+}
+
 function attrEscape(v: string): string {
   return v.replace(/["\\]/g, "\\$&");
 }
@@ -256,7 +274,7 @@ export class FlightAnimator {
         fill: "both",
       });
       a.anim = anim;
-      anim.onfinish = () => this.end(a);
+      anim.onfinish = () => this.end(a, true);
       anim.oncancel = () => this.end(a);
     } catch {
       this.end(a);
@@ -280,8 +298,11 @@ export class FlightAnimator {
     el.removeAttribute(DATA_FLIGHT_HIDDEN);
   }
 
-  /** Land (or cancel) a flight: remove the ghost and show the real card. Idempotent. */
-  private end(a: Active) {
+  /**
+   * Land (or cancel) a flight: remove the ghost and show the real card. Idempotent. A face-down
+   * ghost that lands on the pile hands over to the real (face-up) top card turning over.
+   */
+  private end(a: Active, landed = false) {
     if (a.done) return;
     a.done = true;
     if (a.timer) clearTimeout(a.timer);
@@ -295,7 +316,10 @@ export class FlightAnimator {
       }
     }
     a.ghost.remove();
-    if (a.dest) this.unhide(a.dest);
+    if (a.dest) {
+      this.unhide(a.dest);
+      if (landed && a.spec.flipMs && !this.hiddenCount.has(a.dest)) flipIn(a.dest, a.spec.flipMs);
+    }
     this.active.delete(a.spec.key);
     if (a.spec.cardId && this.byCard.get(a.spec.cardId) === a) this.byCard.delete(a.spec.cardId);
   }

@@ -166,16 +166,19 @@ describe("(e) top bar: wordmark, room code, Menu with Leave room", () => {
     render(<GameBoard initialRoomId="ROOM42" initialPlayerName="Me" onLeave={() => {}} onHelp={onHelp} />);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const menu = screen.getByRole("menu");
-    expect(within(menu).getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["How to play", "Leave room"]);
+    expect(within(menu).getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["How to play", "Card motion: Quick", "Leave room"]);
     fireEvent.click(within(menu).getByRole("menuitem", { name: "How to play" }));
     expect(onHelp).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("without onHelp the menu holds only Leave room", () => {
+  it("without onHelp the menu holds Card motion and Leave room", () => {
     mount(() => {});
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    expect(within(screen.getByRole("menu")).getAllByRole("menuitem")).toHaveLength(1);
+    expect(within(screen.getByRole("menu")).getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
+      "Card motion: Quick",
+      "Leave room",
+    ]);
   });
 
   it("Escape closes the menu", () => {

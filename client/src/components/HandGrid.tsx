@@ -59,7 +59,7 @@ const HandGrid: React.FC<HandGridProps> = memo(({
     handleEliminationCardSelected,
     lastSwap,
   } = useGameContext();
-  // A Queen/King swap just moved a card into this slot: it glows (SwapFlight draws the flight).
+  // A Queen/King swap just moved a card into this slot: it glows (the motion engine flies the cards).
   const swappedHere = (index: number) =>
     lastSwap &&
     ((lastSwap.a.playerId === playerId && lastSwap.a.index === index) ||

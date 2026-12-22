@@ -7,13 +7,13 @@ import Card from "../components/Card";
 import type { CardRank, CardSuit } from "../components/Card";
 import { FlightLayer } from "../motion/FlightLayer";
 import { prefersReducedMotion } from "../motion/animator";
-import { PRESETS } from "../motion/presets";
+import { PRESETS, dealStaggerMs } from "../motion/presets";
 import { MoveBusContext, createMoveBus } from "../motion/useCardMoves";
 import type { MoveBus } from "../motion/useCardMoves";
 import { holdAnchor, seatAnchor } from "../motion/types";
-import type { MotionPreset, Move, MoveKind } from "../motion/types";
-import { playSfx, unlockAudio } from "../sound/sfx";
-import type { SfxName } from "../sound/sfx";
+import type { MotionPreset, Move } from "../motion/types";
+import { unlockAudio } from "../sound/sfx";
+import { createMoveSoundPlayer } from "../sound/tableSounds";
 import { useSoundMuted } from "../sound/useSoundMuted";
 import "../table.css";
 import "./motionLab.css";
@@ -189,22 +189,10 @@ const SCRIPT: Step[] = [
   },
 ];
 
-const SOUND: Record<MoveKind, SfxName> = {
-  deal: "deal",
-  draw: "draw",
-  discard: "place",
-  replace: "place",
-  eliminate: "eliminate",
-  penalty: "penalty",
-  transfer: "place",
-  swap: "swap",
-  reshuffle: "deal",
-};
-
 /** Time to leave between steps: the slower preset's flight plus its stagger. */
 function stepGap(moves: Move[]): number {
   const showy = PRESETS.showy.durationMs;
-  const stagger = Math.round(showy * 0.12);
+  const stagger = dealStaggerMs(PRESETS.showy);
   const deals = moves.filter((m) => m.kind === "deal").length;
   const backs = moves.find((m) => m.kind === "reshuffle") ? 5 : 0;
   return showy + Math.max(deals, backs) * stagger + 450;
@@ -289,6 +277,7 @@ function LabTable({
   withSound: boolean;
 }) {
   const scope = useRef<HTMLElement>(null);
+  const moveSound = useMemo(() => createMoveSoundPlayer(), []);
   return (
     <MoveBusContext.Provider value={bus}>
       <section ref={scope} className="lab-table" aria-label={`${preset} card motion`}>
@@ -298,7 +287,8 @@ function LabTable({
         preset={preset}
         scope={scope}
         stateKey={state}
-        onFlightStart={withSound ? (m) => playSfx(SOUND[m.kind]) : undefined}
+        onFlightStart={withSound ? moveSound : undefined}
+        planOptions={{ staggerMs: dealStaggerMs(PRESETS[preset]) }}
       />
     </MoveBusContext.Provider>
   );

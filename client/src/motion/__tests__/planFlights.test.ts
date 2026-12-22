@@ -28,6 +28,18 @@ const ANCHORS: Record<string, AnchorRect> = {
 describe("planFlights", () => {
   const quick = PRESETS.quick;
 
+  it("a face-down card landing on the pile turns over (flipMs); a seen face or a slot landing does not", () => {
+    const L = lookup(
+      { before: { c1: r(110, 30, 40, 58), c2: r(405, 300, 70, 101) }, after: { c1: r(500, 300, 70, 101), c2: r(500, 300, 70, 101) } },
+      ANCHORS,
+    );
+    const back: Move = { kind: "eliminate", cardId: "c1", from: { seat: 1, slot: 0 }, to: "pile", faceUpForMe: false };
+    const seen: Move = { kind: "discard", cardId: "c2", from: { hold: 0 }, to: "pile", faceUpForMe: true };
+    const [fb, fs] = planFlights([back, seen], L, quick);
+    expect(fb.flipMs).toBe(quick.flipMs);
+    expect(fs.flipMs).toBeUndefined();
+  });
+
   it("flies a card from its old rect to its new rect and scales between the sizes", () => {
     const moves: Move[] = [
       { kind: "replace", leg: "out", cardId: "c1", from: { seat: 1, slot: 0 }, to: "pile", faceUpForMe: false },

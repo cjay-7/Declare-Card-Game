@@ -86,11 +86,6 @@ interface GameContextType {
     } | null;
   } | null;
 
-  // Animation states
-  cardAnimation: string | null;
-  setCardAnimation: (animation: string | null) => void;
-  animatingCardId: string | null;
-
   // Enhanced state
   selectedPower: string | null;
   powerInstructions: string | null;
@@ -188,10 +183,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [currentPlayerId, setCurrentPlayerId] = useState(
     socket.getCurrentPlayer()
   );
-
-  // Animation states
-  const [cardAnimation, setCardAnimation] = useState<string | null>(null);
-  const [animatingCardId, setAnimatingCardId] = useState<string | null>(null);
 
   // Enhanced states
   const [selectedPower, setSelectedPower] = useState<string | null>(null);
@@ -491,8 +482,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
           console.log("Setting drawn card for this player:", cardData.card);
           setDrawnCard(cardData.card);
           setHasDrawnFirstCard(true);
-          setCardAnimation("draw");
-          setAnimatingCardId(cardData.card.id);
 
           // Only show power preview, don't activate power until discarded
           if (
@@ -518,8 +507,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         console.log("Setting drawn card (legacy format):", cardData);
         setDrawnCard(cardData as Card);
         setHasDrawnFirstCard(true);
-        setCardAnimation("draw");
-        setAnimatingCardId((cardData as Card).id);
 
         // Only show power preview, don't activate power until discarded
         if (
@@ -542,12 +529,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
           setPowerInstructions(null);
         }
       }
-    };
-
-    // Handle card revealed event
-    const handleCardRevealed = (data: any) => {
-      setCardAnimation("reveal");
-      setAnimatingCardId(data.card.id);
     };
 
     // Handle game ended event
@@ -786,7 +767,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     socket.on("update-players", handleUpdatePlayers);
     socket.on("game-state-update", handleGameStateUpdate);
     socket.on("card-drawn", handleCardDrawn);
-    socket.on("card-revealed", handleCardRevealed);
     socket.on("game-ended", handleGameEnded);
     socket.on("penalty-card", handlePenaltyCard);
     socket.on("power-peek-result", handlePowerPeekResult);
@@ -858,7 +838,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       socket.off("update-players", handleUpdatePlayers);
       socket.off("game-state-update", handleGameStateUpdate);
       socket.off("card-drawn", handleCardDrawn);
-      socket.off("card-revealed", handleCardRevealed);
       socket.off("game-ended", handleGameEnded);
       socket.off("penalty-card", handlePenaltyCard);
       socket.off("power-peek-result", handlePowerPeekResult);
@@ -913,18 +892,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const getPowerInstructions = (power: string): string => {
     return getPowerUsageInstructions(power);
   };
-
-  // Reset animation after it completes
-  useEffect(() => {
-    if (cardAnimation) {
-      const timer = setTimeout(() => {
-        setCardAnimation(null);
-        setAnimatingCardId(null);
-      }, 500);
-
-      return () => clearTimeout(timer);
-    }
-  }, [cardAnimation, animatingCardId]);
 
   // Power activation handlers
   const handleActivatePower = (powerType: string) => {
@@ -1036,8 +1003,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       `[${currentPlayerId}] ✅ Replacing hand card (${handCardId}) with drawn card ${drawnCard.rank} (${drawnCard.id})`
     );
 
-    setCardAnimation("replace");
-    setAnimatingCardId(handCardId);
 
     socket.emit("replace-with-drawn", {
       roomId,
@@ -1069,8 +1034,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     // Store the card ID before clearing state to prevent double emissions
     const cardToDiscard = drawnCard;
 
-    setCardAnimation("discard");
-    setAnimatingCardId(cardToDiscard.id);
 
     // Clear drawn card immediately to prevent double calls; it stays shown (pending) until
     // the server's state arrives
@@ -1116,8 +1079,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
       prev ? { ...prev, eliminationUsedThisRound: true } : prev
     );
 
-    setCardAnimation("discard");
-    setAnimatingCardId(cardId);
 
     socket.emit("eliminate-card", {
       roomId,
@@ -1401,8 +1362,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setSelectedCard(null);
     setDrawnCard(null);
     setPendingDrawnCard(null);
-    setCardAnimation(null);
-    setAnimatingCardId(null);
     setSelectedPower(null);
     setPowerInstructions(null);
     setHasDrawnFirstCard(false);
@@ -1429,9 +1388,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         pendingDrawnCard,
         roomId,
         setRoomId,
-        cardAnimation,
-        setCardAnimation,
-        animatingCardId,
         selectedPower,
         powerInstructions,
         lastAction,

@@ -8,3 +8,11 @@ export const PRESETS: Record<MotionPreset, PresetSpec> = {
 };
 
 export const DEFAULT_PRESET: MotionPreset = "quick";
+
+/**
+ * Delay between two dealt (or reshuffled) cards: one card at a time, slow enough that each
+ * deal tick sounds on its own (sound/tableSounds DEAL_GAP_S = 80ms).
+ */
+export function dealStaggerMs(spec: PresetSpec): number {
+  return Math.max(80, Math.round(spec.durationMs * 0.12));
+}

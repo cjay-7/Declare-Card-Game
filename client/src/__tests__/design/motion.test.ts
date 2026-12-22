@@ -124,3 +124,32 @@ describe("motion/motion.css (card flights)", () => {
     expect(css).toMatch(/\.flight-layer\s*\{[^}]*pointer-events\s*:\s*none/);
   });
 });
+
+describe("table.css swap glow (Queen/King)", () => {
+  const css = readText(join(SRC_DIR, "table.css"));
+
+  it("animates only opacity: swap-glow keyframes hold no box-shadow", () => {
+    const m = /@keyframes\s+swap-glow\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css);
+    expect(m).not.toBeNull();
+    const props = [...m![1].matchAll(/([a-z-]+)\s*:/g)].map((x) => x[1]);
+    expect(props.length).toBeGreaterThan(0);
+    for (const p of props) expect(p).toBe("opacity");
+  });
+
+  it("the ring is a static shadow on ::after in the power tokens' colours", () => {
+    const after = /\.hand-slot\[data-swapped\]::after\s*\{([^}]*)\}/.exec(css);
+    expect(after).not.toBeNull();
+    expect(after![1]).toMatch(/box-shadow\s*:[^;]*var\(--swap-color\)/);
+    expect(after![1]).toMatch(/animation\s*:\s*swap-glow\b/);
+    expect(after![1]).toMatch(/pointer-events\s*:\s*none/);
+    expect(css).toMatch(/\.hand-slot\[data-swapped="blind"\]\s*\{\s*--swap-color:\s*var\(--power-blind\)/);
+    expect(css).toMatch(/\.hand-slot\[data-swapped="seen"\]\s*\{\s*--swap-color:\s*var\(--power-seen\)/);
+    // The slot itself never animates (no box-shadow keyframes on the card)
+    const slot = /\.hand-slot\[data-swapped\]\s*\{([^}]*)\}/.exec(css);
+    expect(slot![1]).not.toMatch(/animation/);
+  });
+
+  it("SwapFlight is removed (card swaps fly through the motion engine)", () => {
+    expect(() => readText(join(SRC_DIR, "components", "SwapFlight.tsx"))).toThrow();
+  });
+});

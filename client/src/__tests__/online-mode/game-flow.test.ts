@@ -18,6 +18,7 @@ import {
   MockEventListener,
   assertGameState,
   isServerUp,
+  readRoom,
 } from "./utils/testHelpers";
 
 /**
@@ -60,7 +61,9 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
       // Verify game started
       expect(gameState.gameStatus).toBe("playing");
       expect(gameState.players).toHaveLength(2);
-      expect(gameState.deck.length).toBeGreaterThan(0);
+      // The server never sends the deck itself (its order is secret); deckCount carries its size.
+      expect(gameState.deck).toHaveLength(0);
+      expect((gameState as GameState & { deckCount: number }).deckCount).toBeGreaterThan(0);
 
       // Verify each player has cards
       expect(gameState.players[0].hand.length).toBeGreaterThan(0);
@@ -165,7 +168,7 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
 
       let gameState = await startGame(socket1, roomId);
       const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-      const initialDeckSize = gameState.deck.length;
+      const initialDeckSize = (gameState as GameState & { deckCount: number }).deckCount;
 
       // Current player draws a card
       const { card, gameState: updatedState } = await drawCard(
@@ -177,7 +180,7 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
       expect(card).toBeDefined();
       expect(card.rank).toBeDefined();
       expect(card.suit).toBeDefined();
-      expect(updatedState.deck.length).toBe(initialDeckSize - 1);
+      expect((updatedState as GameState & { deckCount: number }).deckCount).toBe(initialDeckSize - 1);
     });
 
     it("should not allow non-current player to draw", async () => {
@@ -391,8 +394,14 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
     it("should handle valid card elimination", async (ctx) => {
       // The deal is random: keep dealing until a hand holds the discarded rank (about 4 in 10 per deal)
       for (let attempt = 0; attempt < 25; attempt++) {
-        const { roomId, socket1, player1, gameState, topDiscard } = await dealAndDiscard();
-        const owner = gameState.players.find((p) =>
+        const { roomId, socket1, player1, topDiscard } = await dealAndDiscard();
+        // Hands reach clients with ranks hidden, so read the real ranks through the test hook
+        const room = await readRoom(socket1, roomId);
+        if (!room) {
+          ctx.skip("Server test hooks are off (start it with NODE_ENV=test DECLARE_TEST_HOOKS=1)");
+          return;
+        }
+        const owner = room.players.find((p) =>
           p.hand.some((c) => c && c.rank === topDiscard.rank)
         );
         const matchingCard = owner?.hand.find((c) => c && c.rank === topDiscard.rank);
@@ -420,11 +429,18 @@ describe.skipIf(!serverUp)("Game Flow Integration Tests", () => {
       );
     });
 
-    it("should handle invalid card elimination with penalty", async () => {
-      const { roomId, socket1, player1, gameState, topDiscard } = await dealAndDiscard();
+    it("should handle invalid card elimination with penalty", async (ctx) => {
+      const { roomId, socket1, player1, topDiscard } = await dealAndDiscard();
 
+      // Hands reach clients with ranks hidden, so a card picked from them could secretly match
+      // the discard (then no penalty comes). Read the real ranks through the test hook instead.
+      const room = await readRoom(socket1, roomId);
+      if (!room) {
+        ctx.skip("Server test hooks are off (start it with NODE_ENV=test DECLARE_TEST_HOOKS=1)");
+        return;
+      }
       // Any card whose rank differs from the top discard is a wrong elimination
-      const nonMatchingCard = gameState.players
+      const nonMatchingCard = room.players
         .flatMap((p) => p.hand)
         .find((c) => c && c.rank !== topDiscard.rank);
       expect(nonMatchingCard).toBeDefined();

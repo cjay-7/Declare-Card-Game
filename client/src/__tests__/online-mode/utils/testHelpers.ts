@@ -409,3 +409,23 @@ export class MockEventListener {
     });
   }
 }
+
+/**
+ * Read the room as the server holds it, with every rank visible.
+ * Uses the server's test-only `test:room` hook, which exists only when the server runs with
+ * NODE_ENV=test DECLARE_TEST_HOOKS=1. Returns null when the hook is absent (no reply in time),
+ * so tests that need real ranks can skip instead of guessing at hidden cards.
+ */
+export function readRoom(
+  socket: Socket,
+  roomId: string,
+  timeoutMs = 1000
+): Promise<{ players: { id: string; hand: ({ id: string; rank: string } | null)[] }[] } | null> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), timeoutMs);
+    socket.emit("test:room", { roomId }, (room: unknown) => {
+      clearTimeout(timer);
+      resolve((room as never) ?? null);
+    });
+  });
+}
